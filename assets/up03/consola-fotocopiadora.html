@@ -163,6 +163,21 @@ input[type=text]{font:inherit;font-size:20px;min-height:52px;padding:8px 12px;bo
 .pista{background:#fff8e1;border:1px solid #e0b100;border-radius:8px;padding:6px 10px;margin:8px 0 0;color:#5a4300}
 .parpadea{animation:parpadeo 1s steps(2,start) infinite}
 @keyframes parpadeo{to{opacity:.35}}
+.marca{border-color:#ff3b30!important;box-shadow:0 0 0 3px rgba(255,59,48,.55);animation:latido 1.2s ease-in-out infinite}
+.op.marca{background:#fdecea}
+.cp-n.marca{border:2px solid #ff3b30;border-radius:6px;padding:0 6px}
+@keyframes latido{0%,100%{box-shadow:0 0 0 3px rgba(255,59,48,.55)}50%{box-shadow:0 0 0 6px rgba(255,59,48,.2)}}
+.enc-est{float:right;font-size:20px;letter-spacing:2px}
+.pierde{display:inline-block;background:#c62828;color:#fff;font-weight:800;border-radius:99px;padding:0 10px;margin-right:4px;animation:cae2 .6s ease-out}
+@keyframes cae2{from{transform:translateY(-10px);opacity:0}to{transform:translateY(0);opacity:1}}
+.gana{margin-top:6px;font-size:22px}
+.gana b{font-size:17px}
+.puntos{background:#fffdf5;border:3px solid #ff9944;border-radius:14px;padding:10px 16px;margin:12px 0;text-align:center}
+.p-total{font-size:44px;font-weight:800;color:var(--secundario)}
+.p-total small{font-size:20px;color:var(--gris)}
+.p-nota{font-size:20px;font-weight:700;margin-bottom:6px}
+.puntos ul{text-align:left;margin:6px 0 0;padding-left:22px;font-size:17px}
+@media (prefers-reduced-motion:reduce){.marca,.pierde{animation:none}}
 </style>
 </head>
 <body>
@@ -409,6 +424,18 @@ var S={
   hojasTotal:0, trabajos:[], resultado:{}, intentos:{}, cerrada:false, msg:"", ok:false
 };
 try{var _o=cargar(); if(_o.lang)S.lang=_o.lang;}catch(e){}
+/* cada vez que se abre el simulador, los fallos y el tiempo empiezan de cero (solo se conservan el nombre y el idioma) */
+upd(function(o){var a=o.alumno,l=o.lang;for(var k in o)delete o[k];o.alumno=a||"";if(l)o.lang=l;});
+/* puntuación de juego: cada encargo empieza con 3 estrellas y los fallos las restan */
+var EST_MAX=3; S.estrellas={}; S.marcas={}; S.perdidas=0;
+function estrellasDe(id){return S.estrellas[id]===undefined?EST_MAX:S.estrellas[id];}
+function perder(id,n){var a=estrellasDe(id);S.estrellas[id]=Math.max(0,a-n);return a-S.estrellas[id];}
+function pintaEstrellas(n){var h="";for(var i=0;i<EST_MAX;i++)h+=i<n?"⭐":"☆";return h;}
+function encargosPuntuables(){return ENC.filter(function(e){return e.id!=="fin";});}
+numEst=function(){var t=0;encargosPuntuables().forEach(function(e){if(S.resultado[e.id])t+=estrellasDe(e.id);});return t;};
+function maxEst(){return encargosPuntuables().length*EST_MAX;}
+function mc(k){return S.marcas[k]?" marca":"";}
+function textoPerdida(n){return n?'<span class="pierde">−'+n+' ⭐</span> ':'';}
 
 /* ===== encargos ===== */
 var ENC=[
@@ -512,7 +539,7 @@ var PISTAS={lugar:"Mira el original: ¿cuántas hojas tiene y de qué tamaño es
   destino:"En Escanear, toca «Destino». ¿Has conectado la memoria?",formato:"Toca «Formato».",color:"Toca «Color».",res:"Toca «Resolución»."};
 
 /* ===== pantalla táctil ===== */
-function boton2(act,v,txt,cls){return '<button class="tb'+(cls?" "+cls:"")+'" data-act="'+act+'"'+(v!==undefined?' data-v="'+esc(v)+'"':'')+'>'+txt+'</button>';}
+function boton2(act,v,txt,cls){if(act==="sub")cls=(cls||"")+mc(v==="combinar"?"nen1":v);if(act==="dni")cls=(cls||"")+mc("dni");if(act==="func")cls=(cls||"")+mc("func");return '<button class="tb'+(cls?" "+cls:"")+'" data-act="'+act+'"'+(v!==undefined?' data-v="'+esc(v)+'"':'')+'>'+txt+'</button>';}
 function opcionSub(clave,valor,txt,actual){return '<button class="opsub'+(actual===valor?" act":"")+'" data-act="sub-set" data-k="'+clave+'" data-v="'+esc(valor)+'">'+txt+'</button>';}
 function submenu(){
   var c=S.cp, sc=S.sc, k=S.sub, h='<div class="submenu"><div class="sm-t">'+T({caras:"caras",acabado:"acabado",papel:"papel",escala:"escala",densidad:"densidad",combinar:"combinar",destino:"destino",formato:"formato",color:"color",res:"res"}[k])+'</div><div class="sm-ops">';
@@ -529,7 +556,7 @@ function submenu(){
   return h+'</div><button class="tb ok" data-act="sub-ok">'+T("aceptar")+'</button></div>';
 }
 function pantalla(){
-  var c=S.cp, h='<div class="pt-bar"><button class="tb mini" data-act="casa" title="'+T("menu")+'">⌂</button><span class="pt-tit">'+
+  var c=S.cp, h='<div class="pt-bar"><button class="tb mini'+mc("func")+'" data-act="casa" title="'+T("menu")+'">⌂</button><span class="pt-tit">'+
     (S.login?(S.func==="menu"?T("menu"):T(S.func)):"")+'</span><span class="lang">'+
     '<button class="lg'+(S.lang==="es"?" act":"")+'" data-act="lang" data-v="es">ES</button><button class="lg'+(S.lang==="va"?" act":"")+'" data-act="lang" data-v="va">VAL</button></span></div>';
   h+='<div class="pt-body">';
@@ -542,7 +569,7 @@ function pantalla(){
     h+='<div class="tiles">'+boton2("func","copia","📄<br>"+T("copia"),"tile")+boton2("func","escaner","🖼️<br>"+T("escaner"),"tile")+boton2("func","trabajos","📋<br>"+T("trabajos"),"tile")+boton2("func","contador","🔢<br>"+T("contador"),"tile")+'</div>';
     h+='<p class="pt-pie">👤 '+T("usuario")+': '+CLAVE_USUARIO+' · '+T("tocar")+'</p>';
   }else if(S.func==="copia"){
-    h+='<div class="cp-top"><span>'+T("preparada")+'</span><span class="cp-n">'+T("copias")+': <b>'+c.copias+'</b></span></div>';
+    h+='<div class="cp-top"><span>'+T("preparada")+'</span><span class="cp-n'+mc("copias")+'">'+T("copias")+': <b>'+c.copias+'</b></span></div>';
     var dens="";for(var i=-3;i<=3;i++)dens+=(i<=c.densidad?"■":"□");
     h+='<div class="cp-grid">'+
       boton2("sub","caras",T("caras")+'<b>'+T({"1-1":"c11","1-2":"c12","2-2":"c22"}[c.caras])+'</b>')+
@@ -578,14 +605,14 @@ function consola(){
 function zonaOriginal(){
   var e=ENC[paso]; if(!e.orig)return "";
   var h='<div class="orig"><b>Original:</b> '+e.orig.desc+'<div class="opciones" style="margin-top:6px">'+
-    '<button class="op'+(S.original==="alim"?" sel":"")+'" data-act="orig" data-v="alim">📥 En el alimentador</button>'+
-    '<button class="op'+(S.original==="cristal"?" sel":"")+'" data-act="orig" data-v="cristal">🔲 Sobre el cristal</button>'+
-    (e.id==="escaneo"?'<button class="op'+(S.usb?" sel":"")+'" data-act="usb">🔌 '+(S.usb?"Memoria USB conectada":"Conectar la memoria USB")+'</button>':'')+'</div></div>';
+    '<button class="op'+(S.original==="alim"?" sel":"")+mc("lugar")+'" data-act="orig" data-v="alim">📥 En el alimentador</button>'+
+    '<button class="op'+(S.original==="cristal"?" sel":"")+mc("lugar")+'" data-act="orig" data-v="cristal">🔲 Sobre el cristal</button>'+
+    (e.id==="escaneo"?'<button class="op'+(S.usb?" sel":"")+mc("usb")+'" data-act="usb">🔌 '+(S.usb?"Memoria USB conectada":"Conectar la memoria USB")+'</button>':'')+'</div></div>';
   return h;
 }
 function hojaEncargo(){
   var e=ENC[paso];
-  return '<div class="encargo"><div class="enc-cab">📋 HOJA DE ENCARGO</div>'+(e.cliente?'<div class="enc-f"><span>Solicita:</span> '+e.cliente+'</div>':'')+
+  return '<div class="encargo"><div class="enc-cab">📋 HOJA DE ENCARGO'+(e.id!=="fin"?'<span class="enc-est" title="Estrellas que te quedan en este encargo">'+pintaEstrellas(estrellasDe(e.id))+'</span>':'')+'</div>'+(e.cliente?'<div class="enc-f"><span>Solicita:</span> '+e.cliente+'</div>':'')+
     (e.orig?'<div class="enc-f"><span>Original:</span> '+e.orig.desc+'</div>':'')+'<div class="enc-p">'+e.texto+'</div></div>';
 }
 function pasoEncargo(i){
@@ -609,7 +636,10 @@ var PASOS=PRACTICA;
 function resumenFinal(){
   var sin=0; ["examen","circular"].forEach(function(id){var r=S.resultado[id];if(r)sin+=r.sinAhorro;});
   var con=(S.resultado.examen?S.resultado.examen.hojas:0)+(S.resultado.circular?S.resultado.circular.hojas:0);
-  return '<div class="aprendido"><b>📊 Contador de tu sesión</b><ul><li>Hojas usadas en total: <b>'+S.hojasTotal+'</b></li>'+
+  var tot=numEst(), mx=maxEst(), nota=tot===mx?"🏆 ¡Perfecto! Todo a la primera.":(tot>=mx*0.75?"🥇 ¡Muy bien!":(tot>=mx/2?"🥈 ¡Bien! Con un poco más de atención, lo bordas.":"🥉 Puedes mejorar: vuelve a abrir el simulador y repite los encargos."));
+  var filas=encargosPuntuables().map(function(e){return '<li>'+e.t.replace(/^\d+\. /,"")+': '+pintaEstrellas(estrellasDe(e.id))+'</li>';}).join("");
+  return '<div class="puntos"><div class="p-total">⭐ '+tot+' <small>de '+mx+'</small></div><div class="p-nota">'+nota+'</div><ul>'+filas+'</ul></div>'+
+    '<div class="aprendido"><b>📊 Contador de tu sesión</b><ul><li>Hojas usadas en total: <b>'+S.hojasTotal+'</b></li>'+
     '<li>El examen y la circular, sin doble cara ni 2 en 1, habrían gastado <b>'+sin+'</b> hojas. Has usado <b>'+con+'</b>: <b>'+(sin-con)+' hojas ahorradas</b> 🌱</li></ul></div>';
 }
 
@@ -620,9 +650,9 @@ function pulsarInicio(){
   if(!S.login){S.loginMsg=T("login");render();return;}
   if(!e.req){S.ok=false;S.msg="En este paso no hay nada que copiar.";render();return;}
   if(S.resultado[e.id]){S.ok=true;S.msg="Este encargo ya está hecho. Pulsa <b>Siguiente</b>.";render();return;}
-  if(!S.original){S.ok=false;S.msg="✖ La máquina dice que no hay ningún original. Colócalo antes de pulsar Inicio.";error("orden");render();return;}
-  if(S.func==="copia"&&S.cp.dni&&S.original!=="cristal"){S.pmsg=T("dniCristal");S.ok=false;S.msg="✖ La pantalla avisa: la tarjeta va sobre el cristal.";error("lugar");intento(e.id,false);registrarIntento(e.id,false);render();return;}
-  if(S.func==="escaner"&&S.sc.destino==="usb"&&!S.usb){S.pmsg=T("nousb");S.ok=false;S.msg="✖ Lee la pantalla: no hay ninguna memoria conectada.";error("usb");intento(e.id,false);registrarIntento(e.id,false);render();return;}
+  if(!S.original){S.ok=false;S.marcas={lugar:true};S.msg="✖ La máquina dice que no hay ningún original. Colócalo antes de pulsar Inicio.";error("orden");render();return;}
+  if(S.func==="copia"&&S.cp.dni&&S.original!=="cristal"){S.pmsg=T("dniCristal");S.marcas={lugar:true};S.ok=false;S.msg=textoPerdida(perder(e.id,1))+"✖ La pantalla avisa: la tarjeta va sobre el cristal.";error("lugar");intento(e.id,false);registrarIntento(e.id,false);render();return;}
+  if(S.func==="escaner"&&S.sc.destino==="usb"&&!S.usb){S.pmsg=T("nousb");S.marcas={usb:true};S.ok=false;S.msg=textoPerdida(perder(e.id,1))+"✖ Lee la pantalla: no hay ninguna memoria conectada.";error("usb");intento(e.id,false);registrarIntento(e.id,false);render();return;}
   if(S.func!=="copia"&&S.func!=="escaner"){S.ok=false;S.msg="✖ Ahora mismo no hay ninguna función de copia o escaneo abierta. Elige una en el menú principal (⌂).";error("func");render();return;}
   S.pmsg="";
   var errs=comprobar(), n=(S.intentos[e.id]||0);
@@ -632,14 +662,18 @@ function pulsarInicio(){
       var sinAhorro=S.func==="copia"?e.orig.pag*S.cp.copias:0;
       S.resultado[e.id]={hojas:hojas,sinAhorro:sinAhorro,ajustes:descripcion()};
       S.hojasTotal+=hojas; S.trabajos.push(e.t.replace(/^\d+\. /,"")+(hojas?" · "+hojas+" "+T("hojas"):" · "+T("enviado")));
-      S.ok=true; S.msg="✔ <b>"+elogio(semilla(e.id))+"</b> "+(S.func==="escaner"?T("enviado")+".":"Las copias han salido tal y como pedía el encargo.");
+      S.marcas={};
+      var ne=estrellasDe(e.id);
+      S.ok=true; S.msg="✔ <b>"+elogio(semilla(e.id))+"</b> "+(S.func==="escaner"?T("enviado")+".":"Las copias han salido tal y como pedía el encargo.")+'<div class="gana">'+pintaEstrellas(ne)+' <b>'+ne+' de '+EST_MAX+'</b> en este encargo'+(ne===EST_MAX?" · ¡a la primera!":"")+'</div>';
       intento(e.id,true); registrarIntento(e.id,true);
       guardarProgreso();
     }else{
       intento(e.id,false); registrarIntento(e.id,false);
       errs.forEach(function(x){error(x.k);});
+      S.marcas={}; errs.forEach(function(x){S.marcas[x.k]=true;});
+      var perdidas=perder(e.id,errs.length>=3?2:1);
       var pista=n>=1?'<p class="pista">💡 Pista: '+PISTAS[errs[0].k]+'</p>':"";
-      S.ok=false; S.msg='<b>'+animo(n)+'</b> El resultado no es el que pide el encargo:<ul>'+errs.map(function(x){return '<li>'+x.m+'</li>';}).join("")+'</ul>'+pista;
+      S.ok=false; S.msg=textoPerdida(perdidas)+'<b>'+animo(n)+'</b> '+(errs.length===1?"Hay <b>1 error</b>":"Hay <b>"+errs.length+" errores</b>")+(errs.length===1?' (marcado':' (marcados')+' en rojo en la consola):<ul>'+errs.map(function(x){return '<li>'+x.m+'</li>';}).join("")+'</ul>'+pista;
       if(S.func==="copia")S.hojasTotal+=hojasPorJuego(S.cp,e.orig)*S.cp.copias;
     }
   });
@@ -660,19 +694,20 @@ function alClic(e0){
   else if(act==="tecla"){
     if(!S.login){
       if(v==="C")S.codigo="";else if(v==="#"){
-        if(S.codigo===CLAVE_USUARIO){S.login=true;S.cerrada=false;S.loginMsg="";S.func="menu";S.codigo="";S.ok=true;S.msg=paso===0?"✔ <b>¡Dentro!</b> La pantalla muestra tu código de usuario. Ahora todas tus copias quedan registradas.":"";if(paso===0)intento("login",!S.loginFallo);}
-        else{S.loginMsg=T("loginErr");S.codigo="";S.loginFallo=true;error("login");}
+        if(S.codigo===CLAVE_USUARIO){S.login=true;S.cerrada=false;S.loginMsg="";S.func="menu";S.codigo="";S.ok=true;S.resultado.login=S.resultado.login||{hojas:0,sinAhorro:0,ajustes:"Código de usuario correcto"};S.msg=paso===0?"✔ <b>¡Dentro!</b> La pantalla muestra tu código de usuario. Ahora todas tus copias quedan registradas."+'<div class="gana">'+pintaEstrellas(estrellasDe("login"))+' <b>'+estrellasDe("login")+' de '+EST_MAX+'</b></div>':"";if(paso===0)intento("login",!S.loginFallo);}
+        else{S.loginMsg=T("loginErr");S.codigo="";S.loginFallo=true;error("login");var pl=perder("login",1);S.ok=false;S.msg=textoPerdida(pl)+"El código no es correcto. Mira la hoja de encargo.";}
       }else if(S.codigo.length<6)S.codigo+=v;
       if(v!=="#"&&!S.login&&S.codigo.length===4&&paso===0&&!S.avisoAlmohadilla){S.avisoAlmohadilla=true;S.ok=false;S.msg="¿Y ahora? En muchas máquinas el código se confirma con la tecla <b>#</b>.";}
     }else if(S.func==="copia"&&!S.sub){
+      delete S.marcas.copias;
       if(v==="C"){c.copias=1;S.escribiendo=false;}else if(v!=="#"){var n=c.copias===1&&!S.escribiendo?+v:c.copias*10+(+v);c.copias=Math.max(1,Math.min(999,n||1));S.escribiendo=true;}
     }
   }
   else if(act==="casa"){if(S.login){S.func="menu";S.sub=null;}}
-  else if(act==="func"){S.func=v;S.sub=null;S.escribiendo=false;}
+  else if(act==="func"){S.func=v;S.sub=null;S.escribiendo=false;delete S.marcas.func;}
   else if(act==="sub"){S.sub=v;S.escribiendo=false;}
   else if(act==="sub-set"){
-    var k=b.getAttribute("data-k");
+    var k=b.getAttribute("data-k"); delete S.marcas[k];
     if(k==="escala")c.escala=v==="auto"?"auto":+v;
     else if(k==="densidad")c.densidad=+v;
     else if(k==="nen1")c.nen1=v==="si";
@@ -681,8 +716,8 @@ function alClic(e0){
     else S.sc[k]=v;
   }
   else if(act==="sub-ok"){S.sub=null;}
-  else if(act==="dni"){c.dni=!c.dni;S.escribiendo=false;}
-  else if(act==="restablecer"){if(S.login){S.cp=ajustesIniciales();S.sc={destino:"correo",formato:"jpg",color:"color",res:200};S.sub=null;S.escribiendo=false;S.ok=true;S.msg="↺ Ajustes restablecidos: la máquina vuelve a 1 copia y a los valores de fábrica.";}}
+  else if(act==="dni"){c.dni=!c.dni;S.escribiendo=false;delete S.marcas.dni;}
+  else if(act==="restablecer"){if(S.login){S.cp=ajustesIniciales();S.sc={destino:"correo",formato:"jpg",color:"color",res:200};S.sub=null;S.escribiendo=false;S.marcas={};S.ok=true;S.msg="↺ Ajustes restablecidos: la máquina vuelve a 1 copia y a los valores de fábrica.";}}
   else if(act==="parar"){S.ocupada="";S.msg="";}
   else if(act==="inicio"){pulsarInicio();return;}
   else if(act==="acceso"){
@@ -690,14 +725,14 @@ function alClic(e0){
     else if(paso<6){S.ok=false;S.msg="Todavía te quedan encargos. Cierra la sesión al terminar todos.";}
     else{S.login=false;S.cerrada=true;S.func="menu";S.sub=null;S.ok=true;S.msg="✔ <b>¡Sesión cerrada!</b> Nadie podrá hacer copias a tu nombre.";upd(function(o){o.practica={ok:true,t:ahora()};});guardarProgreso();}
   }
-  else if(act==="orig"){S.original=v;}
-  else if(act==="usb"){S.usb=!S.usb;}
+  else if(act==="orig"){S.original=v;delete S.marcas.lugar;}
+  else if(act==="usb"){S.usb=!S.usb;delete S.marcas.usb;}
   else if(act==="descargar-p"){descargaPDF("Consola");return;}
   render();
 }
 /* al pasar de encargo se retira el original, pero los ajustes de la pantalla se conservan */
 var _pasoNav=pasoNav;
-pasoNav=function(d){var antes=paso;_pasoNav(d);if(paso!==antes){S.original=null;S.msg="";S.ok=false;S.pmsg="";S.sub=null;S.escribiendo=false;render();}};
+pasoNav=function(d){var antes=paso;_pasoNav(d);if(paso!==antes){S.marcas={};S.original=null;S.msg="";S.ok=false;S.pmsg="";S.sub=null;S.escribiendo=false;render();}};
 function alEscribir(ev){
   if(ev.target.id!=="inNombre")return;
   var v=ev.target.value;upd(function(o){o.alumno=v;});
@@ -715,12 +750,13 @@ function informe(o){
   function t(x,s,b,i,h){L.push({t:x,s:s,b:b,i:i,h:h});canon.push(x);}
   cabeceraInforme(t,o,"S03.02 · Parte 3 · La consola de la fotocopiadora","Encargos de reprografía");
   t("Idioma de la pantalla: "+(S.lang==="va"?"valenciano":"castellano"),11);
+  t("Puntuación: "+numEst()+" de "+maxEst()+" estrellas",12,true);
   t((o.practica&&o.practica.ok)?"Encargos COMPLETADOS y sesión cerrada el "+o.practica.t:"Encargos NO COMPLETADOS",11,true);t("");
   ENC.slice(1,6).forEach(function(e){
     var r=S.resultado[e.id];
     t(e.t,12,true);
     t("- Pedido: "+e.texto.replace(/<[^>]*>/g,""),10,false,2,true);
-    t("- Estado: "+(r?"HECHO":"PENDIENTE")+" · Intentos fallidos: "+(S.intentos[e.id]||0)+(r&&r.hojas?" · Hojas: "+r.hojas:""),10,false,2,true);
+    t("- Estado: "+(r?"HECHO":"PENDIENTE")+" · Estrellas: "+(r?estrellasDe(e.id):0)+"/"+EST_MAX+" · Intentos fallidos: "+(S.intentos[e.id]||0)+(r&&r.hojas?" · Hojas: "+r.hojas:""),10,false,2,true);
     if(r)t("- Configuración: "+r.ajustes,10,false,2,true);
     t("");
   });
