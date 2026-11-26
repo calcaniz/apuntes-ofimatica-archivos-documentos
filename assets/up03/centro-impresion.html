@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centro de impresión</title>
+<style>
+:root{
+  --principal:#ff9944; --secundario:#81501c; --claro:#fdf4e9; --borde:#d9c9b6;
+  --ok:#2e7d32; --okbg:#e8f5e9; --ko:#c62828; --kobg:#fdecea; --texto:#2b2118; --gris:#6b6258;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--texto);background:#fff;font-size:19px;line-height:1.45;overflow-x:hidden}
+.app{max-width:900px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--secundario);color:#fff;padding:12px 16px}
+header h1{font-size:19px;margin:0 0 8px;font-weight:700}
+.prog{display:flex;align-items:center;gap:10px;font-size:16px}
+.barra-prog{flex:1;height:12px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}
+.barra-prog i{display:block;height:100%;background:var(--principal);border-radius:99px;transition:width .3s}
+.estrellas{font-weight:700;background:rgba(255,255,255,.22);border-radius:99px;padding:2px 12px;white-space:nowrap}
+.aviso-sto{background:#fff3cd;border-bottom:1px solid #e0b100;color:#5a4300;padding:6px 14px;font-size:15px}
+.card{flex:1;padding:18px 16px}
+.card h2{font-size:26px;margin:0 0 6px;color:var(--secundario)}
+.ayuda{font-size:19px;margin:0 0 16px;background:var(--claro);border-left:6px solid var(--principal);padding:10px 14px;border-radius:6px}
+.btn{font:inherit;font-size:20px;min-height:54px;padding:10px 22px;border-radius:12px;border:2px solid #b9ad9f;background:#fff;cursor:pointer;color:var(--texto)}
+.btn:hover{background:#f8f1e8}
+.btn.pri{background:var(--principal);border-color:var(--secundario);color:#2b1a05;font-weight:700}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.grande{font-size:22px;padding:14px 28px}
+.op{font:inherit;font-size:19px;min-height:52px;padding:8px 16px;border-radius:12px;border:2px solid #b9ad9f;background:#fff;cursor:pointer;text-align:left;color:var(--texto)}
+.op:hover{background:#f8f1e8}
+.op.sel{border-color:var(--secundario);background:var(--claro);font-weight:700}
+.op.bien{border-color:var(--ok);background:var(--okbg);font-weight:700}
+.op.mal{border-color:var(--ko);background:var(--kobg)}
+.op.quitada{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.opciones{display:flex;flex-wrap:wrap;gap:10px}
+.nav{display:flex;justify-content:space-between;gap:10px;padding:12px 16px;border-top:2px solid var(--borde);background:#faf7f3;position:sticky;bottom:0}
+@keyframes pulso{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+#sig.listo:not(:disabled){animation:pulso 1.2s ease-in-out infinite}
+.conf{position:fixed;top:-40px;font-size:30px;pointer-events:none;z-index:50;animation:cae 2.4s ease-in forwards}
+@keyframes cae{to{transform:translateY(115vh) rotate(420deg)}}
+@media (prefers-reduced-motion:reduce){#sig.listo:not(:disabled){animation:none}.conf{display:none}}
+.msg{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:19px}
+.msg.ok{background:var(--okbg);color:#1b5e20;border:2px solid var(--ok)}
+.msg.ko{background:var(--kobg);color:#8e1b1b;border:2px solid var(--ko)}
+.msg.info{background:var(--claro);border:2px solid var(--borde)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media (max-width:700px){.dos{grid-template-columns:1fr}}
+.maq{background:#f4f1ec;border:2px solid var(--borde);border-radius:14px;padding:8px}
+.maq svg{width:100%;height:auto;display:block}
+.parte{cursor:pointer}
+.parte:hover{filter:brightness(1.08)}
+.parte.vis rect,.parte.vis polygon,.parte.vis line,.parte.vis path{stroke:#2e7d32;stroke-width:5}
+.parte.sel rect,.parte.sel polygon,.parte.sel line,.parte.sel path{stroke:#ff8a00;stroke-width:6}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{font:inherit;font-size:16px;border:2px solid #b9ad9f;background:#fff;border-radius:99px;padding:6px 14px;cursor:pointer;color:var(--texto)}
+.chip.vis{border-color:var(--ok);background:var(--okbg)}
+.chip.sel{border-color:var(--secundario);font-weight:700}
+.cont{font-size:18px;margin:8px 0}
+.pasos-l{list-style:none;margin:0 0 12px;padding:0}
+.pasos-l li{padding:6px 10px;border-radius:8px;margin-bottom:4px;font-size:18px;color:var(--gris)}
+.pasos-l li.act{background:var(--claro);color:var(--texto);font-weight:700;border:2px solid var(--principal)}
+.pasos-l li.hecho{color:var(--ok)}
+.info-parte{background:var(--claro);border:2px solid var(--borde);border-radius:12px;padding:12px 14px;margin-top:10px}
+.acc{border:2px solid var(--borde);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.acc.ok{border-color:var(--ok);background:var(--okbg)}
+.acc .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.acc .ft b{font-size:19px}
+.hs{width:120px;height:160px;background:#fff;border:2px solid #999;position:relative;overflow:hidden;display:inline-block;margin:4px;vertical-align:top}
+.hs.grande{width:150px;height:200px}
+.hs .in{position:absolute;left:12px;right:12px;top:14px}
+.hs .tt{display:block;height:12px;background:#222;width:60%;margin:0 auto 10px}
+.hs .ln{display:block;height:6px;background:#333;margin-bottom:8px}
+.hs .ln.s{width:70%}
+.hs.torcida .in{transform:rotate(-9deg);transform-origin:center}
+.hs.borrosa .in{filter:blur(2.4px)}
+.hs.cortada .in{left:-46px;right:-34px}
+.tam{margin:8px 0 2px;font-size:18px}
+.tam-bar{height:14px;background:#e6dfd5;border-radius:99px;overflow:hidden}
+.tam-bar i{display:block;height:100%;border-radius:99px;transition:width .3s}
+.pregunta{border:2px solid var(--borde);border-radius:12px;padding:12px;margin-bottom:12px}
+.pregunta.ok{border-color:var(--ok)}
+.pregunta>b{display:block;margin-bottom:8px;font-size:20px}
+.pregunta .opciones{flex-direction:column}
+.pregunta .op{width:100%}
+.pregunta .fila-img{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.pregunta .fila-img .opciones{flex:1;min-width:220px}
+.nombre-pdf{font-family:Consolas,Menlo,monospace;font-size:20px;background:#f4f4f4;border:2px solid #bbb;border-radius:10px;padding:10px 14px;word-break:break-all;margin:10px 0}
+input[type=text]{font:inherit;font-size:20px;min-height:52px;padding:8px 12px;border:2px solid #b9ad9f;border-radius:10px;width:100%}
+.grande-ok{font-size:64px;text-align:center;margin:0}
+.aprendido{background:var(--claro);border:2px solid var(--borde);border-radius:12px;padding:10px 16px;margin:12px 0}
+.aprendido ul{margin:6px 0 0;padding-left:22px}
+.app{max-width:1150px}
+.nav{display:none}
+.juego{display:grid;grid-template-columns:1fr minmax(380px,1.05fr);gap:16px;align-items:start}
+@media (max-width:900px){.juego{grid-template-columns:1fr}}
+.dlg{background:#f3f3f3;border:1px solid #9a9a9a;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);font-family:"Segoe UI",Ubuntu,Cantarell,sans-serif;font-size:15px;position:relative;color:#222}
+.dlg-t{background:#e3e3e3;border-bottom:1px solid #b5b5b5;padding:6px 10px;font-weight:700;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center}
+.dlg-b{padding:8px 10px}
+.dlg-pie{display:flex;justify-content:flex-end;gap:8px;padding:8px 10px;border-top:1px solid #ccc}
+.grp{border:1px solid #c8c8c8;border-radius:6px;padding:6px 8px;margin-bottom:8px;background:#fafafa}
+.grp-t{font-weight:700;font-size:14px;margin-bottom:4px;color:#333}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0;flex-wrap:wrap}
+.dlg select{font:inherit;font-size:14px;padding:3px 6px;border:1px solid #9a9a9a;border-radius:4px;background:#fff;max-width:100%}
+#sImp{width:100%}
+#sCaras{width:100%}
+.rad,.chk{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap;cursor:pointer}
+.txt{font:inherit;font-size:14px;padding:3px 6px;border:1px solid #9a9a9a;border-radius:4px;min-width:150px}
+.bt{font:inherit;font-size:14px;padding:4px 14px;border:1px solid #8a8a8a;border-radius:4px;background:#fdfdfd;cursor:pointer}
+.bt.pri{background:#2a6fdb;color:#fff;border-color:#1f56ad;font-weight:700}
+.bt.mini{padding:0 9px;font-weight:700}
+.num{display:inline-flex;align-items:center;gap:8px}
+.num b{min-width:28px;text-align:center;font-size:17px}
+.est-ok{color:#2e7d32}.est-ko{color:#c62828}
+.caps{font-size:13px;color:#555;margin-top:2px}
+.modal{position:absolute;left:24px;right:24px;top:50px;background:#f3f3f3;border:1px solid #777;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.35);z-index:5}
+.lang{display:flex;gap:4px}
+.lg{font:inherit;font-size:12px;font-weight:700;border:1px solid #888;background:#fff;border-radius:4px;padding:1px 7px;cursor:pointer}
+.lg.act{background:#ff9944;border-color:#c86b1c}
+.marca{outline:3px solid #ff3b30;outline-offset:1px;border-radius:5px;animation:latido 1.2s ease-in-out infinite}
+select.marca,input.marca{outline:3px solid #ff3b30}
+@keyframes latido{0%,100%{outline-color:#ff3b30}50%{outline-color:rgba(255,59,48,.3)}}
+.encargo{background:#fffdf5;border:2px solid #d9c9b6;border-radius:10px;padding:10px 14px;box-shadow:2px 3px 0 #e6dccd;margin-bottom:10px}
+.enc-cab{font-weight:800;color:var(--secundario);border-bottom:2px dashed #d9c9b6;padding-bottom:4px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.enc-est{font-size:20px;letter-spacing:2px;white-space:nowrap}
+.enc-f{font-size:16px}.enc-f span{color:var(--gris)}
+.enc-p{margin-top:6px}
+.prev{border:2px dashed #9aa5b1;border-radius:10px;padding:8px 12px;background:#f7fafd}
+.prev .aviso{color:var(--ko);font-weight:700}
+.hojas-p{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px;align-items:flex-end}
+.hp{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
+.hp small{width:100%;text-align:center;color:var(--gris);font-size:12px}
+.cara{background:#fff;border:1.5px solid #888;box-shadow:1px 1px 0 #bbb;padding:3px}
+.cara.vt{width:46px;height:64px}.cara.hz{width:64px;height:46px}
+.cara.a3.vt{width:58px;height:80px}.cara.a3.hz{width:80px;height:58px}
+.cara.dl{width:70px;height:34px}
+.cg{display:grid;gap:2px;height:100%}
+.cg span{background:#dbe7f5;border:1px solid #9bb3d1;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#1d3d63}
+.cara.gris .cg span{background:#e6e6e6;border-color:#aaa;color:#333}
+.giro{font-style:normal;color:#666}
+.tot{margin:8px 0 0;font-size:17px}
+.mas{font-size:14px;color:var(--gris)}
+.pierde{display:inline-block;background:#c62828;color:#fff;font-weight:800;border-radius:99px;padding:0 10px;margin-right:4px}
+.gana{margin-top:6px;font-size:20px}
+.malg{margin:6px 0 0;font-size:16px}
+.msg ul{margin:6px 0 0;padding-left:20px}.msg li{margin:4px 0}
+.portada .big{font-size:60px;text-align:center;margin:0}
+.lead{font-size:19px;text-align:center;max-width:720px;margin:6px auto 12px}
+.marcas-p{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+@media (max-width:600px){.marcas-p{grid-template-columns:1fr}}
+.marcas-p div{background:#fffdf5;border:2px solid #ff9944;border-radius:12px;padding:8px;text-align:center;display:flex;flex-direction:column}
+.marcas-p span{color:var(--gris);font-size:15px}.marcas-p b{font-size:28px;color:var(--secundario)}.marcas-p small{color:var(--gris)}
+.reglas{max-width:720px;margin:8px auto;font-size:17px}
+.hist{margin:14px 0}.hist table,.desglose{width:100%;border-collapse:collapse;font-size:16px}
+.hist th,.hist td,.desglose th,.desglose td{border-bottom:1px solid #e3dccf;padding:4px 6px;text-align:left}
+.hist tr.top td{background:#fff3cd;font-weight:700}
+.p-total{font-size:52px;font-weight:800;color:var(--secundario);text-align:center}.p-total small{font-size:20px;color:var(--gris)}
+.desglose{margin:10px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 id="titulo">🖨️ Centro de impresión</h1>
+    <div class="prog"><span id="pasoTxt"></span><div class="barra-prog"><i id="barra"></i></div><span class="estrellas" id="est" title="Cada paso empieza con 3 estrellas y cada fallo resta una">⭐ 0</span></div>
+  </header>
+  <div class="aviso-sto" id="avisoSto" hidden>Tu navegador no deja guardar datos entre pantallas. No cierres esta página hasta descargar el resultado.</div>
+  <div class="card" id="card"></div>
+  <div class="nav">
+    <button class="btn" id="atras">← Atrás</button>
+    <button class="btn pri" id="sig">Siguiente →</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+/* ===== almacenamiento compartido entre la práctica y la ficha ===== */
+var KEY="s0303-centro-v1b", mem=null, stoOk=true;
+function cargar(){
+  var o=null;
+  try{var s=localStorage.getItem(KEY);if(s)o=JSON.parse(s);}catch(e){stoOk=false;}
+  if(!o)o=mem||{};
+  o.alumno=o.alumno||""; o.practica=o.practica||{}; o.ficha=o.ficha||{}; o.err=o.err||{}; o.est=o.est||{}; o.fails=o.fails||{};
+  return o;
+}
+function guardar(o){mem=o;try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){stoOk=false;$("avisoSto").hidden=false;}}
+function upd(fn){var o=cargar();fn(o);guardar(o);}
+
+/* ===== registro de tiempo activo y fallos por paso ===== */
+var ULTACT=Date.now(),BUF={},NBUF=0;
+function regO(o){o.reg=o.reg||{};["practica","ficha"].forEach(function(m){var r=o.reg[m]=o.reg[m]||{};r.t=r.t||{};r.f=r.f||{};r.ok=r.ok||{};r.ini=r.ini||"";});return o.reg;}
+function regFallo(){var pp=paso;upd(function(o){var r=regO(o)[MODO];r.f[pp]=(r.f[pp]||0)+1;});}
+function regOk(){var pp=paso;upd(function(o){var r=regO(o)[MODO];if(!r.ok[pp])r.ok[pp]=ahora();});}
+function actividad(){ULTACT=Date.now();}
+function volcarTiempo(){if(!NBUF)return;var b=BUF;BUF={};NBUF=0;upd(function(o){var r=regO(o)[MODO];if(!r.ini)r.ini=ahora();for(var k in b)r.t[k]=(r.t[k]||0)+b[k];});}
+function tic(){if(document.hidden||Date.now()-ULTACT>120000)return;BUF[paso]=(BUF[paso]||0)+1;NBUF++;if(NBUF>=5)volcarTiempo();}
+function mmss(x){x=Math.round(x||0);var m=Math.floor(x/60),s=x%60;return m+" min "+(s<10?"0":"")+s+" s";}
+function recorrido(t,lista,modo,o){
+  var r=regO(o)[modo],tt=0,ft=0;
+  lista.forEach(function(p,k){tt+=r.t[k]||0;ft+=r.f[k]||0;});
+  t("Inicio: "+(r.ini||"-")+" · Tiempo activo: "+mmss(tt)+" · Fallos: "+ft,10);
+  lista.forEach(function(p,k){if(p.ultimo&&modo==="ficha")return;t(String(p.t).replace(/<[^>]*>/g,""),11,true,2,true);t("Tiempo: "+mmss(r.t[k])+" · Fallos: "+(r.f[k]||0)+" · Estrellas: "+estDe(o,modo,k)+"/"+EST_PASO+" · "+(r.ok[k]?"Completado a las "+r.ok[k].slice(-5):"Sin completar"),10,false,4,true);});
+}
+function arrancarRegistro(){
+  ["mousedown","keydown","mousemove","wheel","touchstart"].forEach(function(t){document.addEventListener(t,actividad,{passive:true});});
+  setInterval(tic,1000);window.addEventListener("pagehide",volcarTiempo);document.addEventListener("visibilitychange",volcarTiempo);
+}
+function ahora(){var d=new Date(),z=function(n){return (n<10?"0":"")+n;};return z(d.getDate())+"/"+z(d.getMonth()+1)+"/"+d.getFullYear()+" "+z(d.getHours())+":"+z(d.getMinutes());}
+function norm(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]/g,"");}
+function nombrePDF(a,tipo){var p=a.trim().split(/\s+/).filter(Boolean);return p.length<2?null:"S03.03_"+(tipo||"Resultado")+"_"+norm(p[0])+"_"+norm(p.slice(1).join(""))+".pdf";}
+function error(k){upd(function(o){o.err[k]=(o.err[k]||0)+1;});regFallo();}
+
+/* ===== feedback positivo ===== */
+var ELOGIOS=["¡Muy bien!","¡Genial!","¡Eso es!","¡Perfecto!","¡Buen trabajo!","¡Lo has clavado!","¡Excelente!"];
+var ANIMOS=["¡Casi! Inténtalo otra vez.","¡Sin problema! Prueba de nuevo.","¡Ánimo, tú puedes!","Piénsalo un momento y vuelve a probar."];
+function elogio(seed){return ELOGIOS[Math.abs(seed|0)%ELOGIOS.length];}
+function animo(n){return ANIMOS[Math.abs(n|0)%ANIMOS.length];}
+function semilla(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return Math.abs(h);}
+function intento(clave,ok){upd(function(o){if(ok){if(!o.fails[clave])o.est[clave]=1;}else o.fails[clave]=(o.fails[clave]||0)+1;});}
+function numEst(){return Object.keys(cargar().est).length;}
+function confeti(){
+  try{if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;}catch(e){}
+  var em=["🎉","⭐","✨","🎊","🌟"];
+  for(var i=0;i<22;i++){
+    var d=document.createElement("span");d.className="conf";d.textContent=em[i%em.length];
+    d.style.left=(Math.random()*96)+"vw";d.style.animationDelay=(Math.random()*0.6)+"s";d.style.fontSize=(22+Math.random()*16)+"px";
+    document.body.appendChild(d);(function(x){setTimeout(function(){if(x.parentNode)x.parentNode.removeChild(x);},3200);})(d);
+  }
+}
+
+/* ===== utilidades comunes de los talleres de mantenimiento ===== */
+var paso=0;
+var MODO=((location.hash||"").toLowerCase()==="#ficha")?"ficha":"practica";
+function opB(act,data,txt,sel){
+  var at="";for(var k in data)at+=' data-'+k+'="'+esc(data[k])+'"';
+  return '<button class="op'+(sel?" sel":"")+'" data-act="'+act+'"'+at+'>'+txt+'</button>';
+}
+function boton(act,txt,extra){return '<button class="btn" data-act="'+act+'"'+(extra||"")+'>'+txt+'</button>';}
+function lista(items,act){
+  return '<ul class="pasos-l">'+items.map(function(t,i){return '<li class="'+(i<act?"hecho":(i===act?"act":""))+'">'+(i<act?"✔ ":(i+1)+". ")+t+'</li>';}).join("")+'</ul>';
+}
+function msg(m,ok){return m?'<div class="msg '+(ok?"ok":"ko")+'">'+m+'</div>':"";}
+function pregunta(sec,i,txt,ops,corr,sel,extra,exp){
+  var hecho=sel!==undefined&&sel!==null&&sel!=="", bien=hecho&&+sel===corr;
+  var fallos=cargar().fails[sec+i]||0, quitar=-1;
+  if(!bien&&fallos>=2){for(var j=0;j<ops.length;j++){if(j!==corr&&!(hecho&&+sel===j)){quitar=j;break;}}}
+  var o='<div class="opciones">'+ops.map(function(t,j){
+    if(j===quitar)return '<button class="op quitada" disabled>'+esc(t)+'</button>';
+    var cls=hecho&&+sel===j?(bien?" bien":" mal"):"";
+    return '<button class="op'+cls+'" data-act="resp" data-sec="'+sec+'" data-i="'+i+'" data-v="'+j+'">'+(hecho&&+sel===j?(bien?"✔ ":"✖ "):"")+esc(t)+'</button>';
+  }).join("")+'</div>';
+  return '<div class="pregunta'+(bien?" ok":"")+'"><b>'+esc(txt)+'</b>'+(extra?'<div class="fila-img">'+extra+o+'</div>':o)+
+    (hecho&&!bien?'<div class="msg ko">'+animo(fallos-1)+'</div>':"")+
+    (quitar>=0?'<div class="msg info">💡 Pista: hemos quitado una opción.</div>':"")+
+    (bien?'<div class="msg ok"><b>'+elogio(semilla(sec+i))+'</b> '+esc(exp||"")+'</div>':"")+'</div>';
+}
+/* preguntas de la ficha: [texto, opciones, correcta, explicación, extra(html)] */
+function mk(sec,lst){return function(){var r=cargar().ficha[sec]||{};return lst.map(function(q,i){return pregunta(sec,i,q[0],q[1],q[2],r[i],q[4]?q[4]():null,q[3]);}).join("");};}
+function okSec(sec,lst){return function(){var r=cargar().ficha[sec]||{};return lst.every(function(q,i){return r[i]!==undefined&&+r[i]===q[2];});};}
+function lcdMini(t,color){var p=t.split("|");return '<div class="lcd-mini'+(color?" "+color:"")+'"><span>'+esc(p[0])+'</span><span>'+esc(p[1]||"")+'</span></div>';}
+/* paso de la ficha para ordenar pasos */
+function pasoOrden(sec,ORDEN,MEZCLA,fin){
+  return {
+    html:function(){
+      var r=cargar().ficha[sec]||{orden:[]}, hechos=r.orden||[], sig=hechos.length;
+      var h='<ol class="orden-ok">'+hechos.map(function(k){return '<li>✔ '+esc(ORDEN.filter(function(x){return x[0]===k;})[0][1])+'</li>';}).join("")+'</ol>';
+      if(sig<ORDEN.length){
+        h+='<p class="cont"><b>¿Cuál es el paso '+(sig+1)+'?</b></p><div class="opciones" style="flex-direction:column">'+MEZCLA.map(function(k){var x=ORDEN[k];if(hechos.indexOf(x[0])>=0)return "";
+          return '<button class="op" data-act="orden" data-sec="'+sec+'" data-v="'+x[0]+'">'+esc(x[1])+'</button>';}).join("")+'</div>';
+        if(S.ordenMsg)h+=msg(S.ordenMsg,false);
+      }else h+=msg(fin,true);
+      return h;
+    },
+    ok:function(){var r=cargar().ficha[sec]||{};return (r.orden||[]).length===ORDEN.length;},
+    clic:function(v){
+      var r=cargar().ficha[sec]||{orden:[]}, sig=(r.orden||[]).length;
+      if(ORDEN[sig][0]===v){intento(sec+"_"+sig,true);upd(function(o){var f=o.ficha[sec]=o.ficha[sec]||{orden:[]};f.orden=f.orden||[];f.orden.push(v);});S.ordenMsg="";}
+      else{intento(sec+"_"+sig,false);error(sec);S.ordenMsg="¡Casi! Ese paso va más tarde. Piensa: ¿qué hay que hacer antes?";}
+    }
+  };
+}
+function pasoFinalFicha(codigo,aprendido){
+  return {t:"6. ¡Terminado!",ayuda:"Escribe tu nombre y descarga tu resultado.",
+  html:function(){
+    var o=cargar(), f=nombrePDF(o.alumno,"Resultado"), pn=(o.alumno.trim().split(/\s+/)[0]||"");
+    var h='<p class="grande-ok">🏆</p><h3 style="text-align:center;margin:0">¡Enhorabuena'+(pn?", "+esc(pn):"")+'!</h3><p style="text-align:center;margin:4px 0 12px">Has conseguido <b>⭐ '+numEst()+'</b> estrellas.</p>'+
+      '<div class="aprendido"><b>Hoy has aprendido a:</b><ul>'+aprendido.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul></div>'+
+      '<label for="inNombre"><b>Tu nombre y apellidos:</b></label><input type="text" id="inNombre" value="'+esc(o.alumno)+'" placeholder="Por ejemplo: Lucía Martí Pons" autocomplete="name">';
+    h+='<p style="margin:14px 0 0"><b>Se guardará como:</b></p><div class="nombre-pdf" id="nomPdf">'+(f?esc(f):codigo+"_Resultado_Nombre_Apellido.pdf")+'</div>';
+    if(!o.practica.ok)h+='<div class="msg info">ℹ️ Todavía no has terminado la práctica del taller (Parte 1). Puedes descargar el resultado, pero saldrá como «pendiente».</div>';
+    h+='<p style="margin-top:14px"><button class="btn pri grande" id="btnDescarga" data-act="descargar"'+(f?"":" disabled")+'>⬇️ Descargar mi resultado</button></p>';
+    h+='<div class="msg ok"><b>Después:</b> sube a Aules el <b>PDF de resultado</b>.</div>';
+    return h;
+  },ok:function(){return true;},ultimo:true};
+}
+function bloqueDescargaPractica(codigo){
+  var o=cargar(), f=nombrePDF(o.alumno,"Practica");
+  return '<p class="grande-ok">🏅</p><div class="msg ok"><b>¡Práctica terminada!</b> Has conseguido <b>⭐ '+numEst()+'</b> estrellas. Ahora descarga tu PDF de la práctica.</div>'+
+    '<p style="margin:14px 0 6px"><label for="inNombre"><b>Tu nombre y apellidos:</b></label></p>'+
+    '<input type="text" id="inNombre" value="'+esc(o.alumno)+'" placeholder="Por ejemplo: Lucía Martí Pons" autocomplete="name">'+
+    '<p style="margin:14px 0 0"><b>Se guardará como:</b></p><div class="nombre-pdf" id="nomPdf">'+(f?esc(f):codigo+"_Practica_Nombre_Apellido.pdf")+'</div>'+
+    '<p><button class="btn pri grande" id="btnDescarga" data-act="descargar-p"'+(f?"":" disabled")+'>⬇️ Descargar PDF de la práctica</button></p>'+
+    '<div class="msg info">Después pasa a la <b>ficha</b> (Parte 2).</div>';
+}
+/* ===== pantallas ===== */
+var prevOk={};
+function animoPaso(){
+  var n=PASOS.length;
+  if(paso===n-1)return "¡Último paso!";
+  if(paso===0)return "¡Vamos allá!";
+  return paso/(n-1)<0.5?"¡Vas muy bien!":"¡Casi lo tienes!";
+}
+function render(){
+  var p=PASOS[paso], ok=!!p.ok();
+  $("titulo").textContent=MODO==="ficha"?"📝 Ficha de respuestas":TITULO_TALLER;
+  $("pasoTxt").textContent="Paso "+(paso+1)+" de "+PASOS.length+" · "+animoPaso();
+  $("barra").style.width=((paso+1)/PASOS.length*100)+"%";
+  $("est").textContent="⭐ "+numEst();
+  $("card").innerHTML='<h2>'+esc(p.t)+'</h2><div class="ayuda">'+p.ayuda+'</div>'+p.html();
+  $("atras").disabled=paso===0;
+  $("sig").hidden=!!p.ultimo;
+  $("sig").disabled=!ok;
+  $("sig").className="btn pri"+(ok?" listo":"");
+  if(ok&&!prevOk[paso]){confeti();regOk();}
+  prevOk[paso]=ok;
+}
+function pasoNav(d){volcarTiempo();paso=Math.max(0,Math.min(PASOS.length-1,paso+d));render();window.scrollTo(0,0);}
+function alEscribir(ev){
+  if(ev.target.id!=="inNombre")return;
+  var v=ev.target.value;upd(function(o){o.alumno=v;});
+  var tp=MODO==="ficha"?"Resultado":"Practica";var f=nombrePDF(v,tp);$("nomPdf").textContent=f||CODIGO+"_"+tp+"_Nombre_Apellido.pdf";
+  var bt=$("btnDescarga");if(bt)bt.disabled=!f;
+}
+/* respuestas de la ficha (secciones con listas) */
+function respFicha(sec,i,vv,lst){
+  if(vv!==lst[i][2])error(sec);
+  intento(sec+i,vv===lst[i][2]);
+  upd(function(o){(o.ficha[sec]=o.ficha[sec]||{})[i]=vv;});
+}
+/* informe de la ficha */
+function seccionInforme(t,F,o,id,titulo,lst,pregTxt){
+  var ac=0;lst.forEach(function(q,i){var v=(F[id]||{})[i];if(v!==undefined&&+v===q[2])ac++;});
+  t(titulo+" ("+ac+"/"+lst.length+" correctas)",11,true);
+  lst.forEach(function(q,i){var v=(F[id]||{})[i];t("- "+(pregTxt?pregTxt(q,i):q[0])+" -> "+(v===undefined?"(sin responder)":q[1][v]),11,false,2,true);});
+  t("Intentos fallidos: "+(o.err[id]||0),10);t("");
+}
+function seccionOrden(t,F,o,id,titulo,ORDEN){
+  var orden=(F[id]||{}).orden||[];
+  t(titulo+" ("+(orden.length===ORDEN.length?"completo":orden.length+"/"+ORDEN.length)+")",11,true);
+  ORDEN.forEach(function(x,i){t((i+1)+". "+x[1]+(orden.indexOf(x[0])>=0?" [x]":" [ ]"),11,false,2,true);});
+  t("Intentos fallidos: "+(o.err[id]||0),10);t("");
+}
+function cabeceraInforme(t,o,titulo,sub){
+  t(titulo,15,true);t(sub,11);t("");
+  t("Alumno/a: "+o.alumno.trim(),12,true);
+  t("Fecha: "+ahora(),11);
+  t("Estrellas conseguidas: "+Object.keys(o.est).length,11);
+}
+function listaInforme(t,titulo,items){t(titulo,12,true);items.forEach(function(x){t("- "+x,11,false,2,true);});t("");}
+
+/* ===== S03.03 · Parte 6 · Centro de impresión (juego rejugable) ===== */
+var CODIGO="S03.03";
+var paso=0, MODO="practica", PASOS=[{t:"Centro de impresión"}];
+var CLAVE_CENTRO="s0303-centro-v1";
+
+/* ===== textos del diálogo: castellano (oficiales de LibreOffice) y valenciano ===== */
+var TX={
+ es:{titulo:"Imprimir",impresora:"Impresora",estado:"Estado:",preparada:"Preparada",sinConexion:"Sin conexión",propiedades:"Propiedades…",
+     intervalo:"Intervalo y copias",todas:"Todas las páginas",paginas:"Páginas:",ejemplo:"ej.: 1, 3-5, 7, 9",incluir:"Incluir:",
+     ip:"Páginas impares y pares",imp:"Páginas impares",par:"Páginas pares",copias:"Número de copias:",intercalar:"Intercalar",
+     inverso:"Imprimir en orden inverso",caras:"Caras del papel:",s:"Imprimir en una cara (símplex)",dl:"Imprimir en ambas caras (dúplex, borde largo)",
+     dc:"Imprimir en ambas caras (dúplex, borde corto)",compag:"Compaginación",tamano:"Tamaño de papel:",orient:"Orientación:",auto:"Automática",
+     vertical:"Vertical",horizontal:"Horizontal",porHoja:"Páginas por hoja:",previs:"Previsualización",imprimir:"Imprimir",cancelar:"Cancelar",
+     color:"Color",gris:"Escala de grises",bandeja:"Bandeja de papel:",bAuto:"Selección automática",b1:"Bandeja 1",manual:"Alimentador manual",
+     aceptar:"Aceptar",guardarComo:"Guardar como",nombreArchivo:"Nombre de archivo:",guardar:"Guardar",sobre:"Sobre DL",colorLbl:"Color:",
+     noDuplex:"Esta impresora no imprime a doble cara",noA3:"Esta impresora no admite A3"},
+ va:{titulo:"Imprimix",impresora:"Impressora",estado:"Estat:",preparada:"Preparada",sinConexion:"Sense connexió",propiedades:"Propietats…",
+     intervalo:"Interval i còpies",todas:"Totes les pàgines",paginas:"Pàgines:",ejemplo:"p. ex.: 1, 3-5, 7, 9",incluir:"Inclou:",
+     ip:"Pàgines senars i parells",imp:"Pàgines senars",par:"Pàgines parells",copias:"Nombre de còpies:",intercalar:"Intercala",
+     inverso:"Imprimix en ordre invers",caras:"Cares del paper:",s:"Imprimix en una cara (símplex)",dl:"Imprimix en les dues cares (dúplex, vora llarga)",
+     dc:"Imprimix en les dues cares (dúplex, vora curta)",compag:"Disposició de la pàgina",tamano:"Mida del paper:",orient:"Orientació:",auto:"Automàtica",
+     vertical:"Vertical",horizontal:"Horitzontal",porHoja:"Pàgines per full:",previs:"Previsualització",imprimir:"Imprimix",cancelar:"Cancel·la",
+     color:"Color",gris:"Escala de grisos",bandeja:"Safata del paper:",bAuto:"Selecció automàtica",b1:"Safata 1",manual:"Alimentador manual",
+     aceptar:"D'acord",guardarComo:"Anomena i guarda",nombreArchivo:"Nom del fitxer:",guardar:"Guarda",sobre:"Sobre DL",colorLbl:"Color:",
+     noDuplex:"Esta impressora no imprimix a doble cara",noA3:"Esta impressora no admet A3"}
+};
+function T(k){return (TX[G.lang]||TX.va)[k]||k;}
+
+/* ===== impresoras ===== */
+var IMPRESORAS=[
+ {id:"pasillo",nombre:"HP_LaserJet_Pasillo",duplex:true,a3:false,color:false,manual:true},
+ {id:"aula",nombre:"Brother_Aula_Informatica",duplex:true,a3:false,color:false,manual:false},
+ {id:"conserjeria",nombre:"Ricoh_Conserjeria_A3",duplex:true,a3:true,color:false,manual:true},
+ {id:"secretaria",nombre:"Epson_Color_Secretaria",duplex:false,a3:true,color:true,manual:true},
+ {id:"pdf",nombre:"PDF",duplex:true,a3:true,color:true,manual:true,pdf:true}
+];
+function imp(id){return IMPRESORAS.filter(function(p){return p.id===id;})[0];}
+
+/* ===== utilidades aleatorias ===== */
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function elige(l){return l[rnd(0,l.length-1)];}
+function baraja(l){l=l.slice();for(var i=l.length-1;i>0;i--){var j=rnd(0,i),x=l[i];l[i]=l[j];l[j]=x;}return l;}
+var MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Octubre","Noviembre","Diciembre"];
+
+/* ===== generadores de encargos =====
+   req: {pags:[...], copias, intercalar, caras:"s"|"dl"|"dc", porHoja, tamano, orient, color:"color"|"gris"|null, bandeja:"manual"|null,
+         inverso, pdf:"nombre.pdf"|null, necesita:{a3,color,duplex,manual}} */
+function rango(a,b){var r=[];for(var i=a;i<=b;i++)r.push(i);return r;}
+var TIPOS=[
+ {id:"rango",dif:1,gen:function(){var n=rnd(12,18),a=rnd(2,n-5),b=a+rnd(2,4);
+   return {titulo:"Solo unas páginas",cliente:"Departamento de Lengua",doc:{nombre:"Dossier de lecturas",pag:n,orient:"vertical"},
+     texto:"Del dossier de <b>"+n+" páginas</b> solo necesito <b>de la página "+a+" a la "+b+"</b>, una copia.",req:{pags:rango(a,b)}};}},
+ {id:"sueltas",dif:2,gen:function(){var n=rnd(14,20),p=baraja(rango(1,n)).slice(0,3).sort(function(x,y){return x-y;});
+   return {titulo:"Páginas sueltas",cliente:"Tutoría de 2.º",doc:{nombre:"Normas del centro",pag:n,orient:"vertical"},
+     texto:"Imprime <b>solo las páginas "+p[0]+", "+p[1]+" y "+p[2]+"</b> del documento ("+n+" páginas en total).",req:{pags:p}};}},
+ {id:"impares",dif:2,gen:function(){var n=rnd(8,12)*2,par=Math.random()<0.5;
+   return {titulo:par?"Solo las pares":"Solo las impares",cliente:"Conserjería",doc:{nombre:"Libro de actas",pag:n,orient:"vertical"},
+     texto:"Vamos a imprimir a doble cara a mano. Primero necesito <b>solo las páginas "+(par?"pares":"impares")+"</b> de todo el documento ("+n+" páginas).",
+     req:{pags:rango(1,n).filter(function(x){return par?x%2===0:x%2===1;})}};}},
+ {id:"juegos",dif:3,gen:function(){var n=rnd(3,6),c=rnd(4,9);
+   return {titulo:"Juegos a doble cara",cliente:"Departamento de Matemáticas",doc:{nombre:"Examen de Matemáticas",pag:n,orient:"vertical"},
+     texto:"Necesito <b>"+c+" copias</b> del examen completo ("+n+" páginas), <b>a doble cara</b> (como un libro) y que salgan <b>ordenadas por juegos</b>.",
+     req:{pags:rango(1,n),copias:c,intercalar:true,caras:"dl",necesita:{duplex:true}}};}},
+ {id:"porhoja",dif:3,gen:function(){var k=elige([2,4]),n=k*rnd(2,4);
+   return {titulo:"Hoja de repaso",cliente:"Departamento de Ciencias",doc:{nombre:"Presentación: el sistema solar",pag:n,orient:"horizontal"},
+     texto:"Las <b>"+n+" diapositivas</b>, <b>"+k+" en cada hoja</b>, en <b>escala de grises</b> para ahorrar tinta.",
+     req:{pags:rango(1,n),porHoja:k,color:"gris",orient:null}};}},
+ {id:"sobre",dif:3,gen:function(){
+   return {titulo:"Un sobre",cliente:"AMPA",doc:{nombre:"Sobre para la AMPA",pag:1,orient:"horizontal"},
+     texto:"Imprime la dirección en <b>un sobre DL</b>. Los sobres se meten a mano por el <b>alimentador manual</b>.",
+     req:{pags:[1],tamano:"DL",bandeja:"manual",orient:"horizontal",necesita:{manual:true}}};}},
+ {id:"cartel",dif:4,gen:function(){
+   return {titulo:"Cartel en A3 y a color",cliente:"Comisión de la Semana Cultural",doc:{nombre:"Cartel del mercadillo solidario",pag:1,orient:"horizontal"},
+     texto:"El cartel tiene que salir <b>en A3</b>, <b>horizontal</b> y <b>a color</b>. Elige una impresora que pueda hacerlo.",
+     req:{pags:[1],tamano:"A3",orient:"horizontal",color:"color",necesita:{a3:true,color:true}}};}},
+ {id:"pdf",dif:4,gen:function(){var m=elige(MESES),n=rnd(2,4);
+   return {titulo:"Guardar en PDF",cliente:"Dirección",doc:{nombre:"Circular a las familias",pag:n,orient:"vertical"},
+     texto:"No la imprimas en papel: guárdala como <b>PDF</b> con el nombre <b>Circular_"+m+".pdf</b> para enviarla por correo.",
+     req:{pags:rango(1,n),pdf:"Circular_"+m+".pdf"}};}},
+ {id:"inverso",dif:4,gen:function(){var n=rnd(6,10);
+   return {titulo:"Orden inverso",cliente:"Biblioteca",doc:{nombre:"Catálogo de novedades",pag:n,orient:"vertical"},
+     texto:"La impresora del aula saca las hojas <b>boca arriba</b>, así que salen al revés. Imprime el catálogo completo ("+n+" páginas) <b>en orden inverso</b> para que quede ordenado, en la impresora <b>Brother_Aula_Informatica</b>.",
+     req:{pags:rango(1,n),inverso:true,impresora:"aula"}};}},
+ {id:"calendario",dif:5,gen:function(){var n=rnd(2,3)*2;
+   return {titulo:"Calendario apaisado",cliente:"Jefatura de estudios",doc:{nombre:"Calendario de exámenes",pag:n,orient:"horizontal"},
+     texto:"El calendario es <b>horizontal</b> ("+n+" páginas) y lo quiero <b>a doble cara</b>. Como se lee pasando las hojas hacia arriba, el giro tiene que ser por el <b>borde corto</b>.",
+     req:{pags:rango(1,n),caras:"dc",orient:"horizontal",necesita:{duplex:true}}};}}
+];
+/* modificadores de la ronda Experto */
+var MODIFS=[
+ {id:"copias",ok:function(r){return !r.pdf&&!r.copias;},apl:function(e){var c=rnd(2,5);e.req.copias=c;e.req.intercalar=true;e.texto+=" Haz <b>"+c+" copias</b>, ordenadas por juegos.";}},
+ {id:"gris",ok:function(r){return !r.color;},apl:function(e){e.req.color="gris";e.texto+=" Todo en <b>escala de grises</b>.";}},
+ {id:"duplex",ok:function(r){return !r.caras&&!r.pdf&&r.pags.length>1&&!r.impresoraSinDuplex;},apl:function(e){e.req.caras="dl";e.req.necesita=e.req.necesita||{};e.req.necesita.duplex=true;e.texto+=" Ahorra papel: <b>a doble cara</b> (borde largo).";}},
+ {id:"porhoja",ok:function(r){return !r.porHoja&&r.pags.length>=4&&!r.pdf;},apl:function(e){e.req.porHoja=2;e.texto+=" Pon <b>2 páginas en cada cara</b>.";}}
+];
+function nuevaPartida(experto){
+  var tipos=baraja(TIPOS).slice(0,8).sort(function(a,b){return a.dif-b.dif;});
+  if(!tipos.some(function(t){return t.id==="pdf";}))tipos[7]=TIPOS.filter(function(t){return t.id==="pdf";})[0];
+  var enc=tipos.map(function(t){
+    var e=t.gen(); e.tipo=t.id;
+    if(experto){var m=baraja(MODIFS).filter(function(x){return x.ok(e.req);})[0];if(m)m.apl(e);}
+    e.req.copias=e.req.copias||1;
+    /* una impresora sin conexión, pero siempre queda alguna que sirva */
+    var validas=IMPRESORAS.filter(function(p){return sirve(p,e.req);});
+    var candidatas=IMPRESORAS.filter(function(p){return !p.pdf&&!(validas.length===1&&validas[0].id===p.id)&&p.id!==e.req.impresora;});
+    e.offline=elige(candidatas).id;
+    return e;
+  });
+  return {experto:!!experto,enc:enc,i:0,t0:Date.now(),estrellas:{},intentos:{},malgasto:0,fallos:{},hecho:{},fin:null};
+}
+function sirve(p,r){
+  var n=r.necesita||{};
+  if(r.pdf)return !!p.pdf;
+  if(p.pdf)return false;
+  if(r.impresora&&p.id!==r.impresora)return false;
+  return (!n.a3||p.a3)&&(!n.color||p.color)&&(!n.duplex||p.duplex)&&(!n.manual||p.manual);
+}
+
+/* ===== estado ===== */
+function dialogoInicial(){return {impresora:"pasillo",modo:"todas",texto:"",incluir:"ip",copias:1,intercalar:true,inverso:false,caras:"s",tamano:"A4",orient:"auto",porHoja:1,color:"color",bandeja:"auto",props:false,guardar:false,nombre:""};}
+var G=cargarCentro();
+var D=dialogoInicial(), P=null, VISTA="inicio", MSG="", MSG_OK=false, MARCAS={}, RELOJ=null;
+function cargarCentro(){
+  var g=null; try{g=JSON.parse(localStorage.getItem(CLAVE_CENTRO)||"null");}catch(e){}
+  g=g||{}; g.partidas=g.partidas||[]; g.lang=g.lang||"va"; g.alumno=g.alumno||"";
+  try{var o=cargar(); if(o.alumno&&!g.alumno)g.alumno=o.alumno;}catch(e){}
+  return g;
+}
+function guardarCentro(){try{localStorage.setItem(CLAVE_CENTRO,JSON.stringify(G));}catch(e){} upd(function(o){o.alumno=G.alumno;});}
+function mejor(){return G.partidas.reduce(function(m,p){return Math.max(m,p.puntos);},0);}
+function nivel(p){return p>=800?"Experto":(p>=500?"Técnico":"Aprendiz");}
+function icoNivel(n){return {Experto:"🥇",Técnico:"🥈",Aprendiz:"🥉"}[n];}
+
+/* ===== cálculo de lo que se imprime ===== */
+function paginasPedidas(doc){
+  var l;
+  if(D.modo==="todas")l=rango(1,doc.pag);
+  else{l=parseRango(D.texto,doc.pag); if(!l)return null;}
+  if(D.incluir==="imp")l=l.filter(function(x){return x%2===1;});
+  if(D.incluir==="par")l=l.filter(function(x){return x%2===0;});
+  return l;
+}
+function parseRango(txt,max){
+  txt=String(txt||"").replace(/\s+/g,""); if(!txt)return null;
+  var out=[], ok=true;
+  txt.split(/[,;]/).forEach(function(t){
+    if(!t)return;
+    var m=t.match(/^(\d+)(?:-(\d+))?$/); if(!m){ok=false;return;}
+    var a=+m[1], b=m[2]?+m[2]:a; if(a<1||b>max||a>b){ok=false;return;}
+    for(var i=a;i<=b;i++)if(out.indexOf(i)<0)out.push(i);
+  });
+  return ok&&out.length?out.sort(function(x,y){return x-y;}):null;
+}
+function hojasDe(pags){
+  var caras=Math.ceil(pags.length/D.porHoja);
+  return Math.ceil(caras/(D.caras==="s"?1:2))*D.copias;
+}
+function orientEfectiva(doc){return D.orient==="auto"?doc.orient:D.orient;}
+
+/* ===== comprobación ===== */
+function comprobar(e){
+  var r=e.req, err=[], p=imp(D.impresora), pags=paginasPedidas(e.doc);
+  if(D.impresora===e.offline)err.push({k:"impresora",m:"La impresora <b>"+p.nombre+"</b> está <b>sin conexión</b>: mira su estado antes de imprimir."});
+  else if(r.pdf&&!p.pdf)err.push({k:"impresora",m:"Este encargo no va en papel: hay que elegir la impresora <b>PDF</b>."});
+  else if(!r.pdf&&p.pdf)err.push({k:"impresora",m:"Has creado un PDF, pero el encargo pide <b>copias en papel</b>."});
+  else if(!sirve(p,r)){var n=r.necesita||{};
+    err.push({k:"impresora",m:r.impresora?"El encargo dice en qué impresora hay que imprimir: <b>"+imp(r.impresora).nombre+"</b>.":
+      ("<b>"+p.nombre+"</b> no puede hacer este trabajo"+(n.a3&&!p.a3?": no admite A3":"")+(n.color&&!p.color?": solo imprime en blanco y negro":"")+(n.duplex&&!p.duplex?": no imprime a doble cara":"")+(n.manual&&!p.manual?": no tiene alimentador manual":"")+". Fíjate en lo que puede hacer cada impresora.")});}
+  if(!pags)err.push({k:"rango",m:"El cuadro <b>Páginas</b> no tiene un intervalo válido. Escríbelo así: <code>3-5</code> o <code>2,6,9</code>."});
+  else if(pags.join(",")!==r.pags.join(","))err.push({k:"rango",m:"Se imprimirían las páginas <b>"+resumirPags(pags)+"</b> y el encargo pide <b>"+resumirPags(r.pags)+"</b>."});
+  if(!r.pdf){
+    if(D.copias!==r.copias)err.push({k:"copias",m:"Saldrían <b>"+D.copias+"</b> copia"+(D.copias===1?"":"s")+" y el encargo pide <b>"+r.copias+"</b>."});
+    if(r.copias>1&&r.intercalar&&!D.intercalar)err.push({k:"intercalar",m:"Sin <b>intercalar</b>, saldrían todas las páginas 1 juntas, luego todas las 2… El encargo pide los juegos ordenados."});
+    var caras=r.caras||"s";
+    if(D.caras!==caras)err.push({k:"caras",m:caras==="s"?"Has elegido doble cara y el encargo no la pide.":(caras==="dc"?"Para un documento horizontal que se pasa hacia arriba, el dúplex es por el <b>borde corto</b>.":"El encargo pide <b>doble cara</b> como un libro: dúplex por el <b>borde largo</b>.")});
+    if(D.inverso!==!!r.inverso)err.push({k:"inverso",m:r.inverso?"Las hojas saldrían al revés: falta marcar <b>orden inverso</b>.":"Está marcado <b>orden inverso</b> y este encargo no lo necesita."});
+    if(r.bandeja==="manual"&&D.bandeja!=="manual")err.push({k:"bandeja",m:"Los sobres no van en la bandeja normal: en <b>Propiedades…</b> elige el <b>alimentador manual</b>."});
+    if(r.bandeja!=="manual"&&D.bandeja==="manual")err.push({k:"bandeja",m:"Has dejado el <b>alimentador manual</b> y este encargo va en papel normal."});
+    if(r.color==="color"&&D.color!=="color")err.push({k:"color",m:"El cartel tiene que salir <b>a color</b>: revisa <b>Propiedades…</b>."});
+    if(r.color==="gris"&&D.color!=="gris"&&p.color)err.push({k:"color",m:"El encargo pide <b>escala de grises</b>: se cambia en <b>Propiedades…</b>."});
+  }
+  if(D.porHoja!==(r.porHoja||1))err.push({k:"porHoja",m:r.porHoja?"El encargo pide <b>"+r.porHoja+" páginas por hoja</b>.":"Has dejado <b>"+D.porHoja+" páginas por hoja</b>: saldrían muy pequeñas."});
+  var tam=r.tamano||"A4";
+  if(D.tamano!==tam)err.push({k:"tamano",m:"El tamaño de papel tiene que ser <b>"+(tam==="DL"?"Sobre DL":tam)+"</b>."});
+  if(r.orient&&orientEfectiva(e.doc)!==r.orient)err.push({k:"orient",m:"La orientación tiene que ser <b>"+r.orient+"</b>."});
+  if(!r.orient&&D.orient!=="auto"&&orientEfectiva(e.doc)!==e.doc.orient)err.push({k:"orient",m:"La orientación no coincide con la del documento: déjala en <b>Automática</b>."});
+  return err;
+}
+function resumirPags(l){
+  if(!l.length)return "ninguna";
+  var g=[],a=l[0],b=a;
+  for(var i=1;i<=l.length;i++){if(l[i]===b+1){b=l[i];continue;}g.push(a===b?String(a):(b===a+1?a+", "+b:a+"-"+b));a=l[i];b=a;}
+  return g.join(", ");
+}
+
+/* ===== interfaz ===== */
+function mc(k){return MARCAS[k]?" marca":"";}
+function sel(id,act,opts,val,extra){return '<select id="'+id+'" data-act="'+act+'"'+(extra||"")+'>'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(val)===String(o[0])?" selected":"")+'>'+esc(o[1])+'</option>';}).join("")+'</select>';}
+function dialogo(e){
+  var p=imp(D.impresora), off=D.impresora===e.offline;
+  var h='<div class="dlg"><div class="dlg-t">'+T("titulo")+'<span class="lang"><button class="lg'+(G.lang==="es"?" act":"")+'" data-act="lang" data-v="es">ES</button><button class="lg'+(G.lang==="va"?" act":"")+'" data-act="lang" data-v="va">VAL</button></span></div><div class="dlg-b">';
+  h+='<div class="grp'+mc("impresora")+'"><div class="grp-t">'+T("impresora")+'</div>'+sel("sImp","d-impresora",IMPRESORAS.map(function(x){return [x.id,x.nombre];}),D.impresora)+
+     '<div class="fila"><span>'+T("estado")+' <b class="'+(off?"est-ko":"est-ok")+'">'+(off?T("sinConexion"):T("preparada"))+'</b></span><button class="bt'+mc("color")+mc("bandeja")+'" data-act="props">'+T("propiedades")+'</button></div>'+
+     '<div class="caps">'+(p.pdf?"📄 PDF":(p.color?"🎨 Color":"⚫ B/N")+" · "+(p.duplex?"⇆ Doble cara":"✖ Sin doble cara")+" · "+(p.a3?"A3 y A4":"Solo A4")+(p.manual?" · ✋ Alimentador manual":""))+'</div></div>';
+  h+='<div class="grp"><div class="grp-t">'+T("intervalo")+'</div>'+
+     '<label class="rad'+mc("rango")+'"><input type="radio" name="modo" data-act="d-modo" value="todas"'+(D.modo==="todas"?" checked":"")+'> '+T("todas")+'</label>'+
+     '<label class="rad'+mc("rango")+'"><input type="radio" name="modo" data-act="d-modo" value="paginas"'+(D.modo==="paginas"?" checked":"")+'> '+T("paginas")+' <input type="text" id="tRango" class="txt" value="'+esc(D.texto)+'" placeholder="'+T("ejemplo")+'" autocomplete="off"></label>'+
+     '<div class="fila"><span>'+T("incluir")+'</span>'+sel("sInc","d-incluir",[["ip",T("ip")],["imp",T("imp")],["par",T("par")]],D.incluir,' class="'+mc("rango").trim()+'"')+'</div>'+
+     '<div class="fila"><span>'+T("copias")+'</span><span class="num'+mc("copias")+'"><button class="bt mini" data-act="d-cop" data-v="-1">−</button><b>'+D.copias+'</b><button class="bt mini" data-act="d-cop" data-v="1">+</button></span></div>'+
+     '<label class="chk'+mc("intercalar")+'"><input type="checkbox" data-act="d-intercalar"'+(D.intercalar?" checked":"")+'> '+T("intercalar")+'</label>'+
+     '<label class="chk'+mc("inverso")+'"><input type="checkbox" data-act="d-inverso"'+(D.inverso?" checked":"")+'> '+T("inverso")+'</label>'+
+     '<div class="fila"><span>'+T("caras")+'</span></div>'+sel("sCaras","d-caras",[["s",T("s")],["dl",T("dl")],["dc",T("dc")]],D.caras,(p.duplex?"":" disabled title=\""+T("noDuplex")+"\"")+' class="'+mc("caras").trim()+'"')+'</div>';
+  h+='<div class="grp"><div class="grp-t">'+T("compag")+'</div>'+
+     '<div class="fila"><span>'+T("tamano")+'</span>'+sel("sTam","d-tamano",[["A4","A4"],["A3","A3"],["A5","A5"],["DL",T("sobre")]],D.tamano,' class="'+mc("tamano").trim()+'"')+'</div>'+
+     '<div class="fila"><span>'+T("orient")+'</span>'+sel("sOri","d-orient",[["auto",T("auto")],["vertical",T("vertical")],["horizontal",T("horizontal")]],D.orient,' class="'+mc("orient").trim()+'"')+'</div>'+
+     '<div class="fila"><span>'+T("porHoja")+'</span>'+sel("sPH","d-porhoja",[[1,"1"],[2,"2"],[4,"4"],[6,"6"],[9,"9"]],D.porHoja,' class="'+mc("porHoja").trim()+'"')+'</div></div>';
+  h+='</div><div class="dlg-pie"><button class="bt" data-act="d-cancelar">'+T("cancelar")+'</button><button class="bt pri" data-act="d-imprimir">'+T("imprimir")+'</button></div>';
+  if(D.props)h+='<div class="modal"><div class="dlg-t">'+T("propiedades").replace("…","")+' · '+esc(p.nombre)+'</div><div class="dlg-b">'+
+     '<div class="fila"><span>'+T("colorLbl")+'</span>'+sel("sCol","d-color",[["color",T("color")],["gris",T("gris")]],D.color,p.color?"":" disabled")+'</div>'+
+     '<div class="fila"><span>'+T("bandeja")+'</span>'+sel("sBan","d-bandeja",[["auto",T("bAuto")],["b1",T("b1")]].concat(p.manual?[["manual",T("manual")]]:[]),D.bandeja)+'</div>'+
+     '</div><div class="dlg-pie"><button class="bt pri" data-act="props-ok">'+T("aceptar")+'</button></div></div>';
+  if(D.guardar)h+='<div class="modal"><div class="dlg-t">'+T("guardarComo")+'</div><div class="dlg-b"><div class="fila"><span>'+T("nombreArchivo")+'</span><input type="text" id="tNombre" class="txt'+mc("pdf")+'" value="'+esc(D.nombre)+'" autocomplete="off"></div></div>'+
+     '<div class="dlg-pie"><button class="bt" data-act="g-cancelar">'+T("cancelar")+'</button><button class="bt pri" data-act="g-guardar">'+T("guardar")+'</button></div></div>';
+  return h+'</div>';
+}
+function previsualizacion(e){
+  var pags=paginasPedidas(e.doc);
+  if(!pags)return '<div class="prev"><b>'+T("previs")+'</b><p class="aviso">Intervalo de páginas no válido.</p></div>';
+  var p=imp(D.impresora), hor=orientEfectiva(e.doc)==="horizontal";
+  var caras=[];for(var i=0;i<pags.length;i+=D.porHoja)caras.push(pags.slice(i,i+D.porHoja));
+  var hojas=[];for(var j=0;j<caras.length;j+=(D.caras==="s"?1:2))hojas.push(caras.slice(j,j+(D.caras==="s"?1:2)));
+  if(D.inverso)hojas.reverse();
+  var gris=D.color==="gris"||!p.color, cols=D.porHoja>=4?(D.porHoja===4?2:3):(D.porHoja===2?(hor?1:2):1);
+  var h='<div class="prev"><b>'+T("previs")+'</b><div class="hojas-p">';
+  hojas.slice(0,4).forEach(function(hj,n){
+    h+='<div class="hp">'+hj.map(function(cara,ci){
+      return '<div class="cara '+(hor?"hz":"vt")+(D.tamano==="A3"?" a3":"")+(D.tamano==="DL"?" dl":"")+(gris?" gris":"")+'" title="'+(ci?"Detrás":"Delante")+'"><div class="cg" style="grid-template-columns:repeat('+cols+',1fr)">'+cara.map(function(pg){return '<span>'+pg+'</span>';}).join("")+'</div></div>';
+    }).join('<i class="giro">'+(D.caras==="dc"?"↕":"↔")+'</i>')+'<small>Hoja '+(n+1)+'</small></div>';
+  });
+  if(hojas.length>4)h+='<span class="mas">… y '+(hojas.length-4)+' hojas más por copia</span>';
+  h+='</div><p class="tot">'+(p.pdf?"📄 Un archivo PDF de <b>"+caras.length+"</b> página"+(caras.length===1?"":"s"):
+     "🧾 <b>"+hojasDe(pags)+"</b> hoja"+(hojasDe(pags)===1?"":"s")+" de papel"+(D.copias>1?" ("+D.copias+" copias"+(D.intercalar?", por juegos":", sin intercalar")+")":""))+'</p></div>';
+  return h;
+}
+function hojaEncargo(e,i){
+  var n=estrellas(i), s="";for(var k=0;k<3;k++)s+=k<n?"⭐":"☆";
+  return '<div class="encargo"><div class="enc-cab">📋 ENCARGO '+(i+1)+' DE '+P.enc.length+' · '+esc(e.titulo)+'<span class="enc-est">'+s+'</span></div>'+
+    '<div class="enc-f"><span>Solicita:</span> '+e.cliente+'</div><div class="enc-f"><span>Documento abierto en Writer:</span> «'+e.doc.nombre+'» · '+e.doc.pag+' página'+(e.doc.pag===1?"":"s")+' · '+e.doc.orient+'</div>'+
+    '<div class="enc-p">'+e.texto+'</div></div>';
+}
+function estrellas(i){return P.estrellas[i]===undefined?3:P.estrellas[i];}
+function puntosEncargo(i){return P.hecho[i]?[10,33,67,100][estrellas(i)]:0;}
+function bonusTiempo(seg){return Math.round(200*Math.max(0,Math.min(1,(900-seg)/600)));}
+function puntosTotales(seg){var b=0;for(var i=0;i<P.enc.length;i++)b+=puntosEncargo(i);var pen=Math.min(150,P.malgasto);return Math.max(0,Math.min(1000,b+bonusTiempo(seg)-pen));}
+function mmss(x){x=Math.round(x||0);var m=Math.floor(x/60),s=x%60;return m+":"+(s<10?"0":"")+s;}
+
+function pantallaInicio(){
+  var m=mejor(), nv=m?nivel(m):"—", n=G.partidas.length;
+  var h='<div class="portada"><p class="big">🖨️</p><h2 style="text-align:center">Centro de impresión</h2>'+
+    '<p class="lead">Eres la persona encargada de imprimir los trabajos del centro. Cada partida tiene <b>8 encargos</b> diferentes: elige la impresora, configura el diálogo de impresión de Writer y pulsa <b>'+T("imprimir")+'</b>.</p>'+
+    '<div class="marcas-p"><div><span>🏆 Tu récord</span><b>'+m+'</b><small>de 1000 puntos</small></div><div><span>🎖️ Nivel</span><b>'+(m?icoNivel(nv)+" "+nv:"—")+'</b><small>'+(m>=800?"¡Ronda Experto desbloqueada!":"Experto: 800 puntos")+'</small></div><div><span>🎮 Partidas</span><b>'+n+'</b><small>jugadas</small></div></div>'+
+    '<ul class="reglas"><li>⭐⭐⭐ por encargo: cada impresión equivocada quita estrellas.</li><li>⏱️ Hasta 200 puntos extra por rapidez.</li><li>🧾 El papel desperdiciado en impresiones equivocadas resta puntos.</li><li>🔀 Los encargos cambian en cada partida. <b>Para la nota cuenta tu mejor partida</b>.</li></ul>'+
+    '<p style="text-align:center"><button class="btn pri grande" data-act="jugar">▶ '+(n?"Jugar otra partida":"Empezar a jugar")+'</button>'+
+    (m>=800?' <button class="btn grande" data-act="jugar-exp">🔥 Ronda Experto</button>':'')+'</p>';
+  if(n)h+=historial()+descarga();
+  return h+'</div>';
+}
+function historial(){
+  var m=mejor();
+  return '<div class="hist"><b>Tus partidas</b><table><tr><th>#</th><th>Fecha</th><th>Ronda</th><th>Puntos</th><th>Nivel</th><th>Tiempo</th></tr>'+
+    G.partidas.map(function(p,i){return '<tr'+(p.puntos===m?' class="top"':'')+'><td>'+(i+1)+'</td><td>'+p.fecha+'</td><td>'+(p.experto?"Experto":"Normal")+'</td><td><b>'+p.puntos+'</b>'+(p.puntos===m?" 🏆":"")+'</td><td>'+icoNivel(p.nivel)+' '+p.nivel+'</td><td>'+mmss(p.seg)+'</td></tr>';}).join("")+'</table></div>';
+}
+function descarga(){
+  var f=nombrePDF(G.alumno,"Centro");
+  return '<div class="aprendido"><b>Entrega</b><p style="margin:6px 0">El PDF recoge todas tus partidas. <b>Cuenta la mejor.</b> Puedes descargarlo cuando quieras y volver a descargarlo si mejoras.</p>'+
+    '<label for="inNombre"><b>Tu nombre y apellidos:</b></label><input type="text" id="inNombre" value="'+esc(G.alumno)+'" placeholder="Por ejemplo: Lucía Martí Pons" autocomplete="name">'+
+    '<div class="nombre-pdf" id="nomPdf">'+(f?esc(f):"S03.03_Centro_Nombre_Apellido.pdf")+'</div>'+
+    '<button class="btn pri grande" id="btnDescarga" data-act="descargar"'+(f?"":" disabled")+'>⬇️ Descargar mi PDF</button></div>';
+}
+function pantallaJuego(){
+  var i=P.i, e=P.enc[i];
+  var h='<div class="juego">'+'<div class="izq">'+hojaEncargo(e,i)+'<div id="prevImp">'+previsualizacion(e)+'</div>'+msg(MSG,MSG_OK)+
+    (P.hecho[i]?'<p><button class="btn pri grande" data-act="siguiente">'+(i===P.enc.length-1?"🏁 Ver el resultado":"Siguiente encargo →")+'</button></p>':'')+
+    ((P.intentos[i]||0)>=3&&!P.hecho[i]?'<p><button class="btn" data-act="saltar">⏭️ Saltar este encargo (0 puntos)</button></p>':'')+
+    '</div><div class="der">'+dialogo(e)+'</div></div>';
+  return h;
+}
+function pantallaFin(){
+  var r=P.fin, rec=r.record;
+  var h='<div class="portada"><p class="big">'+(rec?"🏆":icoNivel(r.nivel))+'</p><h2 style="text-align:center">'+(rec?"¡Nuevo récord!":"Partida terminada")+'</h2>'+
+    '<div class="p-total">'+r.puntos+' <small>de 1000</small></div><p style="text-align:center;font-size:20px"><b>'+icoNivel(r.nivel)+' Nivel '+r.nivel+'</b>'+
+    (rec?"":" · Tu récord: <b>"+mejor()+"</b> (te faltan "+(mejor()-r.puntos)+" puntos)")+'</p>'+
+    '<table class="desglose"><tr><th>Encargo</th><th>Estrellas</th><th>Puntos</th></tr>'+P.enc.map(function(e,i){var s="";for(var k=0;k<3;k++)s+=k<estrellas(i)?"⭐":"☆";return '<tr><td>'+(i+1)+'. '+esc(e.titulo)+'</td><td>'+(P.hecho[i]?s:"saltado")+'</td><td>'+puntosEncargo(i)+'</td></tr>';}).join("")+
+    '<tr><td>⏱️ Bonificación por rapidez ('+mmss(r.seg)+')</td><td></td><td>+'+r.bonus+'</td></tr><tr><td>🧾 Papel desperdiciado ('+P.malgasto+' hojas)</td><td></td><td>−'+Math.min(150,P.malgasto)+'</td></tr></table>'+
+    '<p style="text-align:center"><button class="btn pri grande" data-act="jugar">🔁 Jugar otra vez</button>'+(mejor()>=800?' <button class="btn grande" data-act="jugar-exp">🔥 Ronda Experto</button>':'')+' <button class="btn grande" data-act="inicio">Inicio</button></p>'+
+    historial()+descarga()+'</div>';
+  return h;
+}
+function render(){
+  $("titulo").textContent="🖨️ Centro de impresión";
+  var enJuego=VISTA==="juego";
+  $("pasoTxt").innerHTML=enJuego?"Encargo "+(P.i+1)+" de "+P.enc.length+" · ⏱️ <span id=\"reloj\">"+mmss((Date.now()-P.t0)/1000)+"</span>":"🏆 Récord: "+mejor()+" puntos";
+  $("barra").style.width=(enJuego?(P.i/P.enc.length*100):(mejor()/10))+"%";
+  var pts=0; if(enJuego){for(var i=0;i<P.enc.length;i++)pts+=puntosEncargo(i);}
+  $("est").textContent=enJuego?"⭐ "+pts+" pts":"🏆 "+mejor();
+  $("card").innerHTML=VISTA==="inicio"?pantallaInicio():(enJuego?pantallaJuego():pantallaFin());
+}
+function msg(m,ok){return m?'<div class="msg '+(ok?"ok":"ko")+'">'+m+'</div>':"";}
+function refrescarPrev(){var pv=$("prevImp"); if(pv&&P)pv.innerHTML=previsualizacion(P.enc[P.i]);}
+
+/* ===== acciones ===== */
+function empezar(exp){P=nuevaPartida(exp);D=dialogoInicial();MSG="";MARCAS={};VISTA="juego";render();window.scrollTo(0,0);
+  clearInterval(RELOJ);RELOJ=setInterval(function(){var r=$("reloj");if(r&&P&&VISTA==="juego")r.textContent=mmss((Date.now()-P.t0)/1000);},1000);}
+function imprimir(){
+  var i=P.i, e=P.enc[i];
+  if(P.hecho[i])return;
+  if(imp(D.impresora).pdf&&!D.guardar&&e.req.pdf){D.guardar=true;render();var t=$("tNombre");if(t)t.focus();return;}
+  if(imp(D.impresora).pdf&&!e.req.pdf){D.guardar=true;render();return;}
+  evaluar();
+}
+function evaluar(){
+  var i=P.i, e=P.enc[i], err=comprobar(e), r=e.req;
+  if(r.pdf&&imp(D.impresora).pdf){var nom=String(D.nombre||"").trim();if(!/\.pdf$/i.test(nom)&&nom)nom+=".pdf";if(nom!==r.pdf)err.push({k:"pdf",m:"El archivo se llamaría <b>«"+esc(nom||"(sin nombre)")+"»</b> y el encargo pide <b>"+r.pdf+"</b>. Fíjate en mayúsculas y guiones bajos."});}
+  D.guardar=false;
+  P.intentos[i]=(P.intentos[i]||0);
+  if(!err.length){
+    P.hecho[i]=true; MARCAS={};
+    var s=estrellas(i),ss="";for(var k=0;k<3;k++)ss+=k<s?"⭐":"☆";
+    MSG="✔ <b>"+elogio(semilla(e.tipo+i))+"</b> "+(r.pdf?"El PDF se ha guardado con el nombre correcto.":"Ha salido justo lo que pedía el encargo.")+'<div class="gana">'+ss+' · <b>+'+puntosEncargo(i)+' puntos</b>'+(s===3?" · ¡a la primera!":"")+'</div>';
+    MSG_OK=true; confeti();
+  }else{
+    P.intentos[i]++;
+    var antes=estrellas(i); P.estrellas[i]=Math.max(0,antes-(err.length>=3?2:1)); var perdidas=antes-P.estrellas[i];
+    var pags=paginasPedidas(e.doc), desperdicio=(!imp(D.impresora).pdf&&D.impresora!==e.offline&&pags)?hojasDe(pags):0;
+    P.malgasto+=desperdicio;
+    MARCAS={}; err.forEach(function(x){MARCAS[x.k]=true;P.fallos[x.k]=(P.fallos[x.k]||0)+1;});
+    MSG=(perdidas?'<span class="pierde">−'+perdidas+' ⭐</span> ':'')+'<b>'+animo(P.intentos[i]-1)+'</b> '+(err.length===1?"Hay <b>1 error</b> (marcado":"Hay <b>"+err.length+" errores</b> (marcados")+' en rojo):'+
+      (P.intentos[i]>=2?'<ul>'+err.map(function(x){return '<li>'+x.m+'</li>';}).join("")+'</ul>':'<p style="margin:4px 0 0">Revisa lo que está en rojo. Si vuelves a fallar, te diremos qué pasa.</p>')+
+      (desperdicio?'<p class="malg">🧾 Se han desperdiciado <b>'+desperdicio+' hoja'+(desperdicio===1?"":"s")+'</b>.</p>':'');
+    MSG_OK=false;
+  }
+  render();
+}
+function terminar(){
+  clearInterval(RELOJ);
+  var seg=Math.round((Date.now()-P.t0)/1000), pts=puntosTotales(seg), rec=pts>mejor(), nv=nivel(pts);
+  P.fin={puntos:pts,seg:seg,bonus:bonusTiempo(seg),nivel:nv,record:rec};
+  var est=0;for(var i=0;i<P.enc.length;i++)if(P.hecho[i])est+=estrellas(i);
+  G.partidas.push({fecha:ahora(),puntos:pts,nivel:nv,seg:seg,experto:P.experto,estrellas:est,malgasto:P.malgasto,
+    detalle:P.enc.map(function(e,i){return {t:e.titulo,est:P.hecho[i]?estrellas(i):-1,int:P.intentos[i]||0};}),fallos:P.fallos});
+  guardarCentro(); upd(function(o){o.practica={ok:true,t:ahora()};});
+  VISTA="fin"; render(); window.scrollTo(0,0); if(rec)confeti();
+}
+function alClic(e0){
+  var b=e0.target.closest("[data-act]"); if(!b)return;
+  var act=b.getAttribute("data-act"), v=b.getAttribute("data-v");
+  if(b.tagName==="SELECT"||b.tagName==="INPUT")return;
+  if(act==="jugar"){empezar(false);return;}
+  if(act==="jugar-exp"){empezar(true);return;}
+  if(act==="inicio"){VISTA="inicio";render();return;}
+  if(act==="lang"){G.lang=v;guardarCentro();}
+  else if(act==="props"){D.props=true;}
+  else if(act==="props-ok"){D.props=false;}
+  else if(act==="d-cop"){D.copias=Math.max(1,Math.min(99,D.copias+(+v)));delete MARCAS.copias;}
+  else if(act==="d-imprimir"){imprimir();return;}
+  else if(act==="d-cancelar"){D=dialogoInicial();MARCAS={};MSG="Has cancelado: el diálogo vuelve a los valores iniciales.";MSG_OK=true;}
+  else if(act==="g-cancelar"){D.guardar=false;}
+  else if(act==="g-guardar"){var t=$("tNombre");if(t)D.nombre=t.value;evaluar();return;}
+  else if(act==="siguiente"){if(P.i<P.enc.length-1){P.i++;MSG="";MARCAS={};render();window.scrollTo(0,0);}else terminar();return;}
+  else if(act==="saltar"){P.hecho[P.i]=false;P.estrellas[P.i]=0;if(P.i<P.enc.length-1){P.i++;MSG="";MARCAS={};render();}else terminar();return;}
+  else if(act==="descargar"){descargaPDF("Centro");return;}
+  render();
+}
+function alCambiar(ev){
+  var t=ev.target, act=t.getAttribute&&t.getAttribute("data-act"); if(!act)return;
+  if(act==="d-impresora"){D.impresora=t.value;var p=imp(D.impresora);if(!p.duplex)D.caras="s";if(!p.manual&&D.bandeja==="manual")D.bandeja="auto";delete MARCAS.impresora;}
+  else if(act==="d-modo"){D.modo=t.value;delete MARCAS.rango;}
+  else if(act==="d-incluir"){D.incluir=t.value;delete MARCAS.rango;}
+  else if(act==="d-intercalar"){D.intercalar=t.checked;delete MARCAS.intercalar;}
+  else if(act==="d-inverso"){D.inverso=t.checked;delete MARCAS.inverso;}
+  else if(act==="d-caras"){D.caras=t.value;delete MARCAS.caras;}
+  else if(act==="d-tamano"){D.tamano=t.value;delete MARCAS.tamano;}
+  else if(act==="d-orient"){D.orient=t.value;delete MARCAS.orient;}
+  else if(act==="d-porhoja"){D.porHoja=+t.value;delete MARCAS.porHoja;}
+  else if(act==="d-color"){D.color=t.value;delete MARCAS.color;}
+  else if(act==="d-bandeja"){D.bandeja=t.value;delete MARCAS.bandeja;}
+  else return;
+  render();
+}
+function alEscribir(ev){
+  var t=ev.target;
+  if(t.id==="tRango"){D.texto=t.value;D.modo="paginas";delete MARCAS.rango;var r=document.querySelector('input[name="modo"][value="paginas"]');if(r)r.checked=true;refrescarPrev();return;}
+  if(t.id==="tNombre"){D.nombre=t.value;return;}
+  if(t.id==="inNombre"){G.alumno=t.value;guardarCentro();var f=nombrePDF(t.value,"Centro");$("nomPdf").textContent=f||"S03.03_Centro_Nombre_Apellido.pdf";var bt=$("btnDescarga");if(bt)bt.disabled=!f;}
+}
+function pasoNav(){}
+document.addEventListener("keydown",function(ev){if(ev.key==="Enter"&&ev.target.id==="tNombre"){ev.preventDefault();D.nombre=ev.target.value;evaluar();}});
+
+/* ===== informe ===== */
+function informePractica(o){return informe(o);}
+function informe(o){
+  var L=[],canon=[];
+  function t(x,s,b,i,h){L.push({t:x,s:s,b:b,i:i,h:h});canon.push(x);}
+  var m=mejor(), mp=G.partidas.filter(function(p){return p.puntos===m;})[0];
+  t("S03.03 · Parte 6 · Centro de impresión",15,true);t("Partidas con el diálogo de impresión de Writer",11);t("");
+  t("Alumno/a: "+G.alumno.trim(),12,true);
+  t("Fecha del informe: "+ahora(),11);
+  t("Idioma del diálogo: "+(G.lang==="va"?"valenciano":"castellano"),11);t("");
+  t("MEJOR PARTIDA (cuenta para la nota): "+m+" de 1000 puntos · Nivel "+(m?nivel(m):"-"),13,true);
+  t("Partidas jugadas: "+G.partidas.length,11);t("");
+  if(mp){
+    t("Detalle de la mejor partida ("+mp.fecha+", ronda "+(mp.experto?"Experto":"normal")+")",12,true);
+    mp.detalle.forEach(function(d,i){t((i+1)+". "+d.t+": "+(d.est<0?"saltado":d.est+"/3 estrellas")+" · intentos fallidos: "+d.int,10,false,2,true);});
+    t("Tiempo: "+mmss(mp.seg)+" · Hojas desperdiciadas: "+mp.malgasto,10,false,2,true);
+    var f=mp.fallos||{}, k=Object.keys(f);
+    if(k.length)t("Fallos por tipo: "+k.map(function(x){return x+" "+f[x];}).join(", "),10,false,2,true);
+    t("");
+  }
+  t("Todas las partidas",12,true);
+  G.partidas.forEach(function(p,i){t((i+1)+". "+p.fecha+" · "+(p.experto?"Experto":"Normal")+" · "+p.puntos+" puntos · "+p.nivel+" · "+mmss(p.seg)+" · "+p.estrellas+" estrellas"+(p.puntos===m?"  <- MEJOR":""),10,false,2,true);});
+  t("");
+  t("Código de comprobación: "+hash(canon.join("|")),9,true);
+  return L;
+}
+
+$("card").addEventListener("change",alCambiar);
+
+/* lectura del estado para las pruebas automáticas (no modifica nada) */
+window.__centro={P:function(){return P;},D:function(){return D;},sirve:sirve,IMPRESORAS:IMPRESORAS,vista:function(){return VISTA;}};
+/* ===== PDF ===== */
+function cp1252(s){
+  var map={"—":"\x97","–":"\x96","“":"\x93","”":"\x94","‘":"\x91","’":"\x92","•":"\x95","…":"\x85","€":"\x80","→":"->","✔":"[x]","✖":"[ ]","−":"-"};
+  s=String(s).normalize("NFC");var out="";
+  for(var i=0;i<s.length;i++){
+    var ch=s.charAt(i),c=ch.charCodeAt(0);
+    if(map.hasOwnProperty(ch))out+=map[ch];
+    else if(c>=0xD800&&c<=0xDFFF){}
+    else if(c<32)out+=" ";
+    else if(c<127||(c>=160&&c<256))out+=ch;
+    else out+="?";
+  }
+  return out;
+}
+function pdfEsc(s){return s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
+function envolver(texto,size,sangria){
+  var max=Math.floor(495/(0.53*size))-(sangria||0),pal=cp1252(texto).split(" "),l=[],act="";
+  pal.forEach(function(w){
+    while(w.length>max){if(act){l.push(act);act="";}l.push(w.slice(0,max));w=w.slice(max);}
+    if((act+" "+w).trim().length>max){l.push(act);act=w;}else act=(act?act+" ":"")+w;
+  });
+  l.push(act);return l;
+}
+function construyePDF(lineas){
+  var pags=[[]],y=792,M=50;
+  lineas.forEach(function(L){
+    var size=L.s||11,lh=size*1.4,sang=L.i||0;
+    var partes=L.t===""?[""]:envolver(L.t,size,sang);
+    partes.forEach(function(txt,idx){
+      if(y-lh<M){pags.push([]);y=792;}
+      y-=lh;
+      pags[pags.length-1].push("BT /"+(L.b?"F2":"F1")+" "+size+" Tf "+(M+sang*size*0.53+(idx&&L.h?size*1.2:0)).toFixed(1)+" "+y.toFixed(1)+" Td ("+pdfEsc(txt)+") Tj ET");
+    });
+  });
+  var n=pags.length,total=4+n*2;
+  var lista=[null,"<< /Type /Catalog /Pages 2 0 R >>",null,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"];
+  var kids=[];
+  pags.forEach(function(p,i){
+    var idc=5+i*2,idp=6+i*2,cont=p.join("\n");
+    lista[idc]="<< /Length "+cont.length+" >>\nstream\n"+cont+"\nendstream";
+    lista[idp]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+idc+" 0 R >>";
+    kids.push(idp+" 0 R");
+  });
+  lista[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>";
+  var pdf="%PDF-1.4\n",offs=[];
+  for(var k=1;k<=total;k++){offs[k]=pdf.length;pdf+=k+" 0 obj\n"+lista[k]+"\nendobj\n";}
+  var xref=pdf.length;
+  pdf+="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";
+  for(var q=1;q<=total;q++)pdf+=("0000000000"+offs[q]).slice(-10)+" 00000 n \n";
+  pdf+="trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  var bytes=new Uint8Array(pdf.length);
+  for(var b=0;b<pdf.length;b++)bytes[b]=pdf.charCodeAt(b)&255;
+  return bytes;
+}
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return ("00000000"+(h>>>0).toString(16)).slice(-8).toUpperCase();}
+function descargaPDF(tipo){volcarTiempo();
+  var o=cargar(),f=nombrePDF(o.alumno,tipo);
+  if(!f)return;
+  var lineas=tipo==="Practica"?informePractica(o):informe(o);
+  var blob=new Blob([construyePDF(lineas)],{type:"application/pdf"}),url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download=f;document.body.appendChild(a);a.click();
+  setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},500);
+  if(!$("okDesc")){var d=document.createElement("div");d.id="okDesc";d.className="msg ok";d.innerHTML="✅ <b>Descargado.</b> Búscalo en tu carpeta de Descargas y súbelo a Aules.";$("card").appendChild(d);}
+}
+
+function init(){
+  $("card").addEventListener("click",alClic);
+  $("card").addEventListener("input",alEscribir);
+  $("atras").onclick=function(){pasoNav(-1);};
+  $("sig").onclick=function(){pasoNav(1);};
+  if(!stoOk)$("avisoSto").hidden=false;
+  render();
+}
+
+arrancarRegistro();
+init();
+})();
+</script>
+</body>
+</html>
