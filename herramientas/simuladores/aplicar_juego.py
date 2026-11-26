@@ -3,7 +3,7 @@
 - core.html (Writer, UP01-UP02): después hay que ejecutar build.py.
 - HTML de docs/assets/up03 y up04: se modifican directamente.
 Es idempotente: el módulo va entre marcadores y se sustituye si ya estaba.
-La consola de la fotocopiadora tiene su propio sistema de estrellas y no se toca.
+La consola de la fotocopiadora y el centro de impresión tienen su propio sistema de puntos y no se tocan.
 Uso:  python aplicar_juego.py
 """
 import pathlib, re
@@ -12,7 +12,7 @@ src = pathlib.Path(__file__).parent
 docs = src.parent.parent / "docs" / "assets"
 INI, FIN = "/*@@JUEGO-INI@@*/", "/*@@JUEGO-FIN@@*/"
 modulo = INI + "\n" + (src / "juego.js").read_text(encoding="utf-8") + FIN + "\n"
-EXCLUIR = {"consola-fotocopiadora.html"}
+EXCLUIR = {"consola-fotocopiadora.html", "centro-impresion.html"}
 
 def rep(s, a, b, obligatorio=True):
     if a not in s:
