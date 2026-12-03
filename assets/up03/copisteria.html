@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La copistería del instituto</title>
+<style>
+:root{
+  --principal:#ff9944; --secundario:#81501c; --claro:#fdf4e9; --borde:#d9c9b6;
+  --ok:#2e7d32; --okbg:#e8f5e9; --ko:#c62828; --kobg:#fdecea; --texto:#2b2118; --gris:#6b6258; --azul:#1f5fa8;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--texto);background:#fff;font-size:18px;line-height:1.45;overflow-x:hidden}
+.app{max-width:1100px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--secundario);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;font-weight:700;flex:1}
+.equipo{font-size:15px;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 12px}
+.idioma button{font:inherit;font-size:14px;font-weight:700;border:2px solid #fff;background:transparent;color:#fff;border-radius:8px;padding:3px 10px;cursor:pointer}
+.idioma button.sel{background:#fff;color:var(--secundario)}
+main{flex:1;padding:16px}
+h2{font-size:25px;margin:0 0 6px;color:var(--secundario)}
+h3{font-size:20px;margin:14px 0 6px;color:var(--secundario)}
+.ayuda{background:var(--claro);border-left:6px solid var(--principal);padding:10px 14px;border-radius:6px;margin:0 0 14px}
+.btn{font:inherit;font-size:18px;min-height:48px;padding:8px 18px;border-radius:12px;border:2px solid #b9ad9f;background:#fff;cursor:pointer;color:var(--texto)}
+.btn:hover{background:#f8f1e8}
+.btn.pri{background:var(--principal);border-color:var(--secundario);color:#2b1a05;font-weight:700}
+.btn.grande{font-size:21px;padding:12px 26px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.mini{font-size:15px;min-height:36px;padding:4px 10px}
+.op{font:inherit;font-size:17px;min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid #b9ad9f;background:#fff;cursor:pointer;text-align:left;color:var(--texto)}
+.op:hover{background:#f8f1e8}
+.op.sel{border-color:var(--secundario);background:var(--claro);font-weight:700}
+.op.bien{border-color:var(--ok);background:var(--okbg);font-weight:700}
+.op.mal{border-color:var(--ko);background:var(--kobg);text-decoration:line-through;opacity:.6;cursor:not-allowed}
+.opciones{display:flex;flex-wrap:wrap;gap:8px}
+.msg{margin-top:12px;padding:10px 14px;border-radius:10px}
+.msg.ok{background:var(--okbg);color:#1b5e20;border:2px solid var(--ok)}
+.msg.ko{background:var(--kobg);color:#8e1b1b;border:2px solid var(--ko)}
+.msg.info{background:var(--claro);border:2px solid var(--borde)}
+.rol{display:inline-block;background:#fff3cd;border:2px solid #e0b100;border-radius:10px;padding:4px 12px;font-weight:700;margin:2px 4px 8px 0}
+/* hub */
+.misiones{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.mision{border:3px solid var(--borde);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.mision.hecha{border-color:var(--ok);background:#f6fbf6}
+.mision.bloq{opacity:.5}
+.mision .ico{font-size:38px;line-height:1}
+.mision b.tt{font-size:20px;color:var(--secundario)}
+.mision small{color:var(--gris)}
+.mision .acc{margin-top:auto}
+/* m1 */
+.reloj{font-size:26px;font-weight:800;color:var(--secundario)}
+.tarjeta{font-size:24px;font-weight:700;background:var(--claro);border:3px solid var(--principal);border-radius:16px;padding:18px;margin:10px 0;text-align:center;min-height:96px;display:flex;align-items:center;justify-content:center}
+.maqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.maqs .op{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.maqs .op span{font-size:28px}
+.flash{font-size:20px;font-weight:700;padding:10px 14px;border-radius:12px;margin:8px 0}
+.flash.ok{background:var(--okbg);color:#1b5e20}.flash.ko{background:var(--kobg);color:#8e1b1b}
+/* m2 */
+.mostrador{display:grid;grid-template-columns:270px 1fr;gap:14px;align-items:start}
+@media (max-width:860px){.mostrador{grid-template-columns:1fr}}
+.cola{display:flex;flex-direction:column;gap:8px}
+.cli{border:2px solid var(--borde);border-radius:12px;padding:8px 10px;background:#fff;cursor:pointer;text-align:left;font:inherit;font-size:16px}
+.cli.sel{border-color:var(--secundario);background:var(--claro);box-shadow:0 0 0 3px var(--principal) inset}
+.cli.hecho{opacity:.55;cursor:default}
+.cli.ido{opacity:.45;cursor:default;text-decoration:line-through}
+.cli .urg{color:var(--ko);font-weight:800}
+.pac{height:10px;background:#eee;border-radius:99px;overflow:hidden;margin-top:6px}
+.pac i{display:block;height:100%;background:var(--ok);transition:width 1s linear}
+.encargo{border:3px solid var(--principal);border-radius:14px;padding:12px 14px;background:#fffaf3}
+.encargo .quien{font-weight:800;color:var(--secundario)}
+.original{background:#f4f1ec;border:2px dashed #b9ad9f;border-radius:10px;padding:8px 12px;margin-top:8px;font-size:16px}
+.panel{border:2px solid var(--borde);border-radius:14px;padding:10px 12px;margin-top:12px;background:#fff}
+.fila{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.fila>b{min-width:150px;font-size:16px}
+.chip{font:inherit;font-size:16px;border:2px solid #b9ad9f;background:#fff;border-radius:99px;padding:5px 12px;cursor:pointer;color:var(--texto)}
+.chip.sel{border-color:var(--secundario);background:var(--principal);font-weight:700}
+.chip:disabled{opacity:.35;cursor:not-allowed}
+.num{font-size:22px;font-weight:800;min-width:56px;text-align:center}
+.maq-chips{display:flex;flex-wrap:wrap;gap:6px}
+.maq-chips .chip{font-size:15px}
+.cap{font-size:14px;color:var(--gris);margin-top:4px}
+.estrellas{font-size:22px}
+.incid{border:3px solid var(--ko);background:#fff5f5;border-radius:14px;padding:12px;margin-top:12px}
+.marcador{display:flex;gap:14px;flex-wrap:wrap;font-size:16px;margin-bottom:10px}
+.marcador span{background:var(--claro);border-radius:99px;padding:3px 12px}
+/* m3 */
+.det{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+@media (max-width:760px){.det{grid-template-columns:1fr}}
+.det svg{width:100%;height:auto;background:#eee;border-radius:10px}
+/* m4 */
+.cands{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:860px){.cands{grid-template-columns:1fr}}
+.cand{border:3px solid var(--borde);border-radius:14px;padding:10px 12px}
+.cand.valido{border-color:var(--ok)}
+.cand.elegido{box-shadow:0 0 0 4px var(--principal)}
+.cand label{display:block;font-size:15px;font-weight:700;margin-top:6px}
+.cand input[type=text],.cand input[type=url]{font:inherit;font-size:16px;width:100%;padding:6px 8px;border:2px solid #b9ad9f;border-radius:8px}
+.estado-c{font-size:15px;margin-top:8px;padding:6px 10px;border-radius:8px}
+.estado-c.ok{background:var(--okbg);color:#1b5e20}.estado-c.ko{background:var(--kobg);color:#8e1b1b}
+table.res{border-collapse:collapse;width:100%;font-size:16px;margin:8px 0}
+table.res th,table.res td{border:1px solid var(--borde);padding:6px 8px;text-align:left;vertical-align:top}
+table.res th{background:var(--claro)}
+.total{font-size:22px;font-weight:800}
+.ok-t{color:var(--ok)}.ko-t{color:var(--ko)}
+input.nombre{font:inherit;font-size:19px;width:100%;max-width:460px;padding:8px 10px;border:2px solid #b9ad9f;border-radius:10px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.portada{text-align:center}
+.portada .big{font-size:60px;margin:6px 0}
+.p-total{font-size:52px;font-weight:800;color:var(--secundario);text-align:center}
+.conf{position:fixed;top:-40px;font-size:30px;pointer-events:none;z-index:50;animation:cae 2.4s ease-in forwards}
+@keyframes cae{to{transform:translateY(115vh) rotate(420deg)}}
+@media (prefers-reduced-motion:reduce){.conf{display:none}.pac i{transition:none}}
+.aviso-sto{background:#fff3cd;border-bottom:1px solid #e0b100;color:#5a4300;padding:6px 14px;font-size:15px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1 id="titulo">🏪 La copistería del instituto</h1>
+  <span class="equipo" id="equipo"></span>
+  <span class="idioma"><button data-lang="va">VAL</button> <button data-lang="es">ES</button></span>
+</header>
+<div class="aviso-sto" id="avisoSto" hidden>⚠️ El navegador no deja guardar el progreso. No cierres esta pestaña hasta descargar el PDF.</div>
+<main id="main"></main>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const KEY="s0310-copisteria-v1";
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const baraja=l=>{l=l.slice();for(let i=l.length-1;i>0;i--){const j=rnd(0,i);[l[i],l[j]]=[l[j],l[i]];}return l;};
+function ahora(){const d=new Date(),z=n=>(n<10?"0":"")+n;return z(d.getDate())+"/"+z(d.getMonth()+1)+"/"+d.getFullYear()+" "+z(d.getHours())+":"+z(d.getMinutes());}
+function mmss(x){x=Math.max(0,Math.round(x||0));const m=Math.floor(x/60),s=x%60;return m+":"+(s<10?"0":"")+s;}
+
+/* ================= estado ================= */
+let stoOk=true;
+function nuevoEstado(){return {lang:"va",nombres:["",""],m1:[],m2:[],m3:null,m4:{eq:{}},m5:null};}
+let G=(function(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.m4)return o;}catch(e){}return nuevoEstado();})();
+function guardar(){try{localStorage.setItem(KEY,JSON.stringify(G));}catch(e){stoOk=false;$("avisoSto").hidden=false;}}
+const L=o=>o==null?"":(typeof o==="object"?(o[G.lang]||o.es):o);
+const nom=i=>{const n=(G.nombres[i]||"").trim().split(/\s+/)[0];return n||(i?"Persona 2":"Persona 1");};
+const pareja=()=>!!(G.nombres[1]||"").trim();
+const turno=k=>pareja()?nom(k%2):nom(0);
+
+/* ================= textos de la interfaz ================= */
+const TX={
+ es:{inicio:"Inicio",empezar:"Empezar",jugar:"▶ Jugar",otra:"🔁 Jugar otra vez",volver:"← Volver al mostrador de misiones",siguiente:"Siguiente →",anterior:"← Anterior",
+     mejor:"Mejor",record:"Récord",min:"min",bloq:"🔒 Primero termina la misión anterior",hecha:"✅ Hecha",
+     m1:"¿Qué máquina uso?",m2:"El mostrador",m3:"Detective de la calidad",m4:"Equipamos la copistería",m5:"Ficha final y entrega",
+     m1d:"Contrarreloj: 10 encargos y 90 segundos para elegir la máquina correcta. Os turnáis.",
+     m2d:"Los clientes hacen cola. Elegid la máquina, configuradla y no dejéis que se vayan. ¡Las máquinas recuerdan los ajustes del cliente anterior!",
+     m3d:"Han salido trabajos defectuosos. Una persona busca la causa y la otra, la solución.",
+     m4d:"Buscad en Internet los 4 equipos que necesita la copistería y haced el presupuesto: máximo 2000 € con IVA.",
+     m5d:"Cinco preguntas finales y el PDF para Aules.",
+     responde:"Responde",maquina:"Máquina",hacer:"▶ Hacer el trabajo",prueba:"🧪 Copia de prueba",copias:"Copias",
+     papel:"Papel",escala:"Escala",caras:"Caras",densidad:"Densidad",grapar:"Grapado",color:"Color",porHoja:"Páginas por hoja",ppp:"Resolución",modo:"Modo de color",formato:"Formato",
+     mostrador:"🧾 Atiende",tecnico:"🔧 Configura",cola:"Cola de clientes",eligeCli:"👈 Pulsa un cliente de la cola para atenderlo.",
+     espera:"Esperando a los siguientes clientes…",fin:"Partida terminada",puntos:"puntos",de1000:"de 1000",
+     nivel:"Nivel",experto:"🔥 Ronda Experto",causa:"¿Cuál es la causa?",solucion:"¿Cuál es la solución?",
+     descargar:"⬇️ Descargar el PDF",entrega:"Entrega",nombre1:"Persona 1: nombre y apellidos",nombre2:"Persona 2: nombre y apellidos (si trabajas sola o solo, déjalo vacío)",
+     total:"Total",presupuesto:"Presupuesto",iva:"Precio con IVA",ivaInc:"¿El precio incluye IVA?",si:"Sí",no:"No"},
+ va:{inicio:"Inici",empezar:"Comença",jugar:"▶ Juga",otra:"🔁 Juga una altra vegada",volver:"← Torna al taulell de missions",siguiente:"Següent →",anterior:"← Anterior",
+     mejor:"Millor",record:"Rècord",min:"min",bloq:"🔒 Primer acaba la missió anterior",hecha:"✅ Feta",
+     m1:"Quina màquina utilitze?",m2:"El taulell",m3:"Detectiu de la qualitat",m4:"Equipem la copisteria",m5:"Fitxa final i lliurament",
+     m1d:"Contrarellotge: 10 encàrrecs i 90 segons per a triar la màquina correcta. Us torneu.",
+     m2d:"Els clients fan cua. Trieu la màquina, configureu-la i no deixeu que se'n vagen. Les màquines recorden els ajustos del client anterior!",
+     m3d:"Han eixit treballs defectuosos. Una persona busca la causa i l'altra, la solució.",
+     m4d:"Busqueu en Internet els 4 equips que necessita la copisteria i feu el pressupost: màxim 2000 € amb IVA.",
+     m5d:"Cinc preguntes finals i el PDF per a Aules.",
+     responde:"Respon",maquina:"Màquina",hacer:"▶ Fes el treball",prueba:"🧪 Còpia de prova",copias:"Còpies",
+     papel:"Paper",escala:"Escala",caras:"Cares",densidad:"Densitat",grapar:"Grapat",color:"Color",porHoja:"Pàgines per full",ppp:"Resolució",modo:"Mode de color",formato:"Format",
+     mostrador:"🧾 Atén",tecnico:"🔧 Configura",cola:"Cua de clients",eligeCli:"👈 Prem un client de la cua per a atendre'l.",
+     espera:"Esperant els següents clients…",fin:"Partida acabada",puntos:"punts",de1000:"de 1000",
+     nivel:"Nivell",experto:"🔥 Ronda Experta",causa:"Quina és la causa?",solucion:"Quina és la solució?",
+     descargar:"⬇️ Descarrega el PDF",entrega:"Lliurament",nombre1:"Persona 1: nom i cognoms",nombre2:"Persona 2: nom i cognoms (si treballes sola o sol, deixa-ho buit)",
+     total:"Total",presupuesto:"Pressupost",iva:"Preu amb IVA",ivaInc:"El preu inclou l'IVA?",si:"Sí",no:"No"}
+};
+const T=k=>(TX[G.lang]||TX.es)[k]||k;
+
+/* ================= máquinas ================= */
+const MAQ={
+ foto:{ico:"📠",es:"Fotocopiadora",va:"Fotocopiadora",g:"copia",cap:{es:"B/N · A5, A4 y A3 · doble cara · grapadora",va:"B/N · A5, A4 i A3 · doble cara · grapadora"}},
+ laser:{ico:"🖨️",es:"Impresora láser",va:"Impressora làser",g:"imp",cap:{es:"Solo B/N · A4 · doble cara automática · rápida",va:"Només B/N · A4 · doble cara automàtica · ràpida"}},
+ tinta:{ico:"🎨",es:"Impresora de inyección de tinta",va:"Impressora d'injecció de tinta",g:"imp",cap:{es:"Color · A4 y papel fotográfico · solo una cara",va:"Color · A4 i paper fotogràfic · només una cara"}},
+ plotter:{ico:"📐",es:"Plóter",va:"Plòter",g:"plot",cap:{es:"Gran formato: A2, A1 y A0 · color",va:"Gran format: A2, A1 i A0 · color"}},
+ termica:{ico:"🏷️",es:"Impresora térmica",va:"Impressora tèrmica",g:"term",cap:{es:"Etiquetas y tiques",va:"Etiquetes i tiquets"}},
+ virtual:{ico:"📄",es:"Impresora virtual (PDF)",va:"Impressora virtual (PDF)",g:"virt",cap:{es:"Crea un PDF sin gastar papel",va:"Crea un PDF sense gastar paper"}},
+ plano:{ico:"🖼️",es:"Escáner plano",va:"Escàner pla",g:"esc",cap:{es:"Cristal hasta A4 · hasta 1200 ppp · originales delicados",va:"Vidre fins a A4 · fins a 1200 ppp · originals delicats"}},
+ adf:{ico:"📑",es:"Escáner con alimentador",va:"Escàner amb alimentador",g:"esc",cap:{es:"Muchas hojas sueltas · doble cara · hasta 600 ppp",va:"Molts fulls solts · doble cara · fins a 600 ppp"}},
+ libros:{ico:"📚",es:"Escáner para libros",va:"Escàner per a llibres",g:"esc",cap:{es:"Libros y documentos encuadernados",va:"Llibres i documents enquadernats"}},
+ i3d:{ico:"🧊",es:"Impresora 3D",va:"Impressora 3D",g:"x"},
+ movil:{ico:"📱",es:"Teléfono móvil",va:"Telèfon mòbil",g:"x"}
+};
+const MAQ_M2=["foto","laser","tinta","plotter","termica","virtual","plano","adf","libros"];
+const CAMPOS={
+ copia:[["papel",["A5","A4","A3"]],["escala",["50","71","100","141","200"]],["caras",["1-1","1-2","2-2"]],["densidad",["clara","normal","oscura"]],["grapar",["no","si"]],["copias"]],
+ imp:[["papel",["A4","foto"]],["color",["gris","color"]],["caras",["1","2"]],["porHoja",["1","2","4"]],["copias"]],
+ plot:[["papel",["A2","A1","A0"]],["copias"]],
+ term:[["copias"]],
+ virt:[],
+ esc:[["ppp",["150","300","600","1200"]],["modo",["bn","gris","color"]],["formato",["PDF","JPG","PNG","TIFF"]],["caras",["1","2"]]]
+};
+const VAL={
+ "1-1":{es:"1 cara → 1 cara",va:"1 cara → 1 cara"},"1-2":{es:"1 cara → 2 caras",va:"1 cara → 2 cares"},"2-2":{es:"2 caras → 2 caras",va:"2 cares → 2 cares"},
+ "1":{es:"Una cara",va:"Una cara"},"2":{es:"Doble cara",va:"Doble cara"},
+ clara:{es:"Más clara",va:"Més clara"},normal:{es:"Normal",va:"Normal"},oscura:{es:"Más oscura",va:"Més fosca"},
+ no:{es:"Sin grapar",va:"Sense grapar"},si:{es:"Grapar",va:"Grapa"},
+ gris:{es:"Blanco y negro",va:"Blanc i negre"},color:{es:"Color",va:"Color"},bn:{es:"Blanco y negro",va:"Blanc i negre"},
+ foto:{es:"Papel fotográfico",va:"Paper fotogràfic"}
+};
+function etiqueta(campo,v){
+  if(campo==="escala")return v+" %";
+  if(campo==="ppp")return v+" ppp";
+  if(campo==="porHoja")return v;
+  if(campo==="modo"&&v==="gris")return L({es:"Escala de grises",va:"Escala de grisos"});
+  if(campo==="caras"&&(v==="1"||v==="2"))return L(VAL[v]);
+  return VAL[v]?L(VAL[v]):v;
+}
+
+/* ================= MISIÓN 1 · ¿Qué máquina uso? ================= */
+const M1_OPS=["foto","laser","tinta","plotter","termica","i3d","virtual","plano","adf","libros","movil"];
+const M1=[
+ [{es:"Un cartel de casi 1 metro para la entrada del instituto",va:"Un cartell de quasi 1 metre per a l'entrada de l'institut"},"plotter",{es:"Los formatos grandes se imprimen con el plóter.",va:"Els formats grans s'imprimixen amb el plòter."}],
+ [{es:"Las etiquetas con la dirección de 40 paquetes",va:"Les etiquetes amb l'adreça de 40 paquets"},"termica",{es:"Las etiquetas y los tiques se imprimen con una impresora térmica.",va:"Les etiquetes i els tiquets s'imprimixen amb una impressora tèrmica."}],
+ [{es:"Una pieza de recambio para el pomo de una puerta",va:"Una peça de recanvi per al pom d'una porta"},"i3d",{es:"Los objetos con volumen se fabrican con la impresora 3D.",va:"Els objectes amb volum es fabriquen amb la impressora 3D."}],
+ [{es:"Guardar en PDF el acta de la reunión, sin gastar papel",va:"Guardar en PDF l'acta de la reunió, sense gastar paper"},"virtual",{es:"La impresora virtual crea un PDF y no gasta papel.",va:"La impressora virtual crea un PDF i no gasta paper."}],
+ [{es:"Digitalizar 200 facturas en hojas sueltas",va:"Digitalitzar 200 factures en fulls solts"},"adf",{es:"Con muchas hojas sueltas, el escáner con alimentador las pasa solas.",va:"Amb molts fulls solts, l'escàner amb alimentador els passa sols."}],
+ [{es:"Digitalizar un libro antiguo que no se puede desmontar",va:"Digitalitzar un llibre antic que no es pot desmuntar"},"libros",{es:"Los libros encuadernados se digitalizan con el escáner para libros.",va:"Els llibres enquadernats es digitalitzen amb l'escàner per a llibres."}],
+ [{es:"Digitalizar una fotografía antigua y delicada",va:"Digitalitzar una fotografia antiga i delicada"},"plano",{es:"Un original delicado se coloca sobre el cristal del escáner plano.",va:"Un original delicat es col·loca sobre el vidre de l'escàner pla."}],
+ [{es:"30 copias a doble cara de un examen en papel",va:"30 còpies a doble cara d'un examen en paper"},"foto",{es:"Para copiar un original en papel, la fotocopiadora.",va:"Per a copiar un original en paper, la fotocopiadora."}],
+ [{es:"Imprimir 15 fotos del viaje en papel fotográfico",va:"Imprimir 15 fotos del viatge en paper fotogràfic"},"tinta",{es:"Las fotos en color se imprimen con la impresora de inyección de tinta.",va:"Les fotos en color s'imprimixen amb la impressora d'injecció de tinta."}],
+ [{es:"Imprimir 300 páginas de apuntes en B/N desde el ordenador",va:"Imprimir 300 pàgines d'apunts en B/N des de l'ordinador"},"laser",{es:"Muchas páginas en B/N desde el ordenador: la impresora láser, rápida y económica.",va:"Moltes pàgines en B/N des de l'ordinador: la impressora làser, ràpida i econòmica."}],
+ [{es:"Hacer una foto rápida a un tique para enviarlo a secretaría",va:"Fer una foto ràpida a un tiquet per a enviar-lo a secretaria"},"movil",{es:"Para algo rápido y sin escáner a mano, el móvil sirve.",va:"Per a una cosa ràpida i sense escàner a mà, el mòbil servix."}],
+ [{es:"El tique de compra de la cafetería",va:"El tiquet de compra de la cafeteria"},"termica",{es:"Los tiques salen de una impresora térmica.",va:"Els tiquets ixen d'una impressora tèrmica."}],
+ [{es:"Los planos de la reforma del gimnasio en tamaño A0",va:"Els plànols de la reforma del gimnàs en mida A0"},"plotter",{es:"A0 es gran formato: plóter.",va:"A0 és gran format: plòter."}],
+ [{es:"Ampliar a A3 un plano del instituto que está en papel A4",va:"Ampliar a A3 un plànol de l'institut que està en paper A4"},"foto",{es:"La fotocopiadora amplía de A4 a A3 (141 %).",va:"La fotocopiadora amplia d'A4 a A3 (141 %)."}],
+ [{es:"Digitalizar un DNI y una tarjeta pequeña",va:"Digitalitzar un DNI i una targeta xicoteta"},"plano",{es:"Los documentos pequeños se colocan sobre el cristal del escáner plano.",va:"Els documents xicotets es col·loquen sobre el vidre de l'escàner pla."}],
+ [{es:"El diploma en color de un concurso",va:"El diploma en color d'un concurs"},"tinta",{es:"Para color en A4, la impresora de inyección de tinta.",va:"Per a color en A4, la impressora d'injecció de tinta."}],
+ [{es:"Un llavero con el logotipo del centro",va:"Un clauer amb el logotip del centre"},"i3d",{es:"Un objeto: impresora 3D.",va:"Un objecte: impressora 3D."}],
+ [{es:"Enviar por correo un documento de Writer sin imprimirlo",va:"Enviar per correu un document de Writer sense imprimir-lo"},"virtual",{es:"Se convierte a PDF con la impresora virtual.",va:"Es convertix a PDF amb la impressora virtual."}],
+ [{es:"Digitalizar un expediente de 80 hojas sueltas a doble cara",va:"Digitalitzar un expedient de 80 fulls solts a doble cara"},"adf",{es:"El alimentador con doble cara (y sin grapas ni clips).",va:"L'alimentador amb doble cara (i sense grapes ni clips)."}],
+ [{es:"Imprimir una lona de 2 metros para la fiesta de fin de curso",va:"Imprimir una lona de 2 metres per a la festa de fi de curs"},"plotter",{es:"Gran formato: plóter.",va:"Gran format: plòter."}]
+];
+let R1=null;
+function m1Nueva(){R1={cartas:baraja(M1).slice(0,10),i:0,pts:0,racha:0,ac:0,t0:Date.now(),lim:90,flash:null,bloq:false,res:[]};vista="m1";render();clearInterval(TIMER);TIMER=setInterval(m1Tic,250);}
+function m1Rest(){return Math.max(0,R1.lim-(Date.now()-R1.t0)/1000);}
+function m1Tic(){if(vista!=="m1"||!R1||R1.fin)return;const r=m1Rest(),e=$("reloj1");if(e)e.textContent="⏱️ "+Math.ceil(r)+" s";if(r<=0)m1Fin();}
+function m1Responder(id){
+  if(R1.bloq||R1.fin)return;
+  const c=R1.cartas[R1.i], ok=id===c[1];
+  if(ok){R1.racha++;const ex=R1.racha>=3?5:0;R1.pts+=10+ex;R1.ac++;R1.flash={ok:true,t:"✔ "+L(c[2])+" +"+(10+ex)+(ex?" 🔥 "+L({es:"¡racha!",va:"ratxa!"}):"")};}
+  else{R1.racha=0;R1.flash={ok:false,t:"✖ "+L({es:"Era: ",va:"Era: "})+MAQ[c[1]].ico+" "+L(MAQ[c[1]])+". "+L(c[2])};}
+  R1.res.push({c:L(c[0]),ok,quien:turno(R1.i)});
+  R1.bloq=true;render();
+  setTimeout(()=>{R1.bloq=false;R1.flash=null;R1.i++;if(R1.i>=R1.cartas.length)m1Fin();else render();},ok?900:2200);
+}
+function m1Fin(){
+  if(R1.fin)return;R1.fin=true;clearInterval(TIMER);
+  const rest=R1.i>=R1.cartas.length?Math.floor(m1Rest()):0;
+  R1.bonus=rest;R1.total=R1.pts+rest;
+  G.m1.push({fecha:ahora(),aciertos:R1.ac,de:R1.cartas.length,puntos:R1.total,seg:Math.round(R1.lim-m1Rest())});guardar();
+  if(R1.ac>=7)confeti();render();
+}
+function vistaM1(){
+  if(!R1)return portadaMision(1);
+  if(R1.fin){
+    const best=Math.max(...G.m1.map(p=>p.puntos));
+    return '<div class="portada"><p class="big">'+(R1.total>=best?"🏆":"🎯")+'</p><h2>'+T("m1")+'</h2><div class="p-total">'+R1.total+' <small style="font-size:22px">'+T("puntos")+'</small></div>'+
+      '<p>'+R1.ac+' / '+R1.cartas.length+' ✔ · '+L({es:"Bonificación de tiempo",va:"Bonificació de temps"})+': +'+R1.bonus+' · '+T("record")+': <b>'+best+'</b></p>'+
+      '<table class="res">'+R1.res.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.c)+'</td><td>'+esc(r.quien)+'</td><td>'+(r.ok?"✔":"✖")+'</td></tr>').join("")+'</table>'+
+      '<p><button class="btn pri grande" data-act="m1-nueva">'+T("otra")+'</button> <button class="btn grande" data-act="hub">'+T("volver")+'</button></p></div>';
+  }
+  const c=R1.cartas[R1.i];
+  return '<div class="marcador"><span class="reloj" id="reloj1">⏱️ '+Math.ceil(m1Rest())+' s</span><span>🎯 '+R1.pts+' '+T("puntos")+'</span><span>'+(R1.i+1)+' / '+R1.cartas.length+'</span>'+(R1.racha>=3?'<span>🔥 x'+R1.racha+'</span>':'')+'</div>'+
+    '<span class="rol">🙋 '+T("responde")+': '+esc(turno(R1.i))+'</span>'+
+    '<div class="tarjeta">'+esc(L(c[0]))+'</div>'+
+    (R1.flash?'<div class="flash '+(R1.flash.ok?"ok":"ko")+'">'+esc(R1.flash.t)+'</div>':'')+
+    '<div class="maqs">'+M1_OPS.map(id=>'<button class="op" data-m1="'+id+'"'+(R1.bloq?" disabled":"")+'><span>'+MAQ[id].ico+'</span>'+esc(L(MAQ[id]))+'</button>').join("")+'</div>';
+}
+
+/* ================= MISIÓN 2 · El mostrador ================= */
+const CLIENTES={
+ mates:{ico:"👩‍🏫",es:"Profesora de Matemáticas",va:"Professora de Matemàtiques"},lengua:{ico:"👨‍🏫",es:"Profesor de Lengua",va:"Professor de Llengua"},
+ secre:{ico:"🗂️",es:"Secretaría",va:"Secretaria"},ampa:{ico:"👪",es:"AMPA",va:"AMPA"},conserje:{ico:"🔑",es:"Conserje",va:"Conserge"},
+ jefatura:{ico:"📋",es:"Jefatura de estudios",va:"Prefectura d'estudis"},alumno:{ico:"🧑‍🎓",es:"Alumno de 2.º",va:"Alumne de 2n"},
+ biblio:{ico:"📚",es:"Biblioteca",va:"Biblioteca"},ef:{ico:"🏀",es:"Departamento de Educación Física",va:"Departament d'Educació Física"},
+ dire:{ico:"🏫",es:"Dirección",va:"Direcció"}
+};
+const n2=(n,es1,esN)=>n===1?es1:n+" "+esN;
+const PLANT=[
+ ()=>{const n=rnd(24,30);return {cli:"mates",maq:["foto"],req:{papel:"A4",escala:"100",caras:"2-2",densidad:"normal",grapar:"si",copias:n},
+   txt:{es:`Necesito ${n} copias del examen. El original son 2 hojas impresas por las dos caras. Cada examen va grapado.`,va:`Necessite ${n} còpies de l'examen. L'original són 2 fulls impresos per les dues cares. Cada examen va grapat.`},
+   orig:{es:"Original en papel · A4 · 2 hojas a doble cara · B/N",va:"Original en paper · A4 · 2 fulls a doble cara · B/N"},
+   pista:{es:"Original a doble cara → copia a doble cara (2 → 2) y grapada.",va:"Original a doble cara → còpia a doble cara (2 → 2) i grapada."}};},
+ ()=>{const n=rnd(3,8);return {cli:"biblio",maq:["foto"],req:{papel:"A4",escala:"141",caras:"1-1",densidad:"normal",grapar:"no",copias:n},
+   txt:{es:`Este folleto es muy pequeño (A5). Hazme ${n} copias en A4 para que se lea mejor, a una cara.`,va:`Este fullet és molt xicotet (A5). Fes-me ${n} còpies en A4 perquè es llija millor, a una cara.`},
+   orig:{es:"Original en papel · A5 · 1 hoja · una cara",va:"Original en paper · A5 · 1 full · una cara"},
+   pista:{es:"De A5 a A4 se amplía al 141 %.",va:"D'A5 a A4 s'amplia al 141 %."}};},
+ ()=>{const n=rnd(4,8);return {cli:"jefatura",maq:["foto"],req:{papel:"A4",escala:"71",caras:"1-1",densidad:"normal",grapar:"no",copias:n},
+   txt:{es:`Este cartel está en A3 y lo quiero en A4 para el tablón de cada aula: ${n} copias.`,va:`Este cartell està en A3 i el vull en A4 per al tauler de cada aula: ${n} còpies.`},
+   orig:{es:"Original en papel · A3 · 1 hoja · una cara",va:"Original en paper · A3 · 1 full · una cara"},
+   pista:{es:"De A3 a A4 se reduce al 71 %.",va:"D'A3 a A4 es reduïx al 71 %."}};},
+ ()=>{const n=rnd(1,2);return {cli:"conserje",maq:["foto"],req:{papel:"A3",escala:"141",caras:"1-1",densidad:"normal",grapar:"no",copias:n},
+   txt:{es:`Amplía este plano de evacuación a A3 para colgarlo en el pasillo. ${n===1?"Solo una copia.":"Dos copias."}`,va:`Amplia este plànol d'evacuació a A3 per a penjar-lo al corredor. ${n===1?"Només una còpia.":"Dues còpies."}`},
+   orig:{es:"Original en papel · A4 · 1 hoja",va:"Original en paper · A4 · 1 full"},
+   pista:{es:"De A4 a A3 se amplía al 141 % y el papel de salida es A3.",va:"D'A4 a A3 s'amplia al 141 % i el paper d'eixida és A3."}};},
+ ()=>{const n=rnd(12,20);return {cli:"secre",maq:["foto"],req:{papel:"A4",escala:"100",caras:"1-2",densidad:"normal",grapar:"no",copias:n},
+   txt:{es:`El reglamento son 2 hojas impresas a una cara. Quiero ${n} copias en una sola hoja por las dos caras, para ahorrar papel. Sin grapar.`,va:`El reglament són 2 fulls impresos a una cara. Vull ${n} còpies en un sol full per les dues cares, per a estalviar paper. Sense grapar.`},
+   orig:{es:"Original en papel · A4 · 2 hojas a una cara",va:"Original en paper · A4 · 2 fulls a una cara"},
+   pista:{es:"Original a una cara y copia a doble cara: 1 → 2.",va:"Original a una cara i còpia a doble cara: 1 → 2."}};},
+ ()=>{const n=rnd(2,5);return {cli:"alumno",maq:["foto"],req:{papel:"A4",escala:"100",caras:"1-1",densidad:"oscura",grapar:"no",copias:n},
+   txt:{es:`Tomé los apuntes a lápiz y se ven muy flojos. ¿Me haces ${n} copias que se lean bien?`,va:`Vaig prendre els apunts a llapis i es veuen molt fluixos. Em fas ${n} còpies que es llegisquen bé?`},
+   orig:{es:"Original en papel · A4 · 1 hoja · escrito a lápiz, muy claro",va:"Original en paper · A4 · 1 full · escrit a llapis, molt clar"},
+   pista:{es:"Si el original es muy claro, la copia tiene que ser más oscura.",va:"Si l'original és molt clar, la còpia ha de ser més fosca."}};},
+ ()=>{const n=rnd(1,3),p=[16,20,24][rnd(0,2)];return {cli:"lengua",maq:["laser"],req:{papel:"A4",color:"gris",caras:"2",porHoja:"2",copias:n},
+   txt:{es:`Imprime ${n2(n,"una copia","copias")} de los apuntes del USB (${p} páginas, sin color). Para ahorrar: a doble cara y 2 páginas en cada cara.`,va:`Imprimix ${n2(n,"una còpia","còpies")} dels apunts de l'USB (${p} pàgines, sense color). Per a estalviar: a doble cara i 2 pàgines en cada cara.`},
+   orig:{es:`Archivo PDF en un USB · ${p} páginas · solo texto`,va:`Fitxer PDF en un USB · ${p} pàgines · només text`},
+   pista:{es:"Desde el ordenador, sin color y muchas páginas: láser. Doble cara y 2 páginas por hoja.",va:"Des de l'ordinador, sense color i moltes pàgines: làser. Doble cara i 2 pàgines per full."}};},
+ ()=>{return {cli:"ef",maq:["tinta"],req:{papel:"foto",color:"color",caras:"1",porHoja:"1",copias:1},
+   txt:{es:"Imprime las 12 fotos del torneo en papel fotográfico y a todo color. Una copia de cada foto.",va:"Imprimix les 12 fotos del torneig en paper fotogràfic i a tot color. Una còpia de cada foto."},
+   orig:{es:"12 fotografías JPG en el móvil",va:"12 fotografies JPG en el mòbil"},
+   pista:{es:"Fotos en color: inyección de tinta y papel fotográfico.",va:"Fotos en color: injecció de tinta i paper fotogràfic."}};},
+ ()=>{const n=rnd(3,6);return {cli:"dire",maq:["tinta"],req:{papel:"A4",color:"color",caras:"1",porHoja:"1",copias:n},
+   txt:{es:`Imprime ${n} diplomas a color para los ganadores del concurso de relatos.`,va:`Imprimix ${n} diplomes a color per als guanyadors del concurs de relats.`},
+   orig:{es:"Documento de Writer · 1 página · A4 · color",va:"Document de Writer · 1 pàgina · A4 · color"},
+   pista:{es:"Color en A4: inyección de tinta, una cara, una página por hoja.",va:"Color en A4: injecció de tinta, una cara, una pàgina per full."}};},
+ ()=>{const n=5*rnd(5,12);return {cli:"ampa",maq:["laser"],req:{papel:"A4",color:"gris",caras:"1",porHoja:"1",copias:n},
+   txt:{es:`Necesitamos ${n} copias de la circular para las familias. La tenemos en el ordenador: una página, sin color, a una cara.`,va:`Necessitem ${n} còpies de la circular per a les famílies. La tenim a l'ordinador: una pàgina, sense color, a una cara.`},
+   orig:{es:"Archivo de Writer · 1 página · B/N",va:"Fitxer de Writer · 1 pàgina · B/N"},
+   pista:{es:"Está en el ordenador y son muchas copias en B/N: impresora láser (y copia de prueba).",va:"Està a l'ordinador i són moltes còpies en B/N: impressora làser (i còpia de prova)."}};},
+ ()=>{const n=rnd(1,2),A=["A1","A0"][rnd(0,1)];return {cli:"ef",maq:["plotter"],req:{papel:A,copias:n},
+   txt:{es:`Para la entrada necesitamos ${n===1?"un cartel":"dos carteles"} de la carrera solidaria en tamaño ${A}.`,va:`Per a l'entrada necessitem ${n===1?"un cartell":"dos cartells"} de la carrera solidària en mida ${A}.`},
+   orig:{es:"Archivo PDF del cartel · color",va:"Fitxer PDF del cartell · color"},
+   pista:{es:"A1 y A0 son gran formato: plóter.",va:"A1 i A0 són gran format: plòter."}};},
+ ()=>{const n=rnd(20,40);return {cli:"secre",maq:["termica"],req:{copias:n},
+   txt:{es:`Tenemos que enviar ${n} paquetes con libros. Imprime una etiqueta con la dirección para cada paquete.`,va:`Hem d'enviar ${n} paquets amb llibres. Imprimix una etiqueta amb l'adreça per a cada paquet.`},
+   orig:{es:"Lista de direcciones en el ordenador",va:"Llista d'adreces a l'ordinador"},
+   pista:{es:"Etiquetas: impresora térmica, una por paquete.",va:"Etiquetes: impressora tèrmica, una per paquet."}};},
+ ()=>{return {cli:"jefatura",maq:["virtual"],req:{},
+   txt:{es:"Guárdame en PDF el acta de la reunión que está en Writer. No la imprimas: la enviaremos por correo.",va:"Guarda'm en PDF l'acta de la reunió que està en Writer. No la imprimisques: l'enviarem per correu."},
+   orig:{es:"Documento de Writer · 3 páginas",va:"Document de Writer · 3 pàgines"},
+   pista:{es:"Un PDF sin papel: impresora virtual.",va:"Un PDF sense paper: impressora virtual."}};},
+ ()=>{const n=rnd(15,30);return {cli:"secre",maq:["adf"],req:{ppp:"300",modo:"bn",formato:"PDF",caras:"2"},
+   txt:{es:`Digitaliza estas ${n} facturas para enviarlas por correo en un solo archivo. Están impresas por las dos caras y solo tienen texto.`,va:`Digitalitza estes ${n} factures per a enviar-les per correu en un sol fitxer. Estan impreses per les dues cares i només tenen text.`},
+   orig:{es:`${n} hojas sueltas · doble cara · texto en B/N`,va:`${n} fulls solts · doble cara · text en B/N`},
+   pista:{es:"Hojas sueltas: alimentador a doble cara. Texto: 300 ppp, blanco y negro y PDF.",va:"Fulls solts: alimentador a doble cara. Text: 300 ppp, blanc i negre i PDF."}};},
+ ()=>{return {cli:"biblio",maq:["plano"],req:{ppp:"600",modo:"color",formato:["JPG","PNG","TIFF"]},
+   txt:{es:"Esta foto de 1975 es muy delicada. Queremos digitalizarla con mucho detalle y en color para la exposición.",va:"Esta foto de 1975 és molt delicada. La volem digitalitzar amb molt de detall i en color per a l'exposició."},
+   orig:{es:"Fotografía en papel · 10 × 15 cm · delicada",va:"Fotografia en paper · 10 × 15 cm · delicada"},
+   pista:{es:"Original delicado: escáner plano. Foto con detalle: 600 ppp, color y formato de imagen.",va:"Original delicat: escàner pla. Foto amb detall: 600 ppp, color i format d'imatge."}};},
+ ()=>{return {cli:"dire",maq:["libros"],req:{ppp:"300",modo:"color",formato:"PDF"},
+   txt:{es:"Digitaliza el libro de actas de 1985. Está cosido y no se puede desmontar. Tiene sellos de colores que queremos conservar.",va:"Digitalitza el llibre d'actes de 1985. Està cosit i no es pot desmuntar. Té segells de colors que volem conservar."},
+   orig:{es:"Libro encuadernado · 60 páginas · texto con sellos de color",va:"Llibre enquadernat · 60 pàgines · text amb segells de color"},
+   pista:{es:"Libro cosido: escáner para libros. Documento de varias páginas: PDF a 300 ppp, en color por los sellos.",va:"Llibre cosit: escàner per a llibres. Document de diverses pàgines: PDF a 300 ppp, en color pels segells."}};},
+ ()=>{return {cli:"alumno",maq:["plano","adf"],req:{ppp:"150",modo:"gris",formato:["JPG","PNG"],caras:"1"},
+   txt:{es:"Escanéame este dibujo a lápiz. Solo es para verlo en la pantalla del aula, así que quiero un archivo ligero.",va:"Escaneja'm este dibuix a llapis. Només és per a veure'l en la pantalla de l'aula, així que vull un fitxer lleuger."},
+   orig:{es:"Dibujo a lápiz · A4 · 1 hoja · tonos de gris",va:"Dibuix a llapis · A4 · 1 full · tons de gris"},
+   pista:{es:"Solo para pantalla: 150 ppp. Tonos de lápiz: escala de grises. Una imagen: JPG o PNG.",va:"Només per a pantalla: 150 ppp. Tons de llapis: escala de grisos. Una imatge: JPG o PNG."}};},
+ ()=>{return {cli:"secre",maq:["adf","plano"],req:{ppp:"300",modo:"bn",formato:"PDF",caras:"1"},
+   txt:{es:"Digitaliza este contrato de 3 hojas a una cara. Solo tiene texto y lo necesito en un único archivo para archivarlo.",va:"Digitalitza este contracte de 3 fulls a una cara. Només té text i el necessite en un únic fitxer per a arxivar-lo."},
+   orig:{es:"3 hojas sueltas · una cara · texto",va:"3 fulls solts · una cara · text"},
+   pista:{es:"Texto: 300 ppp, blanco y negro. Varias páginas en un archivo: PDF.",va:"Text: 300 ppp, blanc i negre. Diverses pàgines en un fitxer: PDF."}};}
+];
+const QUEJA={
+ maq:{es:"«¿Con esa máquina? No es la adecuada para este trabajo.»",va:"«Amb eixa màquina? No és l'adequada per a este treball.»"},
+ papel:{es:"«¡Este no es el tamaño de papel que te he pedido!»",va:"«Esta no és la mida de paper que t'he demanat!»"},
+ escala:{es:"«El contenido no tiene el tamaño correcto: revisa la ampliación o la reducción.»",va:"«El contingut no té la mida correcta: revisa l'ampliació o la reducció.»"},
+ caras:{es:"«Esto no está como lo quería: ¡revisa las caras!»",va:"«Açò no està com ho volia: revisa les cares!»"},
+ densidad:{es:"«Fíjate en lo claro u oscuro que ha salido.»",va:"«Fixa't en com de clar o fosc ha eixit.»"},
+ grapar:{es:"«¿Y el grapado?»",va:"«I el grapat?»"},
+ copias:{es:"«No me has hecho el número de copias que te pedí.»",va:"«No m'has fet el nombre de còpies que et vaig demanar.»"},
+ color:{es:"«¡Los colores no son los que pedí!»",va:"«Els colors no són els que vaig demanar!»"},
+ porHoja:{es:"«¿Cuántas páginas hay en cada hoja? No es lo que pedí.»",va:"«Quantes pàgines hi ha en cada full? No és el que vaig demanar.»"},
+ ppp:{es:"«La resolución no es la adecuada para lo que quiero.»",va:"«La resolució no és l'adequada per al que vull.»"},
+ modo:{es:"«El modo de color no es el adecuado.»",va:"«El mode de color no és l'adequat.»"},
+ formato:{es:"«Este formato de archivo no me sirve.»",va:"«Este format de fitxer no em servix.»"},
+ colorLaser:{es:"«La láser solo imprime en blanco y negro.»",va:"«La làser només imprimix en blanc i negre.»"},
+ carasTinta:{es:"«Esta impresora no imprime a doble cara.»",va:"«Esta impressora no imprimix a doble cara.»"}
+};
+const INCID={
+ foto:[
+  [{es:"⚠️ Atasco de papel. Abra la puerta frontal.",va:"⚠️ Embús de paper. Obriu la porta frontal."},
+   [{es:"Abrir la puerta que indica el panel y retirar el papel despacio",va:"Obrir la porta que indica el panell i retirar el paper a poc a poc"},{es:"Tirar fuerte del papel con la máquina en marcha",va:"Estirar fort del paper amb la màquina en marxa"},{es:"Apagar y encender sin sacar nada",va:"Apagar i encendre sense traure res"}]],
+  [{es:"⚠️ Tóner bajo. Sustituya el cartucho.",va:"⚠️ Tòner baix. Substituïu el cartutx."},
+   [{es:"Comprobar el cartucho y sustituirlo si está vacío",va:"Comprovar el cartutx i substituir-lo si està buit"},{es:"Soplar dentro de la máquina",va:"Bufar dins de la màquina"},{es:"Seguir copiando aunque salga claro",va:"Continuar copiant encara que isca clar"}]],
+  [{es:"⚠️ Bandeja 1 vacía.",va:"⚠️ Safata 1 buida."},
+   [{es:"Cargar papel sin pasar la marca de máximo",va:"Carregar paper sense passar la marca de màxim"},{es:"Llenar la bandeja hasta arriba del todo",va:"Omplir la safata fins a dalt de tot"},{es:"Usar papel arrugado de la papelera",va:"Utilitzar paper arrugat de la paperera"}]],
+  [{es:"⚠️ No quedan grapas.",va:"⚠️ No queden grapes."},
+   [{es:"Reponer el cartucho de grapas",va:"Reposar el cartutx de grapes"},{es:"Meter los dedos en la grapadora",va:"Ficar els dits en la grapadora"},{es:"Entregar las copias sin avisar",va:"Lliurar les còpies sense avisar"}]],
+  [{es:"💤 La pantalla está apagada.",va:"💤 La pantalla està apagada."},
+   [{es:"Tocar la pantalla o pulsar una tecla: está en ahorro de energía",va:"Tocar la pantalla o prémer una tecla: està en estalvi d'energia"},{es:"Desenchufarla y volver a enchufarla",va:"Desendollar-la i tornar a endollar-la"},{es:"Llamar al servicio técnico",va:"Telefonar al servei tècnic"}]]],
+ laser:[
+  [{es:"⏳ El trabajo se queda «en espera» y no imprime.",va:"⏳ El treball es queda «en espera» i no s'imprimix."},
+   [{es:"Abrir la cola de impresión y cancelar el documento bloqueado",va:"Obrir la cua d'impressió i cancel·lar el document bloquejat"},{es:"Enviarlo diez veces más",va:"Enviar-lo deu vegades més"},{es:"Cambiar el tóner",va:"Canviar el tòner"}]],
+  [{es:"🔌 No hay comunicación con la impresora.",va:"🔌 No hi ha comunicació amb la impressora."},
+   [{es:"Comprobar el cable o la red y el estado de la impresora",va:"Comprovar el cable o la xarxa i l'estat de la impressora"},{es:"Formatear el ordenador",va:"Formatar l'ordinador"},{es:"Abrir la tapa del tóner",va:"Obrir la tapa del tòner"}]]],
+ tinta:[
+  [{es:"🎨 Los colores salen raros.",va:"🎨 Els colors ixen estranys."},
+   [{es:"Comprobar los cartuchos y hacer una prueba de impresión",va:"Comprovar els cartutxos i fer una prova d'impressió"},{es:"Imprimir en escala de grises",va:"Imprimir en escala de grisos"},{es:"Agitar la impresora",va:"Sacsejar la impressora"}]],
+  [{es:"〰️ Aparecen líneas blancas.",va:"〰️ Apareixen línies blanques."},
+   [{es:"Hacer la limpieza de cabezales recomendada",va:"Fer la neteja de capçals recomanada"},{es:"Usar papel más grueso",va:"Utilitzar paper més gruixut"},{es:"Imprimir otra vez igual",va:"Imprimir una altra vegada igual"}]]],
+ adf:[
+  [{es:"⚠️ Atasco en el alimentador.",va:"⚠️ Embús en l'alimentador."},
+   [{es:"Abrir la tapa del alimentador, sacar la hoja con cuidado y quitar grapas y clips",va:"Obrir la tapa de l'alimentador, traure el full amb cura i llevar grapes i clips"},{es:"Empujar más hojas para que salga",va:"Empényer més fulls perquè isca"},{es:"Pasar las hojas con las grapas puestas",va:"Passar els fulls amb les grapes posades"}]],
+  [{es:"📄 El escáner no detecta el documento.",va:"📄 L'escàner no detecta el document."},
+   [{es:"Colocar las hojas rectas y ajustar las guías",va:"Col·locar els fulls rectes i ajustar les guies"},{es:"Subir la resolución",va:"Pujar la resolució"},{es:"Cambiar el formato a JPG",va:"Canviar el format a JPG"}]]]
+};
+const DEF={copia:{papel:"A4",escala:"100",caras:"1-1",densidad:"normal",grapar:"no",copias:1},imp:{papel:"A4",color:"gris",caras:"1",porHoja:"1",copias:1},plot:{papel:"A2",copias:1},term:{copias:1},virt:{},esc:{ppp:"300",modo:"bn",formato:"PDF",caras:"1"}};
+function ajustesAleatorios(g){const a=Object.assign({},DEF[g]);(CAMPOS[g]||[]).forEach(([k,ops])=>{if(ops&&Math.random()<.6)a[k]=ops[rnd(0,ops.length-1)];});if(a.copias!==undefined)a.copias=rnd(1,15);return a;}
+let P=null,TIMER=null;
+function m2Nueva(exp){
+  const n=exp?8:6, pl=baraja(PLANT).slice(0,n).map(f=>f());
+  const lleg=exp?[0,0,28,52,76,100,124,148]:[0,0,38,76,114,152];
+  const urg=baraja([...Array(n).keys()]).slice(0,exp?3:2);
+  const pacMax=i=>urg.includes(i)?(exp?75:95):(exp?120:160);
+  P={exp,t0:Date.now(),seg:0,cli:pl.map((c,i)=>Object.assign(c,{id:i,lleg:lleg[i],urg:urg.includes(i),pacMax:pacMax(i),pac:pacMax(i),estado:"fuera",est:3,fallos:0,prueba:false,incid:null,incidHecha:false,rol:null,msg:"",msgOk:false})),
+     sel:null,maqSel:null,ajustes:{},desperdicio:0,atendidos:0,fin:null,incidTot:0};
+  MAQ_M2.forEach(id=>{P.ajustes[id]=ajustesAleatorios(MAQ[id].g);});
+  vista="m2";clearInterval(TIMER);TIMER=setInterval(m2Tic,1000);m2Tic();render();
+}
+function m2Tic(){
+  if(!P||P.fin||vista!=="m2")return;
+  P.seg=Math.floor((Date.now()-P.t0)/1000);
+  let cambio=false;
+  P.cli.forEach(c=>{
+    if(c.estado==="fuera"&&P.seg>=c.lleg){c.estado="cola";cambio=true;}
+    else if(c.estado==="cola"||c.estado==="atiende"){c.pac--;if(c.pac<=0){c.estado="ido";c.est=0;cambio=true;if(P.sel===c.id){P.sel=null;P.aviso=L({es:"😤 El cliente se ha cansado de esperar y se ha ido.",va:"😤 El client s'ha cansat d'esperar i se n'ha anat."});}}}
+  });
+  if(P.cli.every(c=>c.estado==="hecho"||c.estado==="ido")){m2Fin();return;}
+  if(cambio)render();
+  else{
+    document.querySelectorAll("[data-pac]").forEach(el=>{const c=P.cli[+el.dataset.pac],f=c.pac/c.pacMax;el.style.width=(f*100)+"%";el.style.background=f>.5?"var(--ok)":(f>.25?"#e0a100":"var(--ko)");});
+    const r=$("reloj2");if(r)r.textContent="⏱️ "+mmss(P.seg);
+  }
+}
+function m2Evaluar(c){
+  const errs=[], m=P.maqSel;
+  if(!m||!c.maq.includes(m))return ["maq"];
+  const g=MAQ[m].g, a=P.ajustes[m];
+  if(m==="laser"&&a.color==="color")errs.push("colorLaser");
+  if(m==="tinta"&&a.caras==="2")errs.push("carasTinta");
+  Object.keys(c.req).forEach(k=>{
+    if(k==="caras"&&g==="esc"&&m!=="adf")return;
+    const v=c.req[k], s=a[k];
+    const ok=Array.isArray(v)?v.includes(String(s)):String(v)===String(s);
+    if(!ok&&!(k==="color"&&errs.includes("colorLaser"))&&!(k==="caras"&&errs.includes("carasTinta")))errs.push(k);
+  });
+  return errs;
+}
+function necesitaPrueba(c){const m=P.maqSel;return m&&(MAQ[m].g==="copia"||MAQ[m].g==="imp")&&(P.ajustes[m].copias||1)>=10;}
+function hojas(c){const m=P.maqSel;if(!m)return 0;const g=MAQ[m].g;if(g==="esc"||g==="virt")return 0;return Math.min(40,P.ajustes[m].copias||1);}
+function m2Prueba(){
+  const c=P.cli[P.sel];if(!c||c.estado!=="atiende")return;
+  const errs=m2Evaluar(c);P.desperdicio+=1;
+  if(errs.length){c.msg="🧪 "+L({es:"La copia de prueba sale mal. El cliente la mira: ",va:"La còpia de prova ix malament. El client la mira: "})+errs.map(k=>L(QUEJA[k])).join(" ")+" "+L({es:"(Sin perder estrellas: ¡para eso sirve la prueba!)",va:"(Sense perdre estreles: per a això servix la prova!)"});c.msgOk=false;c.prueba=false;}
+  else{c.msg="🧪 "+L({es:"¡La copia de prueba sale perfecta! Ya podéis hacer toda la tirada.",va:"La còpia de prova ix perfecta! Ja podeu fer tota la tirada."});c.msgOk=true;c.prueba=true;}
+  render();
+}
+function m2Hacer(){
+  const c=P.cli[P.sel];if(!c||c.estado!=="atiende"||c.incid)return;
+  const m=P.maqSel;
+  if(m&&c.maq.includes(m)&&INCID[m]&&!c.incidHecha&&Math.random()<(P.exp?.45:.3)){
+    const l=INCID[m][rnd(0,INCID[m].length-1)];c.incid={txt:l[0],ops:baraja(l[1].map((o,i)=>({o,ok:i===0}))),mal:[]};c.incidHecha=true;P.incidTot++;c.msg="";render();return;
+  }
+  m2Completar(c);
+}
+function m2Incid(i){
+  const c=P.cli[P.sel], op=c.incid.ops[i];
+  if(op.ok){c.incid=null;c.msg="🔧 "+L({es:"¡Incidencia resuelta! ",va:"Incidència resolta! "});m2Completar(c,true);}
+  else{c.incid.mal.push(i);c.est=Math.max(0,c.est-1);c.fallos++;render();}
+}
+function m2Completar(c,trasIncid){
+  const errs=m2Evaluar(c);
+  if(errs.length){
+    c.fallos++;c.est=Math.max(0,c.est-1);P.desperdicio+=hojas(c);
+    c.msg=(trasIncid?c.msg:"")+"✖ "+errs.map(k=>L(QUEJA[k])).join(" ")+(c.fallos>=2?'<br>💡 <b>'+L({es:"Pista",va:"Pista"})+':</b> '+L(c.pista):"");
+    c.msgOk=false;render();return;
+  }
+  let extra="";
+  if(necesitaPrueba(c)&&!c.prueba){c.est=Math.max(0,c.est-1);extra=" "+L({es:"Pero habéis hecho la tirada grande sin copia de prueba: −1 ⭐. Si hubiera un error, se habría tirado mucho papel.",va:"Però heu fet la tirada gran sense còpia de prova: −1 ⭐. Si hi haguera un error, s'haurien llançat molts fulls."});}
+  c.estado="hecho";c.fracPac=c.pac/c.pacMax;P.atendidos++;
+  c.msg=(trasIncid?c.msg:"")+"✔ "+L({es:"¡El cliente se va contento! ",va:"El client se'n va content! "})+"⭐".repeat(c.est)+"☆".repeat(3-c.est)+extra;c.msgOk=true;
+  confeti();render();
+}
+function m2Puntos(){
+  let raw=0;P.cli.forEach(c=>{if(c.estado==="hecho")raw+=[10,33,67,100][c.est]+Math.round(30*(c.fracPac||0));});
+  raw+=Math.max(0,100-10*P.desperdicio);
+  return Math.round(1000*raw/(P.cli.length*130+100));
+}
+const nivel=p=>p>=800?{es:"Experto",va:"Expert",ico:"🥇"}:(p>=500?{es:"Técnico",va:"Tècnic",ico:"🥈"}:{es:"Aprendiz",va:"Aprenent",ico:"🥉"});
+function m2Fin(){
+  clearInterval(TIMER);const pts=m2Puntos();
+  P.fin={pts,seg:P.seg};
+  G.m2.push({fecha:ahora(),exp:P.exp,puntos:pts,seg:P.seg,atendidos:P.atendidos,clientes:P.cli.length,desperdicio:P.desperdicio,incid:P.incidTot,
+    detalle:P.cli.map(c=>({c:L(CLIENTES[c.cli]),est:c.estado==="hecho"?c.est:-1,fallos:c.fallos,rol:c.rol}))});
+  guardar();if(pts>=500)confeti();render();
+}
+function m2Mejor(){return G.m2.length?Math.max(...G.m2.map(p=>p.puntos)):0;}
+function panelAjustes(c){
+  const m=P.maqSel;if(!m)return '<p class="cap">'+L({es:"Elegid primero la máquina.",va:"Trieu primer la màquina."})+'</p>';
+  const g=MAQ[m].g,a=P.ajustes[m];
+  if(g==="virt")return '<p>📄 '+L({es:"La impresora virtual crea el PDF directamente. No hay ajustes de papel.",va:"La impressora virtual crea el PDF directament. No hi ha ajustos de paper."})+'</p>';
+  let h='';
+  CAMPOS[g].forEach(([k,ops])=>{
+    if(k==="caras"&&g==="esc"&&m!=="adf")return;
+    if(k==="copias"){h+='<div class="fila"><b>'+T("copias")+'</b><button class="chip" data-cop="-10">−10</button><button class="chip" data-cop="-1">−1</button><span class="num">'+a.copias+'</span><button class="chip" data-cop="1">+1</button><button class="chip" data-cop="10">+10</button></div>';return;}
+    h+='<div class="fila"><b>'+T(k)+'</b>'+ops.map(v=>'<button class="chip'+(String(a[k])===v?" sel":"")+'" data-aj="'+k+'" data-v="'+v+'">'+esc(etiqueta(k,v))+'</button>').join("")+'</div>';
+  });
+  return h;
+}
+function vistaM2(){
+  if(!P)return portadaMision(2);
+  if(P.fin){
+    const pts=P.fin.pts,best=m2Mejor(),nv=nivel(pts);
+    return '<div class="portada"><p class="big">'+(pts>=best?"🏆":nv.ico)+'</p><h2>'+T("fin")+'</h2><div class="p-total">'+pts+' <small style="font-size:22px">'+T("de1000")+'</small></div>'+
+      '<p><b>'+nv.ico+' '+T("nivel")+' '+L(nv)+'</b> · '+T("record")+': <b>'+best+'</b></p>'+
+      '<table class="res"><tr><th>#</th><th>'+L({es:"Cliente",va:"Client"})+'</th><th>'+L({es:"Atendió / configuró",va:"Va atendre / va configurar"})+'</th><th>⭐</th></tr>'+
+      P.cli.map((c,i)=>'<tr><td>'+(i+1)+'</td><td>'+CLIENTES[c.cli].ico+' '+esc(L(CLIENTES[c.cli]))+'</td><td>'+esc(c.rol||"—")+'</td><td>'+(c.estado==="hecho"?"⭐".repeat(c.est)+"☆".repeat(3-c.est):"😤 "+L({es:"se fue",va:"se'n va anar"}))+'</td></tr>').join("")+'</table>'+
+      '<p>🧾 '+L({es:"Hojas desperdiciadas",va:"Fulls desaprofitats"})+': '+P.desperdicio+' · ⚠️ '+L({es:"Incidencias",va:"Incidències"})+': '+P.incidTot+' · ⏱️ '+mmss(P.fin.seg)+'</p>'+
+      '<p><button class="btn pri grande" data-act="m2-nueva">'+T("otra")+'</button>'+(best>=800?' <button class="btn grande" data-act="m2-exp">'+T("experto")+'</button>':'')+' <button class="btn grande" data-act="hub">'+T("volver")+'</button></p></div>';
+  }
+  let h='<div class="marcador"><span class="reloj" id="reloj2">⏱️ '+mmss(P.seg)+'</span><span>✅ '+P.atendidos+' / '+P.cli.length+'</span><span>🧾 '+P.desperdicio+' '+L({es:"hojas perdidas",va:"fulls perduts"})+'</span>'+(P.exp?'<span>🔥 Experto</span>':'')+'</div>';
+  h+='<div class="mostrador"><div><h3>👥 '+T("cola")+'</h3><div class="cola">';
+  const vis=P.cli.filter(c=>c.estado!=="fuera");
+  vis.forEach(c=>{
+    const f=c.pac/c.pacMax, cl=CLIENTES[c.cli];
+    h+='<button class="cli'+(P.sel===c.id?" sel":"")+(c.estado==="hecho"?" hecho":"")+(c.estado==="ido"?" ido":"")+'" data-cli="'+c.id+'"'+(c.estado==="hecho"||c.estado==="ido"?" disabled":"")+'>'+
+      cl.ico+' <b>'+esc(L(cl))+'</b>'+(c.urg?' <span class="urg">⚡ '+L({es:"¡Prisa!",va:"Pressa!"})+'</span>':'')+
+      (c.estado==="hecho"?'<br>'+"⭐".repeat(c.est)+"☆".repeat(3-c.est):(c.estado==="ido"?'<br>😤':'<div class="pac"><i data-pac="'+c.id+'" style="width:'+(f*100)+'%;background:'+(f>.5?"var(--ok)":(f>.25?"#e0a100":"var(--ko)"))+'"></i></div>'))+'</button>';
+  });
+  if(P.cli.some(c=>c.estado==="fuera"))h+='<p class="cap">🚶 '+T("espera")+'</p>';
+  h+='</div></div><div>';
+  if(P.aviso){h+='<div class="msg ko">'+esc(P.aviso)+'</div>';}
+  const c=P.sel!=null?P.cli[P.sel]:null;
+  if(!c){h+='<div class="msg info">'+T("eligeCli")+'</div>';}
+  else{
+    const cl=CLIENTES[c.cli];
+    h+='<span class="rol">'+T("mostrador")+': '+esc(c.rol.split(" / ")[0])+'</span><span class="rol">'+T("tecnico")+': '+esc(c.rol.split(" / ")[1])+'</span>';
+    h+='<div class="encargo"><div class="quien">'+cl.ico+' '+esc(L(cl))+(c.urg?' <span class="urg" style="color:var(--ko)">⚡</span>':'')+' <span class="estrellas">'+"⭐".repeat(c.est)+"☆".repeat(3-c.est)+'</span></div><div>«'+esc(L(c.txt))+'»</div>'+
+      '<div class="original">📎 '+esc(L(c.orig))+'</div></div>';
+    h+='<div class="panel"><div class="fila"><b>'+T("maquina")+'</b></div><div class="maq-chips">'+MAQ_M2.map(id=>'<button class="chip'+(P.maqSel===id?" sel":"")+'" data-maq="'+id+'">'+MAQ[id].ico+' '+esc(L(MAQ[id]))+'</button>').join("")+'</div>'+
+      (P.maqSel?'<div class="cap">ℹ️ '+esc(L(MAQ[P.maqSel].cap))+'</div>':'')+'<hr style="border:none;border-top:1px solid var(--borde)">'+panelAjustes(c)+'</div>';
+    if(c.incid){
+      h+='<div class="incid"><b>'+esc(L(c.incid.txt))+'</b><p>'+L({es:"¿Qué hacéis?",va:"Què feu?"})+'</p><div class="opciones" style="flex-direction:column">'+
+        c.incid.ops.map((o,i)=>'<button class="op'+(c.incid.mal.includes(i)?" mal":"")+'" data-inc="'+i+'"'+(c.incid.mal.includes(i)?" disabled":"")+'>'+esc(L(o.o))+'</button>').join("")+'</div></div>';
+    }else{
+      const g=P.maqSel?MAQ[P.maqSel].g:"";
+      h+='<p style="margin-top:12px">'+((g==="copia"||g==="imp")?'<button class="btn" data-act="m2-prueba">'+T("prueba")+'</button> ':'')+'<button class="btn pri grande" data-act="m2-hacer"'+(P.maqSel?"":" disabled")+'>'+T("hacer")+'</button></p>';
+    }
+    if(c.msg)h+='<div class="msg '+(c.msgOk?"ok":"ko")+'">'+c.msg+'</div>';
+  }
+  h+='</div></div>';
+  return h;
+}
+
+/* ================= MISIÓN 3 · Detective de la calidad ================= */
+const CASOS=[
+ {v:"clara",t:{es:"La copia sale demasiado clara",va:"La còpia ix massa clara"},
+  c:[{es:"La densidad está muy baja o queda poco tóner",va:"La densitat és molt baixa o queda poc tòner"},{es:"El papel es demasiado grueso",va:"El paper és massa gruixut"},{es:"Se ha elegido papel A3",va:"S'ha triat paper A3"}],
+  s:[{es:"Aumentar la densidad y comprobar el tóner",va:"Augmentar la densitat i comprovar el tòner"},{es:"Hacer más copias",va:"Fer més còpies"},{es:"Ampliar al 141 %",va:"Ampliar al 141 %"}]},
+ {v:"oscura",t:{es:"La copia sale demasiado oscura",va:"La còpia ix massa fosca"},
+  c:[{es:"La densidad está demasiado alta",va:"La densitat és massa alta"},{es:"Queda poco tóner",va:"Queda poc tòner"},{es:"El original está torcido",va:"L'original està tort"}],
+  s:[{es:"Reducir la densidad o elegir una copia más clara",va:"Reduir la densitat o triar una còpia més clara"},{es:"Limpiar la bandeja de papel",va:"Netejar la safata de paper"},{es:"Copiar a doble cara",va:"Copiar a doble cara"}]},
+ {v:"manchas",t:{es:"Aparecen manchas en el mismo sitio de todas las copias",va:"Apareixen taques en el mateix lloc de totes les còpies"},
+  c:[{es:"El cristal está sucio",va:"El vidre està brut"},{es:"La resolución es baja",va:"La resolució és baixa"},{es:"Hay 4 páginas por hoja",va:"Hi ha 4 pàgines per full"}],
+  s:[{es:"Detener el trabajo y hacer la limpieza autorizada",va:"Aturar el treball i fer la neteja autoritzada"},{es:"Subir la densidad",va:"Pujar la densitat"},{es:"Seguir y tirar las copias malas",va:"Continuar i llançar les còpies roïnes"}]},
+ {v:"torcida",t:{es:"La imagen aparece torcida",va:"La imatge apareix torta"},
+  c:[{es:"El original o el papel están mal alineados",va:"L'original o el paper estan mal alineats"},{es:"Falta tinta",va:"Falta tinta"},{es:"El brillo es muy alto",va:"La brillantor és molt alta"}],
+  s:[{es:"Colocar bien el original y ajustar las guías",va:"Col·locar bé l'original i ajustar les guies"},{es:"Reducir al 71 %",va:"Reduir al 71 %"},{es:"Cambiar el tóner",va:"Canviar el tòner"}]},
+ {v:"cortada",t:{es:"Falta una parte del original",va:"Falta una part de l'original"},
+  c:[{es:"El original está mal colocado o el papel es demasiado pequeño",va:"L'original està mal col·locat o el paper és massa xicotet"},{es:"La densidad es baja",va:"La densitat és baixa"},{es:"El cristal está sucio",va:"El vidre està brut"}],
+  s:[{es:"Colocar bien el original y revisar el papel y la escala",va:"Col·locar bé l'original i revisar el paper i l'escala"},{es:"Aumentar la densidad",va:"Augmentar la densitat"},{es:"Copiar a doble cara",va:"Copiar a doble cara"}]},
+ {v:"borrosa",t:{es:"El documento escaneado se ve borroso",va:"El document escanejat es veu borrós"},
+  c:[{es:"La resolución es demasiado baja",va:"La resolució és massa baixa"},{es:"Se ha guardado en PDF",va:"S'ha guardat en PDF"},{es:"Se ha escaneado en color",va:"S'ha escanejat en color"}],
+  s:[{es:"Volver a escanear a 300 ppp o más",va:"Tornar a escanejar a 300 ppp o més"},{es:"Cambiarlo a JPG sin tocar nada más",va:"Canviar-lo a JPG sense tocar res més"},{es:"Escanear siempre a la resolución máxima",va:"Escanejar sempre a la resolució màxima"}]},
+ {v:"lineas",t:{es:"Salen líneas blancas en la impresión",va:"Ixen línies blanques en la impressió"},
+  c:[{es:"Los cabezales están sucios o la tinta se acaba",va:"Els capçals estan bruts o la tinta s'acaba"},{es:"El papel es A4",va:"El paper és A4"},{es:"Hay un documento en la cola",va:"Hi ha un document en la cua"}],
+  s:[{es:"Hacer la limpieza recomendada o cambiar el consumible",va:"Fer la neteja recomanada o canviar el consumible"},{es:"Imprimir otra vez igual",va:"Imprimir una altra vegada igual"},{es:"Hacer menos copias",va:"Fer menys còpies"}]},
+ {v:"pequena",t:{es:"El texto sale tan pequeño que no se lee",va:"El text ix tan xicotet que no es llig"},
+  c:[{es:"Se han puesto demasiadas páginas por hoja",va:"S'han posat massa pàgines per full"},{es:"La resolución es baja",va:"La resolució és baixa"},{es:"Queda poco tóner",va:"Queda poc tòner"}],
+  s:[{es:"Reducir el número de páginas por hoja",va:"Reduir el nombre de pàgines per full"},{es:"Ampliar al 200 %",va:"Ampliar al 200 %"},{es:"Usar papel fotográfico",va:"Utilitzar paper fotogràfic"}]},
+ {v:"colores",t:{es:"Los colores salen raros",va:"Els colors ixen estranys"},
+  c:[{es:"Un cartucho está vacío, sucio o mal colocado",va:"Un cartutx està buit, brut o mal col·locat"},{es:"El papel es fotográfico",va:"El paper és fotogràfic"},{es:"Se ha ampliado al 141 %",va:"S'ha ampliat al 141 %"}],
+  s:[{es:"Comprobar los cartuchos y hacer una prueba de impresión",va:"Comprovar els cartutxos i fer una prova d'impressió"},{es:"Imprimir más fuerte",va:"Imprimir més fort"},{es:"Apagar el ordenador",va:"Apagar l'ordinador"}]},
+ {v:"muchas",t:{es:"Han salido 300 hojas cuando hacían falta 30",va:"Han eixit 300 fulls quan en calien 30"},
+  c:[{es:"Se pusieron demasiadas copias o todas las páginas",va:"Es van posar massa còpies o totes les pàgines"},{es:"La impresora es muy rápida",va:"La impressora és molt ràpida"},{es:"El papel es fino",va:"El paper és fi"}],
+  s:[{es:"Cancelar y revisar páginas y copias; la próxima vez, copia de prueba",va:"Cancel·lar i revisar pàgines i còpies; la pròxima vegada, còpia de prova"},{es:"Reciclar y no decir nada",va:"Reciclar i no dir res"},{es:"Bajar la densidad",va:"Baixar la densitat"}]}
+];
+function hojaSVG(v){
+  let lin="";for(let i=0;i<9;i++)lin+='<rect x="30" y="'+(60+i*22)+'" width="'+(i%3===2?110:160)+'" height="8" rx="2" fill="#333"/>';
+  const tit='<rect x="30" y="30" width="120" height="14" rx="3" fill="#333"/>';
+  let cuerpo=tit+lin, extra="", attr="", fondo="#fff";
+  if(v==="clara")attr=' opacity=".18"';
+  if(v==="oscura"){fondo="#777";}
+  if(v==="manchas")extra='<circle cx="150" cy="120" r="9" fill="#222"/><circle cx="70" cy="230" r="6" fill="#222"/><circle cx="185" cy="70" r="4" fill="#222"/>';
+  if(v==="torcida")attr=' transform="rotate(-8 110 150)"';
+  if(v==="cortada")extra='<rect x="120" y="0" width="100" height="300" fill="#eee"/>';
+  if(v==="borrosa")attr=' filter="url(#bl)"';
+  if(v==="lineas")extra='<rect x="0" y="85" width="220" height="5" fill="#fff"/><rect x="0" y="150" width="220" height="5" fill="#fff"/><rect x="0" y="210" width="220" height="5" fill="#fff"/>';
+  if(v==="pequena"){cuerpo="";for(let k=0;k<4;k++){const ox=20+(k%2)*95,oy=20+Math.floor(k/2)*130;cuerpo+='<g transform="translate('+ox+' '+oy+') scale(.4)">'+tit+lin+'</g>';}}
+  if(v==="colores"){cuerpo='<rect x="30" y="30" width="160" height="100" fill="#c040c0"/><circle cx="110" cy="80" r="28" fill="#40e0a0"/>'+lin.replace(/#333/g,"#a020a0");}
+  if(v==="muchas"){return '<svg viewBox="0 0 220 300" xmlns="http://www.w3.org/2000/svg">'+[0,1,2,3,4,5].map(i=>'<rect x="'+(20+i*4)+'" y="'+(20+i*6)+'" width="170" height="240" fill="#fff" stroke="#999"/>').join("")+'<text x="110" y="290" font-size="22" text-anchor="middle" fill="#c62828" font-weight="700">300 hojas</text></svg>';}
+  return '<svg viewBox="0 0 220 300" xmlns="http://www.w3.org/2000/svg"><defs><filter id="bl"><feGaussianBlur stdDeviation="2.6"/></filter></defs><rect x="10" y="10" width="200" height="280" fill="'+fondo+'" stroke="#999"/><g'+attr+'>'+cuerpo+'</g>'+extra+'</svg>';
+}
+let R3=null;
+function m3Nueva(){R3={casos:baraja(CASOS).slice(0,6).map(c=>({v:c.v,t:c.t,c:baraja(c.c.map((o,i)=>({o,ok:i===0}))),s:baraja(c.s.map((o,i)=>({o,ok:i===0}))),malC:[],malS:[],okC:false,okS:false})),i:0,fin:false};vista="m3";render();}
+function m3Resp(tipo,j){
+  const k=R3.casos[R3.i], lista=tipo==="c"?k.c:k.s;
+  if(lista[j].ok){if(tipo==="c")k.okC=true;else k.okS=true;if(k.okC&&k.okS)confeti();}
+  else (tipo==="c"?k.malC:k.malS).push(j);
+  render();
+}
+function m3Sig(){R3.i++;if(R3.i>=R3.casos.length){R3.fin=true;
+  const res=R3.casos.map(k=>({t:L(k.t),est:Math.max(0,3-k.malC.length-k.malS.length),fallos:k.malC.length+k.malS.length}));
+  G.m3={fecha:ahora(),res,estrellas:res.reduce((s,r)=>s+r.est,0)};guardar();}
+  render();}
+function vistaM3(){
+  if(!R3)return portadaMision(3);
+  if(R3.fin){const r=G.m3;return '<div class="portada"><p class="big">🕵️</p><h2>'+T("m3")+'</h2><div class="p-total">'+r.estrellas+' ⭐ <small style="font-size:22px">/ 18</small></div>'+
+    '<table class="res">'+r.res.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.t)+'</td><td>'+"⭐".repeat(x.est)+"☆".repeat(3-x.est)+'</td></tr>').join("")+'</table>'+
+    '<p><button class="btn pri grande" data-act="m3-nueva">'+T("otra")+'</button> <button class="btn grande" data-act="hub">'+T("volver")+'</button></p></div>';}
+  const k=R3.casos[R3.i], i=R3.i;
+  const bloque=(tipo,lista,mal,ok,quien,tit)=>'<h3>'+tit+'</h3><span class="rol">🙋 '+esc(quien)+'</span><div class="opciones" style="flex-direction:column">'+
+    lista.map((o,j)=>'<button class="op'+(mal.includes(j)?" mal":"")+(ok&&o.ok?" bien":"")+'" data-m3="'+tipo+'" data-j="'+j+'"'+(mal.includes(j)||ok?" disabled":"")+'>'+esc(L(o.o))+'</button>').join("")+'</div>';
+  return '<div class="marcador"><span>🕵️ '+(i+1)+' / '+R3.casos.length+'</span></div><div class="det"><div>'+hojaSVG(k.v)+'</div><div><h2>«'+esc(L(k.t))+'»</h2>'+
+    bloque("c",k.c,k.malC,k.okC,turno(i),"🔎 "+T("causa"))+(k.okC?bloque("s",k.s,k.malS,k.okS,turno(i+1),"🛠️ "+T("solucion")):'')+
+    (k.okC&&k.okS?'<div class="msg ok">✔ '+L({es:"¡Caso resuelto!",va:"Cas resolt!"})+' '+"⭐".repeat(Math.max(0,3-k.malC.length-k.malS.length))+'</div><p><button class="btn pri grande" data-act="m3-sig">'+T("siguiente")+'</button></p>':'')+'</div></div>';
+}
+
+/* ================= MISIÓN 4 · Presupuesto ================= */
+const PRESU=2000;
+const CH={laser:{es:"Láser",va:"Làser"},tinta:{es:"Inyección de tinta",va:"Injecció de tinta"},bn:{es:"Blanco y negro",va:"Blanc i negre"},color:{es:"Color",va:"Color"},
+ a3:{es:"Admite A3",va:"Admet A3"},duplex:{es:"Doble cara automática",va:"Doble cara automàtica"},adf:{es:"Alimentador automático (ADF)",va:"Alimentador automàtic (ADF)"},
+ red:{es:"Red (cable) o wifi",va:"Xarxa (cable) o wifi"},wifi:{es:"Wifi",va:"Wifi"},ppm30:{es:"30 ppm o más",va:"30 ppm o més"},depositos:{es:"Depósitos de tinta recargables",va:"Depòsits de tinta recarregables"},
+ ppp600:{es:"600 ppp o más",va:"600 ppp o més"},pdf:{es:"Escanea directamente a PDF",va:"Escaneja directament a PDF"},plano:{es:"Cristal plano",va:"Vidre pla"},grapa:{es:"Grapadora",va:"Grapadora"}};
+const EQ=[
+ {id:"foto",ico:"📠",t:{es:"Fotocopiadora multifunción",va:"Fotocopiadora multifunció"},req:["laser","bn","a3","duplex","adf"],chips:["laser","tinta","bn","color","a3","duplex","adf","red","grapa"],
+  uso:{es:"Para las copias del día a día: exámenes, apuntes y carteles en A3.",va:"Per a les còpies del dia a dia: exàmens, apunts i cartells en A3."}},
+ {id:"laser",ico:"🖨️",t:{es:"Impresora láser",va:"Impressora làser"},req:["laser","bn","duplex","red","ppm30"],chips:["laser","tinta","bn","color","a3","duplex","red","ppm30"],
+  uso:{es:"Para imprimir muchas páginas en blanco y negro desde los ordenadores.",va:"Per a imprimir moltes pàgines en blanc i negre des dels ordinadors."}},
+ {id:"tinta",ico:"🎨",t:{es:"Impresora de inyección de tinta",va:"Impressora d'injecció de tinta"},req:["tinta","color","wifi","depositos"],chips:["laser","tinta","bn","color","a3","duplex","wifi","depositos"],
+  uso:{es:"Para fotos, diplomas y documentos en color.",va:"Per a fotos, diplomes i documents en color."}},
+ {id:"esc",ico:"📑",t:{es:"Escáner",va:"Escàner"},req:["adf","duplex","ppp600","pdf"],chips:["adf","plano","duplex","ppp600","pdf","wifi","color"],
+  uso:{es:"Para digitalizar expedientes y facturas de muchas hojas.",va:"Per a digitalitzar expedients i factures de molts fulls."}}
+];
+const RAZONES=[{es:"Es más barato",va:"És més barat"},{es:"Es más rápido (más ppm)",va:"És més ràpid (més ppm)"},{es:"Tiene mejor resolución",va:"Té millor resolució"},{es:"Sus consumibles son más baratos",va:"Els seus consumibles són més barats"},{es:"Tiene más funciones",va:"Té més funcions"},{es:"Tiene mejores opiniones o garantía",va:"Té millors opinions o garantia"}];
+function eqEst(id){G.m4.eq[id]=G.m4.eq[id]||{A:{chips:[]},B:{chips:[]},eleg:null,raz:[]};return G.m4.eq[id];}
+function precioNum(s){const v=parseFloat(String(s||"").replace(/\s/g,"").replace("€","").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."));return isFinite(v)&&v>0?v:0;}
+function precioFinal(c){const p=precioNum(c.precio);return c.iva==="no"?p*1.21:p;}
+const eur=v=>v.toLocaleString(G.lang==="va"?"ca-ES":"es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+function candEstado(eq,c){
+  const falta=eq.req.filter(r=>!c.chips.includes(r));
+  const datos=[];
+  if(!(c.modelo||"").trim())datos.push(L({es:"marca y modelo",va:"marca i model"}));
+  if(!(c.tienda||"").trim())datos.push(L({es:"tienda",va:"botiga"}));
+  if(!precioNum(c.precio))datos.push(L({es:"precio",va:"preu"}));
+  if(!c.iva)datos.push(L({es:"si incluye IVA",va:"si inclou IVA"}));
+  if(!/^https?:\/\/\S+\.\S+/.test((c.enlace||"").trim()))datos.push(L({es:"enlace (https://…)",va:"enllaç (https://…)"}));
+  return {falta,datos,ok:!falta.length&&!datos.length};
+}
+function eqCompleto(eq){const e=eqEst(eq.id);return candEstado(eq,e.A).ok&&candEstado(eq,e.B).ok&&e.eleg&&e.raz.length>0;}
+function m4Total(){return EQ.reduce((s,eq)=>{const e=eqEst(eq.id);return s+(e.eleg?precioFinal(e[e.eleg]):0);},0);}
+function m4Hecha(){return EQ.every(eqCompleto)&&m4Total()<=PRESU;}
+let R4={i:0};
+function estadoTxt(eq,c){
+  const st=candEstado(eq,c);
+  if(st.ok)return '<div class="estado-c ok">✔ '+L({es:"Cumple todos los requisitos.",va:"Complix tots els requisits."})+' '+T("iva")+': <b>'+eur(precioFinal(c))+'</b></div>';
+  let t="";
+  if(st.datos.length)t+=L({es:"Falta escribir: ",va:"Falta escriure: "})+st.datos.join(", ")+". ";
+  if(st.falta.length)t+=L({es:"No cumple: ",va:"No complix: "})+st.falta.map(r=>L(CH[r])).join(", ")+". "+L({es:"Si de verdad no lo tiene, buscad otro modelo.",va:"Si de veritat no ho té, busqueu un altre model."});
+  return '<div class="estado-c ko">✖ '+t+'</div>';
+}
+function vistaCand(eq,letra,quien){
+  const c=eqEst(eq.id)[letra], st=candEstado(eq,c), e=eqEst(eq.id);
+  return '<div class="cand'+(st.ok?" valido":"")+(e.eleg===letra?" elegido":"")+'"><h3>'+L({es:"Modelo ",va:"Model "})+letra+'</h3><span class="rol">🔍 '+L({es:"Lo busca",va:"El busca"})+': '+esc(quien)+'</span>'+
+    '<label>'+L({es:"Marca y modelo",va:"Marca i model"})+'</label><input type="text" data-c4="'+letra+'" data-f="modelo" value="'+esc(c.modelo)+'">'+
+    '<label>'+L({es:"Tienda",va:"Botiga"})+'</label><input type="text" data-c4="'+letra+'" data-f="tienda" value="'+esc(c.tienda)+'">'+
+    '<label>'+L({es:"Precio (€)",va:"Preu (€)"})+'</label><input type="text" inputmode="decimal" data-c4="'+letra+'" data-f="precio" value="'+esc(c.precio)+'" placeholder="249,90">'+
+    '<label>'+T("ivaInc")+'</label><div class="opciones"><button class="chip'+(c.iva==="si"?" sel":"")+'" data-iva="'+letra+'" data-v="si">'+T("si")+'</button><button class="chip'+(c.iva==="no"?" sel":"")+'" data-iva="'+letra+'" data-v="no">'+L({es:"No (se suma el 21 %)",va:"No (se suma el 21 %)"})+'</button></div>'+
+    '<label>'+L({es:"Enlace a la tienda",va:"Enllaç a la botiga"})+'</label><input type="url" data-c4="'+letra+'" data-f="enlace" value="'+esc(c.enlace)+'" placeholder="https://">'+
+    '<label>'+L({es:"Marca lo que tiene según la ficha técnica",va:"Marca el que té segons la fitxa tècnica"})+'</label><div class="opciones">'+
+    eq.chips.map(ch=>'<button class="chip'+(c.chips.includes(ch)?" sel":"")+'" data-ch="'+letra+'" data-v="'+ch+'">'+esc(L(CH[ch]))+'</button>').join("")+'</div>'+
+    '<div id="est'+letra+'">'+estadoTxt(eq,c)+'</div></div>';
+}
+function vistaM4(){
+  if(R4.i>=EQ.length){
+    const tot=m4Total(), ok=tot<=PRESU;
+    return '<h2>💶 '+T("presupuesto")+'</h2><div class="ayuda">'+L({es:"Máximo: ",va:"Màxim: "})+'<b>'+eur(PRESU)+'</b> '+L({es:"con IVA.",va:"amb IVA."})+'</div>'+
+      '<table class="res"><tr><th>'+L({es:"Equipo",va:"Equip"})+'</th><th>'+L({es:"Modelo elegido",va:"Model triat"})+'</th><th>'+L({es:"Tienda",va:"Botiga"})+'</th><th>'+T("iva")+'</th></tr>'+
+      EQ.map(eq=>{const e=eqEst(eq.id),c=e.eleg?e[e.eleg]:null;return '<tr><td>'+eq.ico+' '+esc(L(eq.t))+(eqCompleto(eq)?" ✔":" ✖")+'</td><td>'+(c?esc(c.modelo):"—")+'</td><td>'+(c?esc(c.tienda):"—")+'</td><td>'+(c?eur(precioFinal(c)):"—")+'</td></tr>';}).join("")+
+      '<tr><th colspan="3">'+T("total")+'</th><th class="total '+(ok?"ok-t":"ko-t")+'">'+eur(tot)+'</th></tr></table>'+
+      (!EQ.every(eqCompleto)?'<div class="msg ko">'+L({es:"Todavía falta completar algún equipo (✖).",va:"Encara falta completar algun equip (✖)."})+'</div>':
+        (ok?'<div class="msg ok">✔ '+L({es:"¡Presupuesto aprobado! Os sobran ",va:"Pressupost aprovat! Vos sobren "})+eur(PRESU-tot)+'.</div>':'<div class="msg ko">✖ '+L({es:"Os pasáis del presupuesto por ",va:"Vos passeu del pressupost per "})+eur(tot-PRESU)+'. '+L({es:"Buscad modelos más baratos que cumplan los requisitos.",va:"Busqueu models més barats que complisquen els requisits."})+'</div>'))+
+      '<div class="nav"><button class="btn" data-act="m4-prev">'+T("anterior")+'</button><button class="btn pri grande" data-act="hub">'+T("volver")+'</button></div>';
+  }
+  const eq=EQ[R4.i], e=eqEst(eq.id), i=R4.i;
+  const ambos=candEstado(eq,e.A).ok&&candEstado(eq,e.B).ok;
+  return '<div class="marcador"><span>'+(i+1)+' / '+EQ.length+'</span><span>💶 '+T("total")+': '+eur(m4Total())+' / '+eur(PRESU)+'</span></div>'+
+    '<h2>'+eq.ico+' '+esc(L(eq.t))+'</h2><div class="ayuda">'+esc(L(eq.uso))+'<br><b>'+L({es:"Requisitos mínimos",va:"Requisits mínims"})+':</b> '+eq.req.map(r=>L(CH[r])).join(" · ")+'</div>'+
+    '<div class="cands">'+vistaCand(eq,"A",turno(i))+vistaCand(eq,"B",turno(i+1))+'</div>'+
+    '<h3>🤝 '+L({es:"Decidid juntos: ¿cuál compramos?",va:"Decidiu junts: quin comprem?"})+'</h3>'+
+    (ambos?'<div class="opciones"><button class="op'+(e.eleg==="A"?" sel":"")+'" data-eleg="A">'+L({es:"El modelo A",va:"El model A"})+'</button><button class="op'+(e.eleg==="B"?" sel":"")+'" data-eleg="B">'+L({es:"El modelo B",va:"El model B"})+'</button></div>'+
+      (e.eleg?'<p><b>'+L({es:"¿Por qué? (marca una o más razones)",va:"Per què? (marca una o més raons)"})+'</b></p><div class="opciones">'+RAZONES.map((r,j)=>'<button class="chip'+(e.raz.includes(j)?" sel":"")+'" data-raz="'+j+'">'+esc(L(r))+'</button>').join("")+'</div>':'')
+      :'<div class="msg info">'+L({es:"Cuando los dos modelos cumplan los requisitos, podréis elegir uno.",va:"Quan els dos models complisquen els requisits, en podreu triar un."})+'</div>')+
+    '<div class="nav"><button class="btn" data-act="m4-prev"'+(i?"":" disabled")+'>'+T("anterior")+'</button><button class="btn pri" data-act="m4-sig">'+T("siguiente")+'</button></div>';
+}
+
+/* ================= MISIÓN 5 · Ficha final ================= */
+const FICHA=[
+ [{es:"Habéis configurado 40 copias. ¿Qué hacéis antes de la tirada?",va:"Heu configurat 40 còpies. Què feu abans de la tirada?"},
+  [{es:"Una copia de prueba y comprobarla",va:"Una còpia de prova i comprovar-la"},{es:"Hacer las 40 y revisar al final",va:"Fer les 40 i revisar al final"},{es:"Subir la densidad por si acaso",va:"Pujar la densitat per si de cas"}]],
+ [{es:"¿Qué opción ahorra más papel en unos apuntes de 20 páginas sin que dejen de leerse?",va:"Quina opció estalvia més paper en uns apunts de 20 pàgines sense que deixen de llegir-se?"},
+  [{es:"Doble cara y 2 páginas por hoja",va:"Doble cara i 2 pàgines per full"},{es:"Una cara y 1 página por hoja",va:"Una cara i 1 pàgina per full"},{es:"Una cara y 6 páginas por hoja",va:"Una cara i 6 pàgines per full"}]],
+ [{es:"Un documento de varias páginas, solo texto, para archivarlo: ¿cómo lo escaneamos?",va:"Un document de diverses pàgines, només text, per a arxivar-lo: com l'escanegem?"},
+  [{es:"300 ppp, blanco y negro, PDF",va:"300 ppp, blanc i negre, PDF"},{es:"1200 ppp, color, BMP",va:"1200 ppp, color, BMP"},{es:"150 ppp, color, GIF",va:"150 ppp, color, GIF"}]],
+ [{es:"¿Qué escala usamos para pasar un original A4 a A3?",va:"Quina escala utilitzem per a passar un original A4 a A3?"},
+  [{es:"141 %",va:"141 %"},{es:"200 %",va:"200 %"},{es:"71 %",va:"71 %"}]],
+ [{es:"Al terminar un trabajo de reproducción…",va:"En acabar un treball de reproducció…"},
+  [{es:"Recogemos los originales, ordenamos el trabajo y dejamos el equipo preparado",va:"Arrepleguem els originals, ordenem el treball i deixem l'equip preparat"},{es:"Dejamos la máquina con nuestros ajustes para la próxima vez",va:"Deixem la màquina amb els nostres ajustos per a la pròxima vegada"},{es:"Apagamos la máquina tirando del cable",va:"Apaguem la màquina estirant del cable"}]]
+];
+let R5=null;
+function m5Nueva(){R5={ops:FICHA.map(q=>baraja(q[1].map((o,i)=>({o,ok:i===0})))),mal:FICHA.map(()=>[]),ok:FICHA.map(()=>false)};vista="m5";render();}
+function vistaM5(){
+  if(!R5)m5Nueva();
+  let h='<h2>📝 '+T("m5")+'</h2>';
+  FICHA.forEach((q,i)=>{
+    h+='<h3>'+(i+1)+'. '+esc(L(q[0]))+'</h3><span class="rol">🙋 '+esc(turno(i))+'</span><div class="opciones" style="flex-direction:column">'+
+      R5.ops[i].map((o,j)=>'<button class="op'+(R5.mal[i].includes(j)?" mal":"")+(R5.ok[i]&&o.ok?" bien":"")+'" data-m5="'+i+'" data-j="'+j+'"'+(R5.mal[i].includes(j)||R5.ok[i]?" disabled":"")+'>'+esc(L(o.o))+'</button>').join("")+'</div>';
+  });
+  if(R5.ok.every(Boolean)){
+    h+='<div class="msg ok">🎉 '+L({es:"¡Ficha completada!",va:"Fitxa completada!"})+'</div>'+vistaEntrega();
+  }
+  return h+'<div class="nav"><button class="btn" data-act="hub">'+T("volver")+'</button></div>';
+}
+function vistaEntrega(){
+  const f=nombrePDF();
+  return '<div class="ayuda" style="margin-top:16px"><b>🎓 '+L({es:"Hoy habéis aprendido a…",va:"Hui heu aprés a…"})+'</b><ul>'+
+    [{es:"Elegir el equipo adecuado para cada trabajo de reproducción.",va:"Triar l'equip adequat per a cada treball de reproducció."},
+     {es:"Configurar la fotocopiadora, la impresora y el escáner según el encargo.",va:"Configurar la fotocopiadora, la impressora i l'escàner segons l'encàrrec."},
+     {es:"Resolver incidencias y detectar la causa de un mal resultado.",va:"Resoldre incidències i detectar la causa d'un mal resultat."},
+     {es:"Comparar equipos reales y hacer un presupuesto con IVA.",va:"Comparar equips reals i fer un pressupost amb IVA."}].map(x=>'<li>'+esc(L(x))+'</li>').join("")+'</ul></div>'+
+   '<h3>📤 '+T("entrega")+'</h3><p>'+L({es:"El PDF recoge todas las misiones (en el mostrador cuenta la mejor partida). Cada persona de la pareja sube el mismo PDF a Aules.",va:"El PDF arreplega totes les missions (en el taulell compta la millor partida). Cada persona de la parella puja el mateix PDF a Aules."})+'</p>'+
+   '<p><code id="nomPdf">'+esc(f||"S03.10_Resultado_Nombre_Apellido.pdf")+'</code></p><button class="btn pri grande" data-act="pdf"'+(f?"":" disabled")+'>'+T("descargar")+'</button>'+(f?'':'<p class="cap">'+L({es:"Escribid nombre y apellidos en el inicio.",va:"Escriviu nom i cognoms en l'inici."})+'</p>');
+}
+function m5Resp(i,j){
+  const o=R5.ops[i][j];
+  if(o.ok){R5.ok[i]=true;if(R5.ok.every(Boolean)){G.m5={fecha:ahora(),fallos:R5.mal.map(m=>m.length)};guardar();confeti();}}
+  else R5.mal[i].push(j);
+  render();
+}
+
+/* ================= hub y portadas ================= */
+function m1Hecha(){return G.m1.length>0;}
+function m2Hecha(){return G.m2.length>0;}
+function m3Hecha(){return !!G.m3;}
+function desbloq(n){return n===1||(n===2&&m1Hecha())||(n===3&&m2Hecha())||(n===4&&m3Hecha())||(n===5&&m4Hecha());}
+function infoMision(n){
+  if(n===1)return G.m1.length?T("mejor")+": "+Math.max(...G.m1.map(p=>p.puntos))+" "+T("puntos")+" · "+G.m1.length+" "+(G.m1.length===1?L({es:"partida",va:"partida"}):L({es:"partidas",va:"partides"})):"";
+  if(n===2)return G.m2.length?T("mejor")+": "+m2Mejor()+" / 1000 · "+L(nivel(m2Mejor()))+" · "+G.m2.length+" "+(G.m2.length===1?L({es:"partida",va:"partida"}):L({es:"partidas",va:"partides"})):"";
+  if(n===3)return G.m3?G.m3.estrellas+" ⭐ / 18":"";
+  if(n===4){const c=EQ.filter(eqCompleto).length;return c+" / 4 "+L({es:"equipos",va:"equips"})+" · "+eur(m4Total());}
+  if(n===5)return G.m5?"✔":"";
+}
+const ICO=["","🎯","🧾","🕵️","💶","📝"], MIN=["","15","30","15","50","10"];
+function hecha(n){return [0,m1Hecha(),m2Hecha(),m3Hecha(),m4Hecha(),!!G.m5][n];}
+function vistaHub(){
+  let h='<h2>🏪 '+L({es:"La copistería del instituto",va:"La copisteria de l'institut"})+'</h2><div class="ayuda">'+
+    L({es:"Hoy lleváis la copistería del centro. Superad las cinco misiones en orden. Os turnáis: mirad siempre quién tiene que responder (🙋).",va:"Hui porteu la copisteria del centre. Supereu les cinc missions en ordre. Us torneu: mireu sempre qui ha de respondre (🙋)."})+'</div><div class="misiones">';
+  for(let n=1;n<=5;n++){
+    const ok=desbloq(n);
+    h+='<div class="mision'+(hecha(n)?" hecha":"")+(ok?"":" bloq")+'"><div class="ico">'+ICO[n]+'</div><b class="tt">'+n+'. '+T("m"+n)+'</b><small>⏱️ '+MIN[n]+' '+T("min")+'</small><div>'+T("m"+n+"d")+'</div>'+
+      '<small><b>'+esc(infoMision(n)||"")+'</b></small><div class="acc">'+(ok?'<button class="btn pri" data-act="ir'+n+'">'+(hecha(n)?(n===4?L({es:"Revisar",va:"Revisar"}):(n===5?L({es:"Abrir",va:"Obrir"}):T("otra"))):T("jugar"))+'</button>':'<small>'+T("bloq")+'</small>')+'</div></div>';
+  }
+  h+='</div><p style="margin-top:16px"><button class="btn" data-act="nombres">✏️ '+L({es:"Cambiar los nombres",va:"Canviar els noms"})+'</button></p>';
+  return h;
+}
+function portadaMision(n){
+  return '<div class="portada"><p class="big">'+ICO[n]+'</p><h2>'+n+'. '+T("m"+n)+'</h2><p>'+T("m"+n+"d")+'</p><p><button class="btn pri grande" data-act="go'+n+'">'+T("jugar")+'</button> <button class="btn grande" data-act="hub">'+T("volver")+'</button></p></div>';
+}
+function vistaNombres(){
+  return '<div class="portada"><p class="big">🏪</p><h2>'+L({es:"La copistería del instituto",va:"La copisteria de l'institut"})+'</h2>'+
+    '<p>'+L({es:"Trabajaréis en pareja. Escribid vuestros nombres y apellidos.",va:"Treballareu en parella. Escriviu els vostres noms i cognoms."})+'</p>'+
+    '<p><label><b>'+T("nombre1")+'</b><br><input class="nombre" id="n1" value="'+esc(G.nombres[0])+'" placeholder="Lucía Martí Pons" autocomplete="off"></label></p>'+
+    '<p><label><b>'+T("nombre2")+'</b><br><input class="nombre" id="n2" value="'+esc(G.nombres[1])+'" placeholder="Pau Soler Gil" autocomplete="off"></label></p>'+
+    '<p><button class="btn pri grande" data-act="guardar-nombres">'+T("empezar")+' →</button></p></div>';
+}
+function nombrePDF(){
+  const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]/g,"");
+  const part=n=>{const p=(n||"").trim().split(/\s+/).filter(Boolean);return p.length<2?null:norm(p[0])+"_"+norm(p.slice(1).join(""));};
+  const a=part(G.nombres[0]);if(!a)return null;
+  const b=(G.nombres[1]||"").trim()?part(G.nombres[1]):"";if(b===null)return null;
+  return "S03.10_Resultado_"+a+(b?"_y_"+b:"")+".pdf";
+}
+
+/* ================= render y eventos ================= */
+let vista=(G.nombres[0]||"").trim()?"hub":"nombres";
+function render(){
+  document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("sel",b.dataset.lang===G.lang));
+  document.documentElement.lang=G.lang==="va"?"ca":"es";
+  $("titulo").textContent="🏪 "+L({es:"La copistería del instituto",va:"La copisteria de l'institut"});
+  $("equipo").textContent=(G.nombres[0]||"").trim()?"👥 "+nom(0)+(pareja()?" + "+nom(1):""):"";
+  const V={nombres:vistaNombres,hub:vistaHub,m1:vistaM1,m2:vistaM2,m3:vistaM3,m4:vistaM4,m5:vistaM5}[vista];
+  $("main").innerHTML=V();
+}
+function salirJuego(){clearInterval(TIMER);}
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button");if(!b||b.disabled)return;
+  const d=b.dataset;
+  if(d.lang){G.lang=d.lang;guardar();render();return;}
+  if(d.act){
+    const a=d.act;
+    if(a==="hub"){salirJuego();if(P&&!P.fin)P=null;if(R1&&!R1.fin)R1=null;vista="hub";render();window.scrollTo(0,0);return;}
+    if(a==="nombres"){vista="nombres";render();return;}
+    if(a==="guardar-nombres"){G.nombres=[$("n1").value.trim(),$("n2").value.trim()];if(!G.nombres[0]){$("n1").focus();return;}guardar();vista="hub";render();return;}
+    if(a==="ir1"){R1=null;vista="m1";render();return;} if(a==="go1"||a==="m1-nueva"){m1Nueva();return;}
+    if(a==="ir2"){P=null;vista="m2";render();return;} if(a==="go2"||a==="m2-nueva"){m2Nueva(false);return;} if(a==="m2-exp"){m2Nueva(true);return;}
+    if(a==="m2-hacer"){m2Hacer();return;} if(a==="m2-prueba"){m2Prueba();return;}
+    if(a==="ir3"){R3=null;vista="m3";render();return;} if(a==="go3"||a==="m3-nueva"){m3Nueva();return;} if(a==="m3-sig"){m3Sig();window.scrollTo(0,0);return;}
+    if(a==="ir4"){R4.i=0;vista="m4";render();return;}
+    if(a==="m4-sig"){R4.i++;render();window.scrollTo(0,0);return;} if(a==="m4-prev"){R4.i=Math.max(0,R4.i-1);render();window.scrollTo(0,0);return;}
+    if(a==="ir5"){R5=null;vista="m5";render();return;}
+    if(a==="pdf"){descargaPDF();return;}
+  }
+  if(d.m1){m1Responder(d.m1);return;}
+  if(d.cli!==undefined){const c=P.cli[+d.cli];if(c.estado==="cola"){c.estado="atiende";const k=P.cli.filter(x=>x.rol).length;c.rol=turno(k)+" / "+turno(k+1);}P.sel=+d.cli;P.aviso="";render();return;}
+  if(d.maq){P.maqSel=d.maq;const c=P.cli[P.sel];if(c)c.prueba=false;render();return;}
+  if(d.aj){P.ajustes[P.maqSel][d.aj]=d.v;const c=P.cli[P.sel];if(c)c.prueba=false;render();return;}
+  if(d.cop){const a=P.ajustes[P.maqSel];a.copias=Math.max(1,Math.min(99,(a.copias||1)+(+d.cop)));const c=P.cli[P.sel];if(c)c.prueba=false;render();return;}
+  if(d.inc!==undefined){m2Incid(+d.inc);return;}
+  if(d.m3){m3Resp(d.m3,+d.j);return;}
+  if(d.m5!==undefined){m5Resp(+d.m5,+d.j);return;}
+  if(d.iva){const e=eqEst(EQ[R4.i].id);e[d.iva].iva=d.v;if(!candEstado(EQ[R4.i],e[d.iva]).ok&&e.eleg===d.iva)e.eleg=null;guardar();render();return;}
+  if(d.ch){const e=eqEst(EQ[R4.i].id),c=e[d.ch],k=c.chips.indexOf(d.v);if(k<0)c.chips.push(d.v);else c.chips.splice(k,1);if(!candEstado(EQ[R4.i],c).ok&&e.eleg===d.ch)e.eleg=null;guardar();render();return;}
+  if(d.eleg){eqEst(EQ[R4.i].id).eleg=d.eleg;guardar();render();return;}
+  if(d.raz!==undefined){const e=eqEst(EQ[R4.i].id),j=+d.raz,k=e.raz.indexOf(j);if(k<0)e.raz.push(j);else e.raz.splice(k,1);guardar();render();return;}
+});
+document.addEventListener("input",ev=>{
+  const t=ev.target;
+  if(t.dataset.c4){
+    const eq=EQ[R4.i],e=eqEst(eq.id),c=e[t.dataset.c4];c[t.dataset.f]=t.value;
+    if(!candEstado(eq,c).ok&&e.eleg===t.dataset.c4){e.eleg=null;}
+    guardar();
+    const el=$("est"+t.dataset.c4);if(el)el.innerHTML=estadoTxt(eq,c);
+    const box=t.closest(".cand");if(box)box.classList.toggle("valido",candEstado(eq,c).ok);
+  }
+});
+document.addEventListener("change",ev=>{if(ev.target.dataset.c4&&vista==="m4")render();});
+function confeti(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const em=["🎉","⭐","✨","🎊","📄"];
+  for(let i=0;i<14;i++){const s=document.createElement("span");s.className="conf";s.textContent=em[i%em.length];s.style.left=Math.random()*100+"vw";s.style.animationDelay=Math.random()*.6+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),3200);}
+}
+
+/* ================= PDF ================= */
+function cp1252(s){
+  const map={"—":"\x97","–":"\x96","“":"\x93","”":"\x94","‘":"\x91","’":"\x92","•":"\x95","…":"\x85","€":"\x80","→":"->","✔":"[x]","✖":"[ ]","−":"-","·":"\xB7"};
+  s=String(s).normalize("NFC");let out="";
+  for(const ch of s){const c=ch.codePointAt(0);
+    if(map[ch])out+=map[ch];else if(c<32)out+=" ";else if(c<127||(c>=160&&c<256))out+=ch;else if(c>0xFFFF){}else out+="";}
+  return out;
+}
+const pdfEsc=s=>s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+function envolver(texto,size,sangria){
+  const max=Math.floor(495/(0.53*size))-(sangria||0),pal=cp1252(texto).split(" "),l=[];let act="";
+  pal.forEach(w=>{while(w.length>max){if(act){l.push(act);act="";}l.push(w.slice(0,max));w=w.slice(max);}
+    if((act+" "+w).trim().length>max){l.push(act);act=w;}else act=(act?act+" ":"")+w;});
+  l.push(act);return l;
+}
+function construyePDF(lineas){
+  const pags=[[]];let y=792;const M=50;
+  lineas.forEach(Ln=>{
+    const size=Ln.s||11,lh=size*1.4,sang=Ln.i||0;
+    const partes=Ln.t===""?[""]:envolver(Ln.t,size,sang);
+    partes.forEach((txt,idx)=>{if(y-lh<M){pags.push([]);y=792;}y-=lh;
+      pags[pags.length-1].push("BT /"+(Ln.b?"F2":"F1")+" "+size+" Tf "+(M+sang*size*0.53+(idx?size*1.2:0)).toFixed(1)+" "+y.toFixed(1)+" Td ("+pdfEsc(txt)+") Tj ET");});
+  });
+  const n=pags.length,total=4+n*2;
+  const lista=[null,"<< /Type /Catalog /Pages 2 0 R >>",null,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>","<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"];
+  const kids=[];
+  pags.forEach((p,i)=>{const idc=5+i*2,idp=6+i*2,cont=p.join("\n");
+    lista[idc]="<< /Length "+cont.length+" >>\nstream\n"+cont+"\nendstream";
+    lista[idp]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+idc+" 0 R >>";kids.push(idp+" 0 R");});
+  lista[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>";
+  let pdf="%PDF-1.4\n";const offs=[];
+  for(let k=1;k<=total;k++){offs[k]=pdf.length;pdf+=k+" 0 obj\n"+lista[k]+"\nendobj\n";}
+  const xref=pdf.length;
+  pdf+="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";
+  for(let q=1;q<=total;q++)pdf+=("0000000000"+offs[q]).slice(-10)+" 00000 n \n";
+  pdf+="trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  const bytes=new Uint8Array(pdf.length);for(let b=0;b<pdf.length;b++)bytes[b]=pdf.charCodeAt(b)&255;return bytes;
+}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return ("00000000"+(h>>>0).toString(16)).slice(-8).toUpperCase();}
+function informe(){
+  const Lx=[],canon=[];const t=(x,s,b,i)=>{Lx.push({t:x,s,b,i});canon.push(x);};
+  const es=o=>typeof o==="object"?o.es:o;
+  t("S03.10 · La copistería del instituto",15,true);t("Actividad de repaso de la UP03 en pareja",11);t("");
+  t("Persona 1: "+G.nombres[0],12,true);if(pareja())t("Persona 2: "+G.nombres[1],12,true);
+  t("Fecha del informe: "+ahora()+" · Idioma: "+(G.lang==="va"?"valenciano":"castellano"),10);t("");
+  t("1. ¿Qué máquina uso? (contrarreloj)",13,true);
+  if(G.m1.length){const best=Math.max(...G.m1.map(p=>p.puntos));t("Mejor resultado: "+best+" puntos",11,true);
+    G.m1.forEach((p,i)=>t((i+1)+". "+p.fecha+" · "+p.aciertos+"/"+p.de+" aciertos · "+p.puntos+" puntos · "+p.seg+" s"+(p.puntos===best?"  <- MEJOR":""),10,false,2));}
+  else t("Sin jugar.",10,false,2);
+  t("");t("2. El mostrador (cuenta la mejor partida)",13,true);
+  if(G.m2.length){const best=m2Mejor(),mp=G.m2.filter(p=>p.puntos===best)[0];
+    t("MEJOR PARTIDA: "+best+" de 1000 puntos · Nivel "+nivel(best).es+(mp.exp?" · Ronda Experto":""),11,true);
+    mp.detalle.forEach((d,i)=>t((i+1)+". "+d.c+" · "+(d.est<0?"se fue sin atender":d.est+"/3 estrellas")+" · fallos: "+d.fallos+(d.rol?" · atendió / configuró: "+d.rol:""),10,false,2));
+    t("Clientes atendidos: "+mp.atendidos+"/"+mp.clientes+" · Hojas desperdiciadas: "+mp.desperdicio+" · Incidencias: "+mp.incid+" · Tiempo: "+mmss(mp.seg),10,false,2);
+    t("Todas las partidas:",10,true);
+    G.m2.forEach((p,i)=>t((i+1)+". "+p.fecha+(p.exp?" · Experto":"")+" · "+p.puntos+" puntos · "+p.atendidos+"/"+p.clientes+" clientes · "+mmss(p.seg)+(p.puntos===best?"  <- MEJOR":""),10,false,2));}
+  else t("Sin jugar.",10,false,2);
+  t("");t("3. Detective de la calidad",13,true);
+  if(G.m3){t("Estrellas: "+G.m3.estrellas+" de 18 ("+G.m3.fecha+")",11,true);G.m3.res.forEach((r,i)=>t((i+1)+". "+r.t+" · "+r.est+"/3 estrellas · fallos: "+r.fallos,10,false,2));}
+  else t("Sin hacer.",10,false,2);
+  t("");t("4. Presupuesto para equipar la copistería (máximo "+PRESU+" € con IVA)",13,true);
+  EQ.forEach(eq=>{const e=eqEst(eq.id);t(es(eq.t)+(eqCompleto(eq)?"":" (INCOMPLETO)"),11,true);
+    ["A","B"].forEach(l=>{const c=e[l],st=candEstado(eq,c);
+      t("Modelo "+l+(e.eleg===l?" (ELEGIDO)":"")+": "+(c.modelo||"-")+" · "+(c.tienda||"-")+" · "+(precioNum(c.precio)?eur(precioNum(c.precio))+(c.iva==="no"?" sin IVA -> "+eur(precioFinal(c)):" con IVA"):"sin precio"),10,false,2);
+      t("Enlace: "+(c.enlace||"-"),9,false,4);
+      t("Características marcadas: "+(c.chips.map(k=>CH[k].es).join(", ")||"-")+(st.falta.length?" · NO CUMPLE: "+st.falta.map(k=>CH[k].es).join(", "):""),9,false,4);});
+    if(e.raz.length)t("Motivo de la elección: "+e.raz.map(j=>RAZONES[j].es).join(", "),10,false,2);});
+  const tot=m4Total();t("TOTAL: "+eur(tot)+(tot<=PRESU?" · Dentro del presupuesto":" · SUPERA EL PRESUPUESTO"),11,true);
+  t("");t("5. Ficha final",13,true);
+  if(G.m5){t("Completada ("+G.m5.fecha+") · fallos por pregunta: "+G.m5.fallos.join(", "),10,false,2);}else t("Sin completar.",10,false,2);
+  t("");t("Código de comprobación: "+hash(canon.join("|")),9,true);
+  return Lx;
+}
+function descargaPDF(){
+  const f=nombrePDF();if(!f)return;
+  const blob=new Blob([construyePDF(informe())],{type:"application/pdf"}),url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download=f;document.body.appendChild(a);a.click();
+  setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},500);
+}
+window.__cop={G:()=>G,P:()=>P,R1:()=>R1,R3:()=>R3,R5:()=>R5,vista:()=>vista,m2Evaluar:c=>m2Evaluar(c),informe,nombrePDF,PLANT,EQ,candEstado,m4Total};
+if(!stoOk)$("avisoSto").hidden=false;
+render();
+</script>
+</body>
+</html>

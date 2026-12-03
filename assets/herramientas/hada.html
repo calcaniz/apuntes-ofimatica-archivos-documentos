@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test HADA</title>
+<style>
+:root{--principal:#ff9944;--secundario:#81501c;--claro:#fdf4e9;--borde:#d9c9b6;--ok:#2e7d32;--okbg:#e8f5e9;--texto:#2b2118;--gris:#6b6258;
+  --G:#c0392b;--C:#2e7d32;--D:#7b3fa0;--A:#1f5fa8}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--texto);font-size:19px;line-height:1.45;background:#fff}
+header{background:var(--secundario);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;flex:1}
+.idioma button{font:inherit;font-size:14px;font-weight:700;border:2px solid #fff;background:transparent;color:#fff;border-radius:8px;padding:3px 10px;cursor:pointer}
+.idioma button.sel{background:#fff;color:var(--secundario)}
+main{max-width:900px;margin:0 auto;padding:16px}
+h2{color:var(--secundario);font-size:24px;margin:0 0 8px}
+h3{color:var(--secundario);font-size:20px;margin:16px 0 6px}
+.ayuda{background:var(--claro);border-left:6px solid var(--principal);padding:10px 14px;border-radius:6px;margin:8px 0 14px}
+.btn{font:inherit;font-size:19px;min-height:48px;padding:8px 20px;border-radius:12px;border:2px solid #b9ad9f;background:#fff;cursor:pointer;color:var(--texto)}
+.btn.pri{background:var(--principal);border-color:var(--secundario);font-weight:700;color:#2b1a05}
+.btn.grande{font-size:22px;padding:12px 28px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+input.nombre{font:inherit;width:100%;max-width:460px;padding:8px 10px;border:2px solid #b9ad9f;border-radius:10px}
+.fila{border:3px solid var(--borde);border-radius:16px;padding:12px;margin:14px 0}
+.fila.hecha{border-color:var(--ok);background:#f8fcf8}
+.fila .cab{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.fila .cab b{font-size:20px;color:var(--secundario)}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:620px){.ops{grid-template-columns:1fr}}
+.op{font:inherit;font-size:18px;min-height:64px;padding:8px 12px 8px 56px;border-radius:12px;border:2px solid #b9ad9f;background:#fff;cursor:pointer;text-align:left;position:relative;color:var(--texto)}
+.op:hover{background:#f8f1e8}
+.op .v{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:2px dashed #b9ad9f;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#b9ad9f}
+.op.val{border-color:var(--secundario);background:var(--claro)}
+.op.val .v{border:none;background:var(--principal);color:#2b1a05}
+.siguiente{font-size:15px;color:var(--gris)}
+.mini{font:inherit;font-size:14px;border:1px solid #b9ad9f;background:#fff;border-radius:8px;padding:3px 10px;cursor:pointer}
+.res{display:grid;grid-template-columns:400px 1fr;gap:18px;align-items:center}
+@media(max-width:760px){.res{grid-template-columns:1fr}}
+.perfil{border-left:8px solid;padding:8px 12px;border-radius:8px;margin:8px 0;background:#fafafa}
+.codigo{font-family:Consolas,monospace;font-size:24px;font-weight:800;background:var(--claro);border:3px solid var(--principal);border-radius:12px;padding:10px 14px;display:inline-block;margin:6px 0}
+.msg{padding:8px 12px;border-radius:10px;margin:8px 0;background:var(--okbg);border:2px solid var(--ok);color:#1b5e20}
+.cred{font-size:13px;color:var(--gris);margin-top:28px;border-top:1px solid var(--borde);padding-top:8px}
+.barra{height:10px;background:#eee;border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.barra i{display:block;height:100%;background:var(--ok)}
+</style>
+</head>
+<body>
+<header><h1 id="tit">🧩 Test HADA</h1><span class="idioma"><button data-lang="va">VAL</button> <button data-lang="es">ES</button></span></header>
+<main id="main"></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const KEY="hada-test-v1";
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+let S={lang:"va",nombre:"",resp:{},orden:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{});}catch(e){}
+const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const L=o=>typeof o==="object"?(o[S.lang]||o.es):o;
+
+/* Perfiles: G Gestor · C Colaborador · D Desarrollador · A Analista (columnas 1-4 del original) */
+const PER=[
+ {k:"G",ico:"🧭",n:{es:"Gestor",va:"Gestor"},col:"var(--G)",
+  d:{es:"Te gusta tomar la iniciativa y, por eso, a veces pareces dominante. Prestas atención a que el equipo avance y asumes responsabilidades. Te orientas a los objetivos y no te gusta perder el tiempo.",
+     va:"T'agrada prendre la iniciativa i, per això, de vegades pareixes dominant. Estàs pendent que l'equip avance i assumixes responsabilitats. T'orientes als objectius i no t'agrada perdre el temps."}},
+ {k:"C",ico:"🤝",n:{es:"Colaborador",va:"Col·laborador"},col:"var(--C)",
+  d:{es:"Te gusta trabajar con los demás y llegar a acuerdos. Para ti es importante que haya buen ambiente en el equipo, así que prefieres evitar enfrentamientos. A veces pareces tímido o tímida.",
+     va:"T'agrada treballar amb els altres i arribar a acords. Per a tu és important que hi haja bon ambient en l'equip, així que preferixes evitar enfrontaments. De vegades pareixes tímid o tímida."}},
+ {k:"D",ico:"💡",n:{es:"Desarrollador",va:"Desenvolupador"},col:"var(--D)",
+  d:{es:"Te gusta inventar ideas nuevas y probar caminos distintos. Haces propuestas con facilidad y, por eso, a veces eres un poco inquieto o inquieta. No te gusta la rutina. Eres creativo y valoras la diversidad del equipo.",
+     va:"T'agrada inventar idees noves i provar camins diferents. Fas propostes amb facilitat i, per això, de vegades eres un poc inquiet o inquieta. No t'agrada la rutina. Eres creatiu i valores la diversitat de l'equip."}},
+ {k:"A",ico:"🔍",n:{es:"Analista",va:"Analista"},col:"var(--A)",
+  d:{es:"Trabajas de forma ordenada y cuidadosa, y esperas lo mismo de los demás. No te gustan las situaciones confusas. Cumples con lo que te toca e intentas valorar las cosas de forma objetiva.",
+     va:"Treballes de manera ordenada i acurada, i esperes el mateix dels altres. No t'agraden les situacions confuses. Complixes amb el que et toca i intentes valorar les coses de manera objectiva."}}
+];
+const FILAS=[
+ ["A",[{es:"Soy emprendedor o emprendedora",va:"Soc emprenedor o emprenedora"},{es:"Me gusta trabajar con otras personas",va:"M'agrada treballar amb altres persones"},{es:"Me gusta desarrollar ideas nuevas",va:"M'agrada desenvolupar idees noves"},{es:"Me gusta analizar las situaciones",va:"M'agrada analitzar les situacions"}]],
+ ["B",[{es:"Para mí es importante llegar a la meta rápidamente",va:"Per a mi és important arribar a la meta ràpidament"},{es:"Me importa que haya un buen ambiente",va:"M'importa que hi haja un bon ambient"},{es:"Me gusta ir por caminos nuevos",va:"M'agrada anar per camins nous"},{es:"Me gusta trabajar de manera minuciosa",va:"M'agrada treballar de manera minuciosa"}]],
+ ["C",[{es:"Me gusta asumir responsabilidades",va:"M'agrada assumir responsabilitats"},{es:"No me cuesta adaptarme a los demás",va:"No em costa adaptar-me als altres"},{es:"Me gusta crear propuestas nuevas",va:"M'agrada crear propostes noves"},{es:"No me cuesta opinar de manera objetiva",va:"No em costa opinar de manera objectiva"}]],
+ ["D",[{es:"A veces parezco dominante",va:"De vegades pareix que soc dominant"},{es:"A veces parezco retraído o retraída",va:"De vegades pareix que soc retret o retreta"},{es:"A veces parezco inquieto o inquieta",va:"De vegades pareix que soc inquiet o inquieta"},{es:"A veces doy la impresión de ser demasiado responsable",va:"De vegades done la impressió de ser massa responsable"}]],
+ ["E",[{es:"No me gusta perder el tiempo",va:"No m'agrada perdre el temps"},{es:"No me gustan las discusiones",va:"No m'agraden les discussions"},{es:"No me gusta la rutina",va:"No m'agrada la rutina"},{es:"No me gusta hacer las cosas con prisas",va:"No m'agrada fer les coses amb presses"}]],
+ ["F",[{es:"Me importa que el equipo avance",va:"M'importa que l'equip avance"},{es:"Me importa el ambiente en el equipo",va:"M'importa l'ambient en l'equip"},{es:"Me importa que en el equipo haya personas diferentes",va:"M'importa que en l'equip hi haja persones diferents"},{es:"Me gusta que todos trabajen con exactitud",va:"M'agrada que tots treballen amb exactitud"}]]
+];
+/* Orden de presentación aleatorio por fila (se guarda) para no dejar ver las columnas. */
+FILAS.forEach(([f])=>{if(!S.orden[f]){const o=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}S.orden[f]=o;}});
+guardar();
+
+const TX={
+ es:{intro:"Este test sirve para conocer cómo sueles trabajar en equipo. No hay respuestas buenas ni malas: todos los perfiles son necesarios en un equipo.",
+     como:"En cada fila hay cuatro frases. Pulsa primero la que <b>más</b> se parece a ti (vale 4), después la siguiente (3) y la siguiente (2). La última se pone sola (1). Si te equivocas, pulsa «Borrar la fila».<br><br>Cuando termines la fila F, <b>baja hasta el final</b>: allí verás tu perfil y podrás descargar tu resultado en PDF.",
+     nombre:"Tu nombre y apellidos",fila:"Fila",borrar:"Borrar la fila",sig:"Ahora pulsa la que vale",hechas:"filas hechas",
+     res:"Tu perfil HADA",dom:"Tu perfil principal",codigo:"Dile este código a tu profesor o profesora:",copiar:"📋 Copiar mi código",copiado:"✔ Copiado. Pégalo donde te diga el profesor o la profesora.",pdf:"⬇️ Descargar mi resultado (PDF)",guardar:"Guarda tu resultado: descarga el PDF y súbelo a Aules. Además, el resultado se queda guardado en este navegador: si vuelves a abrir el test, lo verás otra vez.",nombreAqui:"✏️ Escribe aquí tu nombre y apellidos para ver tu resultado:",
+     repetir:"Repetir el test",equipo:"Un buen equipo necesita todos los perfiles: alguien que tire hacia el objetivo, alguien que cuide el ambiente, alguien que traiga ideas nuevas y alguien que revise que todo esté bien.",
+     falta:"✏️ Escribe tu nombre y apellidos para poder descargar el PDF.",empate:"Tienes dos perfiles igual de fuertes:"},
+ va:{intro:"Este test servix per a conéixer com sols treballar en equip. No hi ha respostes bones ni roïnes: tots els perfils són necessaris en un equip.",
+     como:"En cada fila hi ha quatre frases. Prem primer la que <b>més</b> s'assembla a tu (val 4), després la següent (3) i la següent (2). L'última es posa sola (1). Si t'equivoques, prem «Esborra la fila».<br><br>Quan acabes la fila F, <b>baixa fins al final</b>: allí veuràs el teu perfil i podràs descarregar el teu resultat en PDF.",
+     nombre:"El teu nom i cognoms",fila:"Fila",borrar:"Esborra la fila",sig:"Ara prem la que val",hechas:"files fetes",
+     res:"El teu perfil HADA",dom:"El teu perfil principal",codigo:"Digues este codi al teu professor o professora:",copiar:"📋 Copia el meu codi",copiado:"✔ Copiat. Apega'l on et diga el professor o la professora.",pdf:"⬇️ Descarrega el meu resultat (PDF)",guardar:"Guarda el teu resultat: descarrega el PDF i puja'l a Aules. A més, el resultat es queda guardat en este navegador: si tornes a obrir el test, el veuràs una altra vegada.",nombreAqui:"✏️ Escriu ací el teu nom i cognoms per a veure el teu resultat:",
+     repetir:"Repetix el test",equipo:"Un bon equip necessita tots els perfils: algú que tire cap a l'objectiu, algú que cuide l'ambient, algú que porte idees noves i algú que revise que tot estiga bé.",
+     falta:"✏️ Escriu el teu nom i cognoms per a poder descarregar el PDF.",empate:"Tens dos perfils igual de forts:"}
+};
+const T=k=>TX[S.lang][k];
+
+function sumas(){const s=[0,0,0,0];FILAS.forEach(([f])=>{const r=S.resp[f]||{};for(let c=0;c<4;c++)s[c]+=r[c]||0;});return s;}
+const filaHecha=f=>Object.keys(S.resp[f]||{}).length===4;
+const todo=()=>FILAS.every(([f])=>filaHecha(f));
+const codigo=s=>"G"+s[0]+" C"+s[1]+" D"+s[2]+" A"+s[3];
+
+function diagrama(s){
+  /* Rombo: Gestor arriba, Desarrollador a la derecha, Colaborador abajo, Analista a la izquierda. Escala 6–24. */
+  const c=160,R=120,f=v=>R*(v-6)/18+12;
+  const pts=[[c,c-f(s[0])],[c+f(s[2]),c],[c,c+f(s[1])],[c-f(s[3]),c]];
+  let g="";
+  [.33,.66,1].forEach(k=>{const r=(R+12)*k;g+='<polygon points="'+[[c,c-r],[c+r,c],[c,c+r],[c-r,c]].map(p=>p.join(",")).join(" ")+'" fill="none" stroke="#d9c9b6"/>';});
+  g+='<line x1="'+c+'" y1="20" x2="'+c+'" y2="300" stroke="#d9c9b6"/><line x1="20" y1="'+c+'" x2="300" y2="'+c+'" stroke="#d9c9b6"/>';
+  g+='<polygon points="'+pts.map(p=>p.map(x=>x.toFixed(1)).join(",")).join(" ")+'" fill="rgba(255,153,68,.45)" stroke="#81501c" stroke-width="3"/>';
+  const COL={G:"#c0392b",C:"#2e7d32",D:"#7b3fa0",A:"#1f5fa8"};
+  const et=(x,y,p,v,a)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" font-size="15" font-weight="700" fill="'+COL[PER[p].k]+'">'+PER[p].ico+' '+esc(L(PER[p].n))+'<tspan x="'+x+'" dy="18" font-size="18">'+v+'</tspan></text>';
+  return '<svg viewBox="-135 -8 610 346" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama HADA">'+g+et(c,2,0,s[0],"middle")+et(c,314,1,s[1],"middle")+et(304,c-4,2,s[2],"start")+et(16,c-4,3,s[3],"end")+'</svg>';
+}
+function render(){
+  document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("sel",b.dataset.lang===S.lang));
+  document.documentElement.lang=S.lang==="va"?"ca":"es";
+  $("tit").textContent="🧩 Test HADA · "+L({es:"¿Cómo trabajo en equipo?",va:"Com treballe en equip?"});
+  const n=FILAS.filter(([f])=>filaHecha(f)).length;
+  let h='<div class="ayuda">'+T("intro")+'<br><br>'+T("como")+'</div>'+
+    '<p><label><b>'+T("nombre")+'</b><br><input class="nombre" id="nom" value="'+esc(S.nombre)+'" autocomplete="off"></label></p>'+
+    '<div class="barra"><i style="width:'+(n/6*100)+'%"></i></div><p class="siguiente">'+n+' / 6 '+T("hechas")+'</p>';
+  FILAS.forEach(([f,frases])=>{
+    const r=S.resp[f]||{},asig=Object.keys(r).length,prox=4-asig;
+    h+='<div class="fila'+(asig===4?" hecha":"")+'" id="fila-'+f+'"><div class="cab"><b>'+T("fila")+' '+f+'</b>'+
+      (asig===4?'<span>✅</span>':'<span class="siguiente">'+T("sig")+' <b>'+prox+'</b></span>')+
+      (asig?'<button class="mini" data-borrar="'+f+'">'+T("borrar")+'</button>':'')+'</div><div class="ops">'+
+      S.orden[f].map(c=>'<button class="op'+(r[c]?" val":"")+'" data-f="'+f+'" data-c="'+c+'"><span class="v">'+(r[c]||"")+'</span>'+esc(L(frases[c]))+'</button>').join("")+'</div></div>';
+  });
+  if(todo()){
+    const s=sumas(),max=Math.max(...s),dom=[0,1,2,3].filter(i=>s[i]===max);
+    h+='<h2 id="resultado">'+T("res")+'</h2>';
+    {
+      h+='<div class="res"><div>'+diagrama(s)+'</div><div><h3>'+(dom.length>1?T("empate"):T("dom"))+'</h3>'+
+        dom.map(i=>'<div class="perfil" style="border-color:'+PER[i].col+'"><b>'+PER[i].ico+' '+esc(L(PER[i].n))+'</b><br>'+esc(L(PER[i].d))+'</div>').join("")+'</div></div>'+
+        '<div class="ayuda">'+T("equipo")+'</div>'+
+        '<p>'+T("codigo")+'<br><span class="codigo" id="cod">'+codigo(s)+'</span></p>'+
+        '<div class="ayuda">💾 '+T("guardar")+'</div>'+
+        '<p><label><b>'+T("nombre")+'</b><br><input class="nombre" id="nom2" value="'+esc(S.nombre)+'" autocomplete="off"></label></p>'+
+        '<p><button class="btn pri grande" id="bPdf"'+(S.nombre.trim()?'':' disabled')+'>'+T("pdf")+'</button> <button class="btn" id="bCop">'+T("copiar")+'</button> <button class="btn" id="bRep">'+T("repetir")+'</button></p>'+
+        '<p class="siguiente" id="nomPdf">'+(S.nombre.trim()?'📄 '+esc(nombrePDF()):T("falta"))+'</p><div id="aviso"></div>';
+    }
+  }
+  if(!todo()){
+    const faltan=FILAS.map(([f])=>f).filter(f=>!filaHecha(f));
+    h+='<div class="ayuda" style="border-left-color:#c62828"><b>'+L({es:"Tu resultado aparecerá aquí cuando completes todas las filas.",va:"El teu resultat apareixerà ací quan completes totes les files."})+'</b><br>'+
+      L({es:"Te faltan: ",va:"Et falten: "})+faltan.map(f=>'<a href="#fila-'+f+'">'+T("fila")+' '+f+'</a>').join(", ")+'</div>';
+  }
+  h+='<p class="cred">'+L({es:"Cuestionario HADA adaptado de Tknika (2019), «HADA: análisis de la composición del equipo», a partir de Gessler, M. y Uhlig-Schoenian, J. (2013), <i>La gestión de proyectos aplicada a la Formación Profesional</i>.",va:"Qüestionari HADA adaptat de Tknika (2019), «HADA: anàlisi de la composició de l'equip», a partir de Gessler, M. i Uhlig-Schoenian, J. (2013), <i>La gestión de proyectos aplicada a la Formación Profesional</i>."})+'</p>';
+  $("main").innerHTML=h;
+}
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.lang){S.lang=b.dataset.lang;guardar();render();return;}
+  if(b.dataset.borrar){delete S.resp[b.dataset.borrar];guardar();render();return;}
+  if(b.dataset.f){
+    const f=b.dataset.f,c=+b.dataset.c,r=S.resp[f]=S.resp[f]||{};
+    if(r[c])return; /* una frase ya puntuada no se toca: para cambiarla, «Borrar la fila» */
+    r[c]=4-Object.keys(r).length;
+    const libres=[0,1,2,3].filter(x=>!r[x]);
+    if(libres.length===1)r[libres[0]]=1;
+    guardar();const y=window.scrollY;render();window.scrollTo(0,y);
+    if(todo()&&libres.length===1&&$("resultado"))$("resultado").scrollIntoView({behavior:"smooth"});
+    return;
+  }
+  if(b.id==="bRep"){S.resp={};S.orden={};FILAS.forEach(([f])=>{const o=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}S.orden[f]=o;});guardar();render();window.scrollTo(0,0);return;}
+  if(b.id==="bPdf"){descargaPDF();return;}
+  if(b.id==="bCop"){
+    const t=(S.nombre.trim()?S.nombre.trim()+"; ":"")+codigo(sumas());
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$("aviso").innerHTML='<div class="msg">'+T("copiado")+'</div>';},()=>{prompt("",t);});
+  }
+});
+document.addEventListener("input",ev=>{
+  const id=ev.target.id;if(id!=="nom"&&id!=="nom2")return;
+  S.nombre=ev.target.value;guardar();
+  const otro=$(id==="nom"?"nom2":"nom");if(otro)otro.value=S.nombre;
+  const b=$("bPdf");if(b)b.disabled=!S.nombre.trim();
+  const p=$("nomPdf");if(p)p.textContent=S.nombre.trim()?"📄 "+nombrePDF():T("falta");
+});
+function cp1252(s){
+  const map={"—":"\x97","–":"\x96","“":"\x93","”":"\x94","‘":"\x91","’":"\x92","•":"\x95","…":"\x85","€":"\x80","→":"->","✔":"[x]","✖":"[ ]","−":"-","·":"\xB7"};
+  s=String(s).normalize("NFC");let out="";
+  for(const ch of s){const c=ch.codePointAt(0);
+    if(map[ch])out+=map[ch];else if(c<32)out+=" ";else if(c<127||(c>=160&&c<256))out+=ch;else if(c>0xFFFF){}else out+="";}
+  return out;
+}
+const pdfEsc=s=>s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+function envolver(texto,size,sangria){
+  const max=Math.floor(495/(0.53*size))-(sangria||0),pal=cp1252(texto).split(" "),l=[];let act="";
+  pal.forEach(w=>{while(w.length>max){if(act){l.push(act);act="";}l.push(w.slice(0,max));w=w.slice(max);}
+    if((act+" "+w).trim().length>max){l.push(act);act=w;}else act=(act?act+" ":"")+w;});
+  l.push(act);return l;
+}
+function construyePDF(lineas){
+  const pags=[[]];let y=792;const M=50;
+  lineas.forEach(Ln=>{
+    const size=Ln.s||11,lh=size*1.4,sang=Ln.i||0;
+    const partes=Ln.t===""?[""]:envolver(Ln.t,size,sang);
+    partes.forEach((txt,idx)=>{if(y-lh<M){pags.push([]);y=792;}y-=lh;
+      pags[pags.length-1].push("BT /"+(Ln.b?"F2":"F1")+" "+size+" Tf "+(M+sang*size*0.53+(idx?size*1.2:0)).toFixed(1)+" "+y.toFixed(1)+" Td ("+pdfEsc(txt)+") Tj ET");});
+  });
+  const n=pags.length,total=4+n*2;
+  const lista=[null,"<< /Type /Catalog /Pages 2 0 R >>",null,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>","<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"];
+  const kids=[];
+  pags.forEach((p,i)=>{const idc=5+i*2,idp=6+i*2,cont=p.join("\n");
+    lista[idc]="<< /Length "+cont.length+" >>\nstream\n"+cont+"\nendstream";
+    lista[idp]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+idc+" 0 R >>";kids.push(idp+" 0 R");});
+  lista[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>";
+  let pdf="%PDF-1.4\n";const offs=[];
+  for(let k=1;k<=total;k++){offs[k]=pdf.length;pdf+=k+" 0 obj\n"+lista[k]+"\nendobj\n";}
+  const xref=pdf.length;
+  pdf+="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";
+  for(let q=1;q<=total;q++)pdf+=("0000000000"+offs[q]).slice(-10)+" 00000 n \n";
+  pdf+="trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  const bytes=new Uint8Array(pdf.length);for(let b=0;b<pdf.length;b++)bytes[b]=pdf.charCodeAt(b)&255;return bytes;
+}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return ("00000000"+(h>>>0).toString(16)).slice(-8).toUpperCase();}
+function nombrePDF(){
+  const norm=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]/g,"");
+  const p=S.nombre.trim().split(/\s+/).filter(Boolean);
+  return "HADA_"+(p.length?norm(p[0])+(p.length>1?"_"+norm(p.slice(1).join("")):""):"Nombre_Apellido")+".pdf";
+}
+function informe(){
+  const Lx=[],canon=[];const t=(x,s,b,i)=>{Lx.push({t:x,s,b,i});canon.push(x);};
+  const s=sumas(),max=Math.max(...s),dom=[0,1,2,3].filter(i=>s[i]===max);
+  t("Test HADA · ¿Cómo trabajo en equipo?",15,true);t("");
+  t("Nombre: "+S.nombre.trim(),12,true);
+  const d=new Date(),z=n=>(n<10?"0":"")+n;t("Fecha: "+z(d.getDate())+"/"+z(d.getMonth()+1)+"/"+d.getFullYear()+" "+z(d.getHours())+":"+z(d.getMinutes()),10);t("");
+  t("CÓDIGO PARA EL PROFESORADO: "+codigo(s),14,true);t("");
+  t("Puntuación por perfil (de 6 a 24)",12,true);
+  PER.forEach((p,i)=>t(p.n.es+": "+s[i]+(dom.includes(i)?"  <- PERFIL PRINCIPAL":""),11,false,2));t("");
+  dom.forEach(i=>{t("Perfil principal: "+PER[i].n.es,12,true);t(PER[i].d.es,10,false,2);});t("");
+  t("Respuestas (4 = se parece mucho a mí · 1 = se parece poco)",12,true);
+  FILAS.forEach(([f,fr])=>{t("Fila "+f,10,true,2);[0,1,2,3].sort((a,b)=>(S.resp[f][b]||0)-(S.resp[f][a]||0)).forEach(c=>t(S.resp[f][c]+" · "+fr[c].es,10,false,4));});
+  t("");t("Cuestionario adaptado de Tknika (2019), «HADA: análisis de la composición del equipo», a partir de Gessler y Uhlig-Schoenian (2013).",8);
+  t("Código de comprobación: "+hash(canon.join("|")),9,true);
+  return Lx;
+}
+function descargaPDF(){
+  if(!todo()||!S.nombre.trim())return;
+  const blob=new Blob([construyePDF(informe())],{type:"application/pdf"}),url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download=nombrePDF();document.body.appendChild(a);a.click();
+  setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},500);
+}
+window.__hada={S:()=>S,sumas,codigo};
+render();
+</script>
+</body>
+</html>
