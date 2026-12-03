@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorteo de equipos</title>
+<style>
+:root{--principal:#ff9944;--secundario:#81501c;--claro:#fdf4e9;--borde:#d9c9b6;--ok:#2e7d32;--okbg:#e8f5e9;--texto:#2b2118;--gris:#6b6258}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--texto);font-size:18px;line-height:1.45;background:#fff}
+header{background:var(--secundario);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;flex:1}
+main{max-width:1200px;margin:0 auto;padding:16px}
+h2{color:var(--secundario);margin:0 0 8px;font-size:23px}
+.cols{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:18px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+textarea{width:100%;min-height:260px;font:inherit;font-size:16px;padding:8px 10px;border:2px solid #b9ad9f;border-radius:10px}
+.ayuda{background:var(--claro);border-left:6px solid var(--principal);padding:8px 12px;border-radius:6px;font-size:15px;margin:8px 0}
+.btn{font:inherit;font-size:18px;min-height:46px;padding:8px 18px;border-radius:12px;border:2px solid #b9ad9f;background:#fff;cursor:pointer;color:var(--texto)}
+.btn:hover{background:#f8f1e8}
+.btn.pri{background:var(--principal);border-color:var(--secundario);font-weight:700;color:#2b1a05}
+.btn.grande{font-size:22px;padding:12px 28px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.chip{font:inherit;font-size:16px;border:2px solid #b9ad9f;background:#fff;border-radius:99px;padding:5px 14px;cursor:pointer;color:var(--texto)}
+.chip.sel{border-color:var(--secundario);background:var(--principal);font-weight:700}
+.chip:disabled{opacity:.35;cursor:not-allowed}
+.fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+.fila>b{min-width:120px}
+.lista{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.alu{font:inherit;font-size:15px;border:2px solid var(--borde);background:#fff;border-radius:10px;padding:4px 10px;cursor:pointer}
+.alu.falta{text-decoration:line-through;opacity:.45;border-style:dashed}
+.cap{font-size:14px;color:var(--gris)}
+.grupos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}
+.grupo{border:3px solid var(--borde);border-radius:16px;padding:12px 14px;background:#fff;min-height:120px}
+.grupo.listo{border-color:var(--principal);background:var(--claro);animation:pop .35s ease-out}
+.grupo h3{margin:0 0 6px;font-size:18px;color:var(--secundario)}
+.grupo .n{font-size:24px;font-weight:700;line-height:1.3}
+.grupo.girando .n{color:#b9ad9f}
+.falta-h{font-size:15px;font-weight:400;color:#6b4a12;background:#fff3cd;border-radius:8px;padding:4px 8px;margin-top:8px;line-height:1.35}
+.proyectar .falta-h{font-size:18px}
+@keyframes pop{from{transform:scale(.92)}to{transform:scale(1)}}
+.proyectar main{max-width:none}
+.proyectar .cols>div:first-child{display:none}
+.proyectar .cols{grid-template-columns:1fr}
+.proyectar .grupo .n{font-size:32px}
+.proyectar .grupo h3{font-size:22px}
+.msg{padding:8px 12px;border-radius:10px;margin:8px 0;background:var(--okbg);border:2px solid var(--ok);color:#1b5e20}
+@media (prefers-reduced-motion:reduce){.grupo.listo{animation:none}}
+</style>
+</head>
+<body>
+<header><h1>🎲 Sorteo de equipos</h1><button class="btn" id="bProy" style="background:transparent;color:#fff;border-color:#fff">📽️ Modo proyector</button></header>
+<main>
+<div class="cols">
+<div>
+  <h2>1. Alumnado</h2>
+  <textarea id="txt" spellcheck="false" placeholder="Lucía Martí Pons&#10;Pau Soler Gil; 34&#10;…"></textarea>
+  <div class="ayuda">Un nombre por línea. Podéis pegar una columna de Excel o de la lista de Aules.<br>
+  Para formar equipos <b>equilibrados</b>, añadid la puntuación detrás: <code>Nombre; 34</code> (vale también con tabulador o coma).</div>
+  <p class="cap">Pulsa un nombre de la lista para marcarlo como <b>ausente</b> hoy.</p>
+  <div class="lista" id="lista"></div>
+  <p class="cap" id="cuenta"></p>
+</div>
+<div>
+  <h2>2. Cómo formamos los equipos</h2>
+  <div class="fila"><b>Tamaño</b><span id="tams"></span></div>
+  <div class="fila"><b>Modo</b>
+    <button class="chip" data-modo="azar">🎲 Al azar</button>
+    <button class="chip" data-modo="equi">⚖️ Equilibrados por puntuación</button>
+    <button class="chip" data-modo="hada">🧩 Perfiles HADA</button>
+  </div>
+  <p class="cap" id="expModo"></p>
+  <p class="cap">🧩 El alumnado hace antes el <a href="hada.html" target="_blank">test HADA ↗</a> y os dice su código (por ejemplo, <code>Lucía Martí; G18 C14 D16 A12</code>). Pegad cada línea tal cual en la lista.</p>
+  <p><button class="btn pri grande" id="bSortear">🎲 Sortear</button> <button class="btn" id="bCopiar" hidden>📋 Copiar el resultado</button></p>
+  <div id="aviso"></div>
+  <div class="grupos" id="grupos"></div>
+</div>
+</div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const KEY="equipos-ofimatica-v1";
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const baraja=l=>{l=l.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]];}return l;};
+let S={txt:"",faltan:[],tam:2,modo:"azar",grupos:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{});}catch(e){}
+const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+
+function alumnos(){
+  const vistos=new Set();
+  return S.txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const h=l.match(/^(.*?)\s*[\t;,]?\s*G\s*(\d+)\s*[,;]?\s*C\s*(\d+)\s*[,;]?\s*D\s*(\d+)\s*[,;]?\s*A\s*(\d+)\s*$/i);
+    if(h)return {n:h[1].replace(/[\t;,]+$/,"").trim(),p:null,h:[+h[2],+h[3],+h[4],+h[5]]};
+    const m=l.match(/^(.*?)\s*[\t;,]\s*(-?\d+(?:[.,]\d+)?)\s*$/);
+    return m?{n:m[1].trim(),p:parseFloat(m[2].replace(",","."))}:{n:l.replace(/[\t;,]+$/,"").trim(),p:null};
+  }).filter(a=>a.n&&!vistos.has(a.n)&&vistos.add(a.n));
+}
+const presentes=()=>alumnos().filter(a=>!S.faltan.includes(a.n));
+
+/* Reparte en grupos de tamaño k; lo que sobra se añade a los primeros grupos (p. ej., un trío si son impares). */
+function repartir(orden,k,serpiente){
+  const N=orden.length;if(N<2)return [];
+  const g=Math.max(1,Math.floor(N/k)),G=Array.from({length:g},()=>[]);
+  orden.forEach((a,i)=>{
+    const ronda=Math.floor(i/g),pos=i%g;
+    const idx=serpiente&&ronda%2===1?g-1-pos:pos;
+    G[idx].push(a);
+  });
+  return baraja(G);
+}
+function sortear(){
+  const P=presentes(),k=S.tam;
+  if(P.length<2){$("aviso").innerHTML='<div class="msg" style="background:#fdecea;border-color:#c62828;color:#8e1b1b">Hacen falta al menos dos personas.</div>';return;}
+  let G;
+  if(S.modo==="hada"){
+    G=repartir(baraja(P),k,false);
+    /* Quien no ha hecho el test cuenta como perfil neutro (15 en cada esquina). */
+    const vec=a=>a.h||[15,15,15,15];
+    /* Cobertura de un equipo: para cada esquina, la puntuación de quien más destaca en ella.
+       Se intercambian personas entre equipos mientras mejore el equipo con peor cobertura y la suma total. */
+    const cob=g=>[0,1,2,3].reduce((s,i)=>s+Math.max(...g.map(a=>vec(a)[i])),0);
+    const nota=GG=>{const c=GG.map(cob);return Math.min(...c)*1000+c.reduce((s,x)=>s+x,0);};
+    let mejor=nota(G);
+    for(let it=0;it<4000;it++){
+      const x=Math.floor(Math.random()*G.length),y=Math.floor(Math.random()*G.length);if(x===y)continue;
+      const i=Math.floor(Math.random()*G[x].length),j=Math.floor(Math.random()*G[y].length);
+      [G[x][i],G[y][j]]=[G[y][j],G[x][i]];
+      const n=nota(G);if(n>=mejor)mejor=n;else [G[x][i],G[y][j]]=[G[y][j],G[x][i]];
+    }
+  }else if(S.modo==="equi"){
+    const con=P.filter(a=>a.p!=null),sin=P.filter(a=>a.p==null);
+    /* A quien no tiene puntuación se le asigna la mediana: queda en la zona media del reparto. */
+    const ps=con.map(a=>a.p).sort((a,b)=>a-b), med=ps.length?ps[Math.floor(ps.length/2)]:0;
+    const ord=baraja(con.concat(sin.map(a=>({n:a.n,p:med})))).sort((a,b)=>b.p-a.p);
+    {
+      /* Si sobra gente, apartamos las puntuaciones del medio para que los extremos queden emparejados. */
+      const sobran=ord.length>=k?ord.length%k:0, ini=Math.floor((ord.length-sobran)/2);
+      const medio=ord.splice(ini,sobran);
+      /* Reparto en serpiente: la puntuación más alta con la más baja, etc. */
+      G=repartir(ord,k,true);
+      const media=g=>g.reduce((s,a)=>s+a.p,0)/g.length;
+      medio.forEach(a=>{G.sort((x,y)=>x.length-y.length||media(x)-media(y))[0].push(a);});
+      G=baraja(G);
+    }
+  }else G=repartir(baraja(P),k,false);
+  S.grupos=G.map(g=>baraja(g).map(a=>a.n));S.gModo=S.modo;guardar();
+  animar();
+}
+let anim=null;
+function animar(){
+  clearInterval(anim);
+  const G=S.grupos,cont=$("grupos"),nombres=presentes().map(a=>a.n);
+  cont.innerHTML=G.map((g,i)=>'<div class="grupo girando" id="g'+i+'"><h3>'+nomGrupo(g.length)+' '+(i+1)+'</h3><div class="n">'+g.map(()=>"…").join("<br>")+'</div></div>').join("");
+  $("bCopiar").hidden=false;$("aviso").innerHTML="";
+  const reducido=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reducido){G.forEach((g,i)=>fijar(i));return;}
+  let i=0,t=0;
+  anim=setInterval(()=>{
+    if(i>=G.length){clearInterval(anim);return;}
+    const el=$("g"+i);if(!el){clearInterval(anim);return;}
+    el.querySelector(".n").innerHTML=G[i].map(()=>esc(nombres[Math.floor(Math.random()*nombres.length)])).join("<br>");
+    if(++t>=9){fijar(i);i++;t=0;}
+  },70);
+}
+function fijar(i){const el=$("g"+i),g=S.grupos[i];if(!el)return;el.classList.remove("girando");el.classList.add("listo");el.querySelector(".n").innerHTML=htmlGrupo(g);}
+/* ---- Perfiles HADA ---- */
+const HP=[{ico:"🧭",n:"Gestor",f:"portavoz y control del tiempo"},{ico:"🤝",n:"Colaborador",f:"mediación"},{ico:"💡",n:"Desarrollador",f:"búsqueda de ideas"},{ico:"🔍",n:"Analista",f:"responsable de calidad"}];
+function dominantes(n){const a=alumnos().find(x=>x.n===n);if(!a||!a.h)return [];const m=Math.max(...a.h);return [0,1,2,3].filter(i=>a.h[i]===m);}
+function htmlGrupo(g){
+  if(S.gModo!=="hada")return g.map(esc).join("<br>");
+  const hay=new Set();let algun=false;
+  const filas=g.map(n=>{const d=dominantes(n);if(d.length)algun=true;d.forEach(i=>hay.add(i));return (d.length?d.map(i=>HP[i].ico).join(""):"❔")+" "+esc(n);});
+  const faltan=[0,1,2,3].filter(i=>!hay.has(i));
+  return filas.join("<br>")+(algun&&g.length>2&&faltan.length?'<div class="falta-h">'+faltan.map(i=>'Sin '+HP[i].ico+' '+HP[i].n+' → que alguien se encargue de: <b>'+HP[i].f+'</b>').join("<br>")+'</div>':'');
+}
+const nomGrupo=n=>n===2?"Pareja":(n===3?"Trío":"Equipo");
+function pintarGuardados(){
+  $("grupos").innerHTML=S.grupos.map((g,i)=>'<div class="grupo listo" style="animation:none"><h3>'+nomGrupo(g.length)+' '+(i+1)+'</h3><div class="n">'+htmlGrupo(g)+'</div></div>').join("");
+  $("bCopiar").hidden=!S.grupos.length;
+}
+function pintar(){
+  const A=alumnos(),P=presentes();
+  $("lista").innerHTML=A.map(a=>'<button class="alu'+(S.faltan.includes(a.n)?" falta":"")+'" data-alu="'+esc(a.n)+'">'+esc(a.n)+'</button>').join("");
+  const conP=P.filter(a=>a.p!=null).length, conH=P.filter(a=>a.h).length;
+  $("cuenta").textContent=A.length?P.length+" presentes de "+A.length+(conP?" · "+conP+" con puntuación":"")+(conH?" · "+conH+" con test HADA":""):"";
+  $("tams").innerHTML=[2,3,4].map(n=>'<button class="chip'+(S.tam===n?" sel":"")+'" data-tam="'+n+'">'+(n===2?"Parejas":n===3?"Tríos":"De 4")+'</button>').join(" ");
+  document.querySelectorAll("[data-modo]").forEach(b=>{b.classList.toggle("sel",b.dataset.modo===S.modo);if(b.dataset.modo==="equi")b.disabled=!conP;if(b.dataset.modo==="hada")b.disabled=!conH;});
+  if((!conP&&S.modo==="equi")||(!conH&&S.modo==="hada")){S.modo="azar";pintar();return;}
+  $("expModo").textContent=S.modo==="hada"
+    ?"Busca equipos que cubran las cuatro esquinas (Gestor, Colaborador, Desarrollador y Analista): en cada equipo, alguien que destaque en cada perfil, en la medida de lo posible. Si falta un perfil, se propone una función para compensarlo."
+    :S.modo==="equi"
+    ?"Ordena por puntuación y reparte en serpiente: la puntuación más alta va con la más baja, y así sucesivamente. Las puntuaciones no se muestran en pantalla."
+    :"Todo al azar. Si sobra alguien, se forma un equipo de una persona más.";
+  $("bSortear").disabled=P.length<2;
+}
+$("txt").value=S.txt;
+$("txt").addEventListener("input",()=>{S.txt=$("txt").value;const ns=alumnos().map(a=>a.n);S.faltan=S.faltan.filter(n=>ns.includes(n));guardar();pintar();});
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button");if(!b||b.disabled)return;
+  if(b.dataset.alu){const n=b.dataset.alu,k=S.faltan.indexOf(n);if(k<0)S.faltan.push(n);else S.faltan.splice(k,1);guardar();pintar();return;}
+  if(b.dataset.tam){S.tam=+b.dataset.tam;guardar();pintar();return;}
+  if(b.dataset.modo){S.modo=b.dataset.modo;guardar();pintar();return;}
+  if(b.id==="bSortear"){sortear();return;}
+  if(b.id==="bProy"){document.body.classList.toggle("proyectar");b.textContent=document.body.classList.contains("proyectar")?"✏️ Volver a editar":"📽️ Modo proyector";return;}
+  if(b.id==="bCopiar"){
+    const t=S.grupos.map((g,i)=>nomGrupo(g.length)+" "+(i+1)+": "+g.map(n=>S.gModo==="hada"?n+" ("+dominantes(n).map(i=>HP[i].n).join("/")+")":n).join(" + ")).join("\n");
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$("aviso").innerHTML='<div class="msg">✔ Copiado. Podéis pegarlo en Aules o en un correo.</div>';},()=>{prompt("Copia el resultado:",t);});
+  }
+});
+pintar();pintarGuardados();
+</script>
+</body>
+</html>
