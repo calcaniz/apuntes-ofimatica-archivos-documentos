@@ -388,6 +388,8 @@ const PR=[
    req:{pags:rango(1,n),caras:"dc",orient:"horizontal",necesita:{duplex:true}}};}}
 ];
 function sirve(p,r){const n=r.necesita||{};if(r.pdf)return !!p.pdf;if(p.pdf)return false;return (!n.a3||p.a3)&&(!n.color||p.color)&&(!n.duplex||p.duplex);}
+/* el diálogo conserva los ajustes del último trabajo: al menos dos fallos para el encargo, así pulsar Imprimir sin tocar nada nunca puntúa */
+function dialogoPrevio(e){let D,n=0;do{D=Object.assign(dialogoInicial(),{copias:rnd(1,3),caras:elige(["s","dl","dc"]),porHoja:elige([1,2,4]),incluir:elige(["ip","ip","imp"])});}while(++n<300&&chequeosImp(e,D).filter(x=>!x[1]).length<2);return D;}
 function dialogoInicial(){return {impresora:elige(["pasillo","aula","conserjeria"]),modo:"todas",texto:"",incluir:"ip",copias:1,intercalar:true,caras:"s",tamano:"A4",orient:"auto",porHoja:1,color:"color",nombre:""};}
 function parseRango(txt,max){
   txt=String(txt||"").replace(/\s+/g,"");if(!txt)return null;const out=[];let ok=true;
@@ -421,58 +423,58 @@ function scVal(k,v){if(k==="maq")return nomMaq(v);if(k==="ppp")return v+" ppp";
 /* ============ TAREA 5 · Incidencias y calidad ============ */
 const INCID=[
  ["foto",{es:"⚠️ Atasco de papel. Abra la puerta frontal.",va:"⚠️ Embús de paper. Obriu la porta frontal."},
-   [{es:"Abrir la puerta que indica el panel y retirar el papel despacio",va:"Obrir la porta que indica el panell i retirar el paper a poc a poc"},{es:"Tirar fuerte del papel con la máquina en marcha",va:"Estirar fort del paper amb la màquina en marxa"},{es:"Apagar y encender sin sacar nada",va:"Apagar i encendre sense traure res"}]],
+   [{es:"Abrir la puerta que indica el panel y retirar el papel despacio",va:"Obrir la porta que indica el panell i retirar el paper a poc a poc"},{es:"Apagar y encender: al reiniciar, la máquina expulsa el papel atascado",va:"Apagar i encendre: en reiniciar, la màquina expulsa el paper embussat"},{es:"Sacar la bandeja de papel y volver a lanzar la copia",va:"Traure la safata de paper i tornar a llançar la còpia"},{es:"Tirar del papel desde la bandeja de salida aunque se rompa",va:"Estirar del paper des de la safata d'eixida encara que es trenque"}]],
  ["foto",{es:"⚠️ Tóner bajo. Sustituya el cartucho.",va:"⚠️ Tòner baix. Substituïu el cartutx."},
-   [{es:"Comprobar el cartucho y sustituirlo si está vacío",va:"Comprovar el cartutx i substituir-lo si està buit"},{es:"Soplar dentro de la máquina",va:"Bufar dins de la màquina"},{es:"Seguir copiando aunque salga claro",va:"Continuar copiant encara que isca clar"}]],
+   [{es:"Comprobar el cartucho y sustituirlo si está vacío",va:"Comprovar el cartutx i substituir-lo si està buit"},{es:"Subir la densidad al máximo para gastar menos tóner",va:"Pujar la densitat al màxim per a gastar menys tòner"},{es:"Cambiar el tambor, que es la pieza que da el color",va:"Canviar el tambor, que és la peça que dona el color"},{es:"Hacer la limpieza de cabezales",va:"Fer la neteja de capçals"}]],
  ["foto",{es:"⚠️ Bandeja 1 vacía.",va:"⚠️ Safata 1 buida."},
-   [{es:"Cargar papel sin pasar la marca de máximo",va:"Carregar paper sense passar la marca de màxim"},{es:"Llenar la bandeja hasta arriba del todo",va:"Omplir la safata fins a dalt de tot"},{es:"Usar papel arrugado de la papelera",va:"Utilitzar paper arrugat de la paperera"}]],
+   [{es:"Cargar papel sin pasar la marca de máximo y ajustar las guías",va:"Carregar paper sense passar la marca de màxim i ajustar les guies"},{es:"Llenar la bandeja hasta arriba para no tener que recargar",va:"Omplir la safata fins a dalt per a no haver de recarregar"},{es:"Poner el papel en la bandeja de salida",va:"Posar el paper en la safata d'eixida"},{es:"Cargar papel y apretar las guías hasta que el papel se curve",va:"Carregar paper i prémer les guies fins que el paper es corbe"}]],
  ["foto",{es:"⚠️ No quedan grapas.",va:"⚠️ No queden grapes."},
-   [{es:"Reponer el cartucho de grapas",va:"Reposar el cartutx de grapes"},{es:"Meter los dedos en la grapadora",va:"Ficar els dits en la grapadora"},{es:"Entregar las copias sin avisar",va:"Lliurar les còpies sense avisar"}]],
+   [{es:"Reponer el cartucho de grapas en la unidad de acabado",va:"Reposar el cartutx de grapes en la unitat d'acabat"},{es:"Abrir la cubierta delantera y buscar las grapas junto al fusor",va:"Obrir la coberta davantera i buscar les grapes al costat del fusor"},{es:"Cambiar el acabado a «Ordenar» sin avisar a quien hizo el encargo",va:"Canviar l'acabat a «Ordenar» sense avisar qui ha fet l'encàrrec"},{es:"Cambiar el cartucho de tóner",va:"Canviar el cartutx de tòner"}]],
  ["foto",{es:"💤 La pantalla está apagada.",va:"💤 La pantalla està apagada."},
-   [{es:"Tocar la pantalla o pulsar una tecla: está en ahorro de energía",va:"Tocar la pantalla o prémer una tecla: està en estalvi d'energia"},{es:"Desenchufarla y volver a enchufarla",va:"Desendollar-la i tornar a endollar-la"},{es:"Llamar al servicio técnico",va:"Telefonar al servei tècnic"}]],
- ["laser",{es:"⏳ El trabajo se queda «en espera» y no imprime.",va:"⏳ El treball es queda «en espera» i no s'imprimix."},
-   [{es:"Abrir la cola de impresión y cancelar el documento bloqueado",va:"Obrir la cua d'impressió i cancel·lar el document bloquejat"},{es:"Enviarlo diez veces más",va:"Enviar-lo deu vegades més"},{es:"Cambiar el tóner",va:"Canviar el tòner"}]],
+   [{es:"Tocar la pantalla o pulsar una tecla: está en ahorro de energía",va:"Tocar la pantalla o prémer una tecla: està en estalvi d'energia"},{es:"Comprobar el cable y el interruptor principal: no se enciende",va:"Comprovar el cable i l'interruptor principal: no s'encén"},{es:"Desenchufarla y volver a enchufarla",va:"Desendollar-la i tornar a endollar-la"},{es:"Avisar al servicio técnico: la pantalla está averiada",va:"Avisar el servei tècnic: la pantalla està avariada"}]],
+ ["laser",{es:"⏳ El trabajo se queda «en espera» y no imprime.",va:"⏳ El treball es queda «en espera» i no imprimix."},
+   [{es:"Abrir la cola de impresión y cancelar el documento bloqueado",va:"Obrir la cua d'impressió i cancel·lar el document bloquejat"},{es:"Enviarlo otra vez: el primero ya no se imprimirá",va:"Enviar-lo una altra vegada: el primer ja no s'imprimirà"},{es:"Cambiar el tóner",va:"Canviar el tòner"},{es:"Elegir otra impresora y dejar el trabajo en la cola",va:"Triar una altra impressora i deixar el treball en la cua"}]],
  ["laser",{es:"🔌 No hay comunicación con la impresora.",va:"🔌 No hi ha comunicació amb la impressora."},
-   [{es:"Comprobar el cable o la red y el estado de la impresora",va:"Comprovar el cable o la xarxa i l'estat de la impressora"},{es:"Formatear el ordenador",va:"Formatar l'ordinador"},{es:"Abrir la tapa del tóner",va:"Obrir la tapa del tòner"}]],
+   [{es:"Comprobar el cable o la red y el estado de la impresora",va:"Comprovar el cable o la xarxa i l'estat de la impressora"},{es:"Abrir la cola de impresión y cancelar todos los documentos",va:"Obrir la cua d'impressió i cancel·lar tots els documents"},{es:"Revisar la calidad de impresión seleccionada",va:"Revisar la qualitat d'impressió seleccionada"},{es:"Abrir la tapa y comprobar el tóner",va:"Obrir la tapa i comprovar el tòner"}]],
  ["laser",{es:"🔥 Hay que sacar un papel atascado junto al fusor.",va:"🔥 Cal traure un paper embussat al costat del fusor."},
-   [{es:"Esperar a que se enfríe y no tocar el fusor",va:"Esperar que es refrede i no tocar el fusor"},{es:"Sacarlo enseguida con la mano",va:"Traure'l de seguida amb la mà"},{es:"Usar unas tijeras para cortarlo",va:"Utilitzar unes tisores per a tallar-lo"}]],
+   [{es:"Esperar a que se enfríe y no tocar el fusor",va:"Esperar que es refrede i no tocar el fusor"},{es:"Sacarlo enseguida, antes de que se queme el papel",va:"Traure'l de seguida, abans que es creme el paper"},{es:"Sacarlo con unas pinzas metálicas para no quemarse",va:"Traure'l amb unes pinces metàl·liques per a no cremar-se"},{es:"Dejar la impresora encendida para que lo expulse sola",va:"Deixar la impressora encesa perquè l'expulse sola"}]],
  ["tinta",{es:"🎨 Los colores salen raros.",va:"🎨 Els colors ixen estranys."},
-   [{es:"Comprobar los cartuchos y hacer una prueba de impresión",va:"Comprovar els cartutxos i fer una prova d'impressió"},{es:"Imprimir en escala de grises",va:"Imprimir en escala de grisos"},{es:"Agitar la impresora",va:"Sacsejar la impressora"}]],
+   [{es:"Comprobar los cartuchos y hacer una prueba de impresión",va:"Comprovar els cartutxos i fer una prova d'impressió"},{es:"Bajar la resolución del documento",va:"Baixar la resolució del document"},{es:"Cambiar el tóner",va:"Canviar el tòner"},{es:"Imprimir en escala de grises y entregarlo así",va:"Imprimir en escala de grisos i entregar-ho així"}]],
  ["tinta",{es:"〰️ Aparecen líneas blancas.",va:"〰️ Apareixen línies blanques."},
-   [{es:"Hacer la limpieza de cabezales recomendada",va:"Fer la neteja de capçals recomanada"},{es:"Usar papel más grueso",va:"Utilitzar paper més gruixut"},{es:"Imprimir otra vez igual",va:"Imprimir una altra vegada igual"}]],
+   [{es:"Hacer la limpieza de cabezales recomendada",va:"Fer la neteja de capçals recomanada"},{es:"Reducir la densidad",va:"Reduir la densitat"},{es:"Reducir el número de páginas por hoja",va:"Reduir el nombre de pàgines per full"},{es:"Ajustar las guías de la bandeja",va:"Ajustar les guies de la safata"}]],
  ["adf",{es:"⚠️ Atasco en el alimentador.",va:"⚠️ Embús en l'alimentador."},
-   [{es:"Abrir la tapa del alimentador, sacar la hoja con cuidado y quitar grapas y clips",va:"Obrir la tapa de l'alimentador, traure el full amb cura i llevar grapes i clips"},{es:"Empujar más hojas para que salga",va:"Empényer més fulls perquè isca"},{es:"Pasar las hojas con las grapas puestas",va:"Passar els fulls amb les grapes posades"}]],
+   [{es:"Abrir la tapa del alimentador, sacar la hoja con cuidado y quitar grapas y clips",va:"Obrir la tapa de l'alimentador, traure el full amb cura i llevar grapes i clips"},{es:"Pasar las hojas de una en una por el alimentador con las grapas puestas",va:"Passar els fulls d'un en un per l'alimentador amb les grapes posades"},{es:"Bajar la resolución para que pasen más rápido",va:"Baixar la resolució perquè passen més ràpid"},{es:"Poner el doble de hojas para que empujen la atascada",va:"Posar el doble de fulls perquè empenten l'embussat"}]],
  ["adf",{es:"📄 El escáner no detecta el documento.",va:"📄 L'escàner no detecta el document."},
-   [{es:"Colocar las hojas rectas y ajustar las guías",va:"Col·locar els fulls rectes i ajustar les guies"},{es:"Subir la resolución",va:"Pujar la resolució"},{es:"Cambiar el formato a JPG",va:"Canviar el format a JPG"}]]
+   [{es:"Colocar las hojas rectas y ajustar las guías",va:"Col·locar els fulls rectes i ajustar les guies"},{es:"Subir la resolución",va:"Pujar la resolució"},{es:"Cambiar el formato a PDF",va:"Canviar el format a PDF"},{es:"Poner las hojas sobre el cristal y escanear desde el alimentador",va:"Posar els fulls sobre el vidre i escanejar des de l'alimentador"}]]
 ];
 const CASOS=[
  {v:"clara",t:{es:"La copia sale demasiado clara",va:"La còpia ix massa clara"},
-  c:[{es:"La densidad está muy baja o queda poco tóner",va:"La densitat és molt baixa o queda poc tòner"},{es:"El papel es demasiado grueso",va:"El paper és massa gruixut"},{es:"Se ha elegido papel A3",va:"S'ha triat paper A3"}],
-  s:[{es:"Aumentar la densidad y comprobar el tóner",va:"Augmentar la densitat i comprovar el tòner"},{es:"Hacer más copias",va:"Fer més còpies"},{es:"Ampliar al 141 %",va:"Ampliar al 141 %"}]},
+  c:[{es:"La densidad está muy baja o queda poco tóner",va:"La densitat és molt baixa o queda poc tòner"},{es:"La densidad está demasiado alta",va:"La densitat és massa alta"},{es:"El cristal está sucio",va:"El vidre està brut"},{es:"La resolución es baja",va:"La resolució és baixa"}],
+  s:[{es:"Aumentar la densidad y comprobar el tóner",va:"Augmentar la densitat i comprovar el tòner"},{es:"Reducir la densidad",va:"Reduir la densitat"},{es:"Limpiar el cristal",va:"Netejar el vidre"},{es:"Subir la resolución a 600 ppp",va:"Pujar la resolució a 600 ppp"}]},
  {v:"oscura",t:{es:"La copia sale demasiado oscura",va:"La còpia ix massa fosca"},
-  c:[{es:"La densidad está demasiado alta",va:"La densitat és massa alta"},{es:"Queda poco tóner",va:"Queda poc tòner"},{es:"El original está torcido",va:"L'original està tort"}],
-  s:[{es:"Reducir la densidad o elegir una copia más clara",va:"Reduir la densitat o triar una còpia més clara"},{es:"Limpiar la bandeja de papel",va:"Netejar la safata de paper"},{es:"Copiar a doble cara",va:"Copiar a doble cara"}]},
+  c:[{es:"La densidad está demasiado alta",va:"La densitat és massa alta"},{es:"Queda poco tóner",va:"Queda poc tòner"},{es:"El cristal está sucio",va:"El vidre està brut"},{es:"Hay demasiadas páginas por hoja",va:"Hi ha massa pàgines per full"}],
+  s:[{es:"Reducir la densidad o elegir una copia más clara",va:"Reduir la densitat o triar una còpia més clara"},{es:"Aumentar la densidad y comprobar el tóner",va:"Augmentar la densitat i comprovar el tòner"},{es:"Detener el trabajo y limpiar el cristal",va:"Aturar el treball i netejar el vidre"},{es:"Cambiar el cartucho de tóner",va:"Canviar el cartutx de tòner"}]},
  {v:"manchas",t:{es:"Aparecen manchas en el mismo sitio de todas las copias",va:"Apareixen taques en el mateix lloc de totes les còpies"},
-  c:[{es:"El cristal está sucio",va:"El vidre està brut"},{es:"La resolución es baja",va:"La resolució és baixa"},{es:"Hay 4 páginas por hoja",va:"Hi ha 4 pàgines per full"}],
-  s:[{es:"Detener el trabajo y hacer la limpieza autorizada",va:"Aturar el treball i fer la neteja autoritzada"},{es:"Subir la densidad",va:"Pujar la densitat"},{es:"Seguir y tirar las copias malas",va:"Continuar i llançar les còpies roïnes"}]},
+  c:[{es:"El cristal o alguna parte del equipo está sucia",va:"El vidre o alguna part de l'equip està bruta"},{es:"La densidad está demasiado alta",va:"La densitat és massa alta"},{es:"Queda poco tóner",va:"Queda poc tòner"},{es:"El original está torcido",va:"L'original està tort"}],
+  s:[{es:"Detener el trabajo y hacer la limpieza autorizada",va:"Aturar el treball i fer la neteja autoritzada"},{es:"Reducir la densidad",va:"Reduir la densitat"},{es:"Cambiar el cartucho de tóner",va:"Canviar el cartutx de tòner"},{es:"Seguir y separar después las copias malas",va:"Continuar i separar després les còpies roïnes"}]},
  {v:"torcida",t:{es:"La imagen aparece torcida",va:"La imatge apareix torta"},
-  c:[{es:"El original o el papel están mal alineados",va:"L'original o el paper estan mal alineats"},{es:"Falta tinta",va:"Falta tinta"},{es:"El brillo es muy alto",va:"La brillantor és molt alta"}],
-  s:[{es:"Colocar bien el original y ajustar las guías",va:"Col·locar bé l'original i ajustar les guies"},{es:"Reducir al 71 %",va:"Reduir al 71 %"},{es:"Cambiar el tóner",va:"Canviar el tòner"}]},
+  c:[{es:"El original o el papel están mal alineados",va:"L'original o el paper estan mal alineats"},{es:"La escala no es la adecuada",va:"L'escala no és l'adequada"},{es:"El papel es demasiado pequeño",va:"El paper és massa xicotet"},{es:"La resolución es baja",va:"La resolució és baixa"}],
+  s:[{es:"Colocar bien el original y ajustar las guías",va:"Col·locar bé l'original i ajustar les guies"},{es:"Cambiar la escala a ajuste automático",va:"Canviar l'escala a ajust automàtic"},{es:"Elegir papel A3",va:"Triar paper A3"},{es:"Subir la resolución",va:"Pujar la resolució"}]},
  {v:"cortada",t:{es:"Falta una parte del original",va:"Falta una part de l'original"},
-  c:[{es:"El original está mal colocado o el papel es demasiado pequeño",va:"L'original està mal col·locat o el paper és massa xicotet"},{es:"La densidad es baja",va:"La densitat és baixa"},{es:"El cristal está sucio",va:"El vidre està brut"}],
-  s:[{es:"Colocar bien el original y revisar el papel y la escala",va:"Col·locar bé l'original i revisar el paper i l'escala"},{es:"Aumentar la densidad",va:"Augmentar la densitat"},{es:"Copiar a doble cara",va:"Copiar a doble cara"}]},
+  c:[{es:"El original está mal colocado o el papel es demasiado pequeño",va:"L'original està mal col·locat o el paper és massa xicotet"},{es:"La densidad es demasiado baja",va:"La densitat és massa baixa"},{es:"Se han puesto demasiadas páginas por hoja",va:"S'han posat massa pàgines per full"},{es:"El cristal está sucio",va:"El vidre està brut"}],
+  s:[{es:"Colocar bien el original y revisar el papel y la escala",va:"Col·locar bé l'original i revisar el paper i l'escala"},{es:"Aumentar la densidad",va:"Augmentar la densitat"},{es:"Reducir el número de páginas por hoja",va:"Reduir el nombre de pàgines per full"},{es:"Limpiar el cristal",va:"Netejar el vidre"}]},
  {v:"borrosa",t:{es:"El documento escaneado se ve borroso",va:"El document escanejat es veu borrós"},
-  c:[{es:"La resolución es demasiado baja",va:"La resolució és massa baixa"},{es:"Se ha guardado en PDF",va:"S'ha guardat en PDF"},{es:"Se ha escaneado en color",va:"S'ha escanejat en color"}],
-  s:[{es:"Volver a escanear a 300 ppp o más",va:"Tornar a escanejar a 300 ppp o més"},{es:"Cambiarlo a JPG sin tocar nada más",va:"Canviar-lo a JPG sense tocar res més"},{es:"Escanear siempre a la resolución máxima",va:"Escanejar sempre a la resolució màxima"}]},
+  c:[{es:"La resolución es demasiado baja",va:"La resolució és massa baixa"},{es:"Se ha guardado en PDF en lugar de JPG",va:"S'ha guardat en PDF en lloc de JPG"},{es:"El modo de color no es el adecuado",va:"El mode de color no és l'adequat"},{es:"La densidad está demasiado alta",va:"La densitat és massa alta"}],
+  s:[{es:"Volver a escanear a 300 ppp o más",va:"Tornar a escanejar a 300 ppp o més"},{es:"Guardarlo en JPG",va:"Guardar-lo en JPG"},{es:"Escanear en escala de grises",va:"Escanejar en escala de grisos"},{es:"Reducir la densidad",va:"Reduir la densitat"}]},
  {v:"lineas",t:{es:"Salen líneas blancas en la impresión",va:"Ixen línies blanques en la impressió"},
-  c:[{es:"Los cabezales están sucios o la tinta se acaba",va:"Els capçals estan bruts o la tinta s'acaba"},{es:"El papel es A4",va:"El paper és A4"},{es:"Hay un documento en la cola",va:"Hi ha un document en la cua"}],
-  s:[{es:"Hacer la limpieza recomendada o cambiar el consumible",va:"Fer la neteja recomanada o canviar el consumible"},{es:"Imprimir otra vez igual",va:"Imprimir una altra vegada igual"},{es:"Hacer menos copias",va:"Fer menys còpies"}]},
+  c:[{es:"Los cabezales están sucios o la tinta se acaba",va:"Els capçals estan bruts o la tinta s'acaba"},{es:"Hay demasiadas páginas por hoja",va:"Hi ha massa pàgines per full"},{es:"Hay un documento bloqueado en la cola",va:"Hi ha un document bloquejat en la cua"},{es:"La densidad está demasiado alta",va:"La densitat és massa alta"}],
+  s:[{es:"Hacer la limpieza recomendada o cambiar el consumible",va:"Fer la neteja recomanada o canviar el consumible"},{es:"Reducir el número de páginas por hoja",va:"Reduir el nombre de pàgines per full"},{es:"Cancelar el documento de la cola",va:"Cancel·lar el document de la cua"},{es:"Reducir la densidad",va:"Reduir la densitat"}]},
  {v:"pequena",t:{es:"El texto sale tan pequeño que no se lee",va:"El text ix tan xicotet que no es llig"},
-  c:[{es:"Se han puesto demasiadas páginas por hoja",va:"S'han posat massa pàgines per full"},{es:"La resolución es baja",va:"La resolució és baixa"},{es:"Queda poco tóner",va:"Queda poc tòner"}],
-  s:[{es:"Reducir el número de páginas por hoja",va:"Reduir el nombre de pàgines per full"},{es:"Ampliar al 200 %",va:"Ampliar al 200 %"},{es:"Usar papel fotográfico",va:"Utilitzar paper fotogràfic"}]},
+  c:[{es:"Se han puesto demasiadas páginas por hoja",va:"S'han posat massa pàgines per full"},{es:"La resolución es baja",va:"La resolució és baixa"},{es:"Queda poca tinta",va:"Queda poca tinta"},{es:"Se ha elegido papel A3",va:"S'ha triat paper A3"}],
+  s:[{es:"Reducir el número de páginas por hoja",va:"Reduir el nombre de pàgines per full"},{es:"Subir la resolución",va:"Pujar la resolució"},{es:"Cambiar el cartucho de tinta",va:"Canviar el cartutx de tinta"},{es:"Imprimir en A4 horizontal",va:"Imprimir en A4 horitzontal"}]},
  {v:"colores",t:{es:"Los colores salen raros",va:"Els colors ixen estranys"},
-  c:[{es:"Un cartucho está vacío, sucio o mal colocado",va:"Un cartutx està buit, brut o mal col·locat"},{es:"El papel es fotográfico",va:"El paper és fotogràfic"},{es:"Se ha ampliado al 141 %",va:"S'ha ampliat al 141 %"}],
-  s:[{es:"Comprobar los cartuchos y hacer una prueba de impresión",va:"Comprovar els cartutxos i fer una prova d'impressió"},{es:"Imprimir más fuerte",va:"Imprimir més fort"},{es:"Apagar el ordenador",va:"Apagar l'ordinador"}]}
+  c:[{es:"Un cartucho está vacío, sucio o mal colocado",va:"Un cartutx està buit, brut o mal col·locat"},{es:"La resolución es demasiado baja",va:"La resolució és massa baixa"},{es:"La densidad está demasiado alta",va:"La densitat és massa alta"},{es:"El papel es demasiado fino",va:"El paper és massa fi"}],
+  s:[{es:"Comprobar los cartuchos y hacer una prueba de impresión",va:"Comprovar els cartutxos i fer una prova d'impressió"},{es:"Subir la resolución",va:"Pujar la resolució"},{es:"Reducir la densidad",va:"Reduir la densitat"},{es:"Imprimir en escala de grises",va:"Imprimir en escala de grisos"}]}
 ];
 function hojaSVG(v){
   let lin="";for(let i=0;i<9;i++)lin+='<rect x="30" y="'+(60+i*22)+'" width="'+(i%3===2?110:160)+'" height="8" rx="2" fill="#333"/>';
@@ -568,12 +570,12 @@ const PIEZAS7=[
 /* ============ tareas: definición, estado y corrección ============ */
 const TAREAS=[
  {id:"t1",ico:"🎯",n:{es:"¿Qué máquina?",va:"Quina màquina?"},max:1,ce:"CE06-a, CE06-b"},
- {id:"t2",ico:"📠",n:{es:"Fotocopiadora",va:"Fotocopiadora"},max:2,ce:"CE06-e, CE06-g"},
- {id:"t3",ico:"🖨️",n:{es:"Imprimir desde Writer",va:"Imprimir des de Writer"},max:2,ce:"CE06-e, CE06-g"},
- {id:"t4",ico:"🖼️",n:{es:"Escáner",va:"Escàner"},max:1,ce:"CE06-e"},
- {id:"t5",ico:"🔧",n:{es:"Incidencias y calidad",va:"Incidències i qualitat"},max:1.5,ce:"CE06-c, CE06-d, CE06-h"},
- {id:"t6",ico:"🧴",n:{es:"Consumibles",va:"Consumibles"},max:1,ce:"CE06-f"},
- {id:"t7",ico:"🧩",n:{es:"Partes y equipos",va:"Parts i equips"},max:1.5,ce:"CE06-a, CE06-b"}
+ {id:"t2",ico:"📠",n:{es:"Fotocopiadora",va:"Fotocopiadora"},max:2.5,ce:"CE06-e, CE06-g"},
+ {id:"t3",ico:"🖨️",n:{es:"Imprimir desde Writer",va:"Imprimir des de Writer"},max:2.5,ce:"CE06-e, CE06-g"},
+ {id:"t4",ico:"🖼️",n:{es:"Escáner",va:"Escàner"},max:1.5,ce:"CE06-e"},
+ {id:"t5",ico:"🔧",n:{es:"Incidencias y calidad",va:"Incidències i qualitat"},max:1,ce:"CE06-c, CE06-d, CE06-h"},
+ {id:"t6",ico:"🧴",n:{es:"Consumibles",va:"Consumibles"},max:.5,ce:"CE06-f"},
+ {id:"t7",ico:"🧩",n:{es:"Partes y equipos",va:"Parts i equips"},max:1,ce:"CE06-a, CE06-b"}
 ];
 function crearExamen(){
   const alim=baraja(CP.filter(c=>c.gr==="alim"))[0],cri=baraja(CP.filter(c=>c.gr==="cristal"))[0];
@@ -586,17 +588,20 @@ function crearExamen(){
   let inc;do{inc=baraja(rango(0,INCID.length-1)).slice(0,4);}while(new Set(inc.map(i=>INCID[i][0])).size<3);
   return {
     t1:baraja(rango(0,M1.length-1)).slice(0,8),
-    t2:baraja([alim,cri]).map(c=>{const e=c.gen();e.tipo=c.id;e.cfg0=cfgAleatoria();return e;}),
+    t2:baraja([alim,cri]).map(c=>{const e=c.gen();e.tipo=c.id;
+      /* los ajustes de la persona anterior deben tener al menos dos fallos para este encargo: pulsar Inicio sin tocar nada nunca puntúa */
+      let n=0;do{e.cfg0=cfgAleatoria();}while(!e.req.dni&&++n<200&&chequeosCopia(e,{lugar:e.req.lugar[0],cfg:Object.assign({},e.cfg0,{copias:e.req.copias})}).filter(x=>!x[1]).length<2);
+      return e;}),
     t3,
     t4:baraja(SC).slice(0,2).map(s=>{const e=s.gen();e.tipo=s.id;return e;}),
-    t5:{inc:inc.map(i=>({i,ord:baraja([0,1,2])})),def:baraja(rango(0,CASOS.length-1)).slice(0,2).map(i=>({i,oc:baraja([0,1,2]),os:baraja([0,1,2])}))},
+    t5:{inc:inc.map(i=>({i,ord:baraja([0,1,2,3])})),def:baraja(rango(0,CASOS.length-1)).slice(0,2).map(i=>({i,oc:baraja([0,1,2,3]),os:baraja([0,1,2,3])}))},
     t6:baraja(rango(0,CONS.length-1)).slice(0,5),
     t7:{p:baraja(Object.keys(PARTES7)).slice(0,5),e:baraja(EQ7_OPS).slice(0,4),u:baraja(rango(0,PIEZAS7.length-1)).slice(0,5)}
   };
 }
 function respVacia(){
   return {t1:{},t2cfg:E.ex.t2.map(e=>Object.assign({},e.cfg0)),t2lug:[null,null],t2:[null,null],
-          t3d:E.ex.t3.map(()=>dialogoInicial()),t3:[null,null],t4:[{},{}],t5:{inc:{},c:{},s:{}},t6:{},t7:{p:{},e:{},u:{}}};
+          t3d:E.ex.t3.map(e=>dialogoPrevio(e)),t3:[null,null],t4:[{},{}],t5:{inc:{},c:{},s:{}},t6:{},t7:{p:{},e:{},u:{}}};
 }
 /* estado de cada tarea: [respondidas, total] */
 function estadoTarea(id){
@@ -622,10 +627,14 @@ function completoScan(s,e){return ["maq","ppp","modo","formato"].every(k=>s[k])&
 const pts=(fr,max)=>Math.round(fr*max*100)/100;
 /* fotocopiadora e impresora: encargo perfecto 100 %, con un fallo 50 %, con dos o más 0 % (así no puntúan los ajustes que ya venían bien por casualidad) */
 const frEncargo=ch=>{const n=ch.filter(x=>!x[1]).length;return n===0?1:(n===1?.5:0);};
+/* preguntas de elegir: cada fallo resta lo que se ganaría al azar (1/(opciones-1)); en blanco no resta */
+const frAzar=det=>{let s=0;det.forEach(d=>{if(d.ok)s++;else if(d.resp)s-=1/(d.k-1);});return Math.max(0,s/det.length);};
+/* bloque práctico (simuladores): si no llega a la mitad, la nota no pasa de 4 */
+const PRACT=["t2","t3","t4"],TOPE=4;
 const en=(v,l)=>[].concat(l).map(String).indexOf(String(v))>=0;
 function corregirT1(){
-  const det=E.ex.t1.map((i,k)=>{const r=E.r.t1[k],ok=r===M1[i][1];return {q:M1[i][0].es,r:r?MAQ[r].es:"(sin responder)",ok,sol:MAQ[M1[i][1]].es};});
-  return {det,fr:det.filter(d=>d.ok).length/det.length};
+  const det=E.ex.t1.map((i,k)=>{const r=E.r.t1[k],ok=r===M1[i][1];return {q:M1[i][0].es,r:r?MAQ[r].es:"(sin responder)",ok,sol:MAQ[M1[i][1]].es,resp:!!r,k:M1_OPS.length};});
+  return {det,fr:frAzar(det)};
 }
 const NC={"1-1":"1 -> 1 cara","1-2":"1 -> 2 caras","2-2":"2 -> 2 caras",no:"sin acabado",ordenar:"ordenar",grapar:"grapar",
   s:"una cara",dl:"doble cara (borde largo)",dc:"doble cara (borde corto)",ip:"impares y pares",imp:"solo impares",par:"solo pares",color:"color",gris:"escala de grises",
@@ -685,52 +694,56 @@ function corregirT4(){
     ch.push(["Modo: "+(s.modo?nc(s.modo):"(sin elegir)"),en(s.modo,r.modo),r.modo.map(nc).join(" o ")]);
     ch.push(["Formato: "+nv("formato",s.formato),en(s.formato,r.formato),r.formato.join(" o ")]);
     if(r.caras&&s.maq==="adf")ch.push(["Caras: "+nv("caras",s.caras),s.caras===r.caras,r.caras==="2"?"doble cara":"una cara"]);
-    const fr=ch.filter(x=>x[1]).length/ch.length;suma+=fr;
+    const fr=frEncargo(ch);suma+=fr;
     return {q:ES(e.txt).replace(/<[^>]+>/g,""),ch,fr};});
   return {det,fr:suma/2};
 }
 function corregirT5(){
   const R=E.r.t5,det=[];let ok=0;
   E.ex.t5.inc.forEach((x,k)=>{const c=INCID[x.i],r=R.inc[k],b=r===0;if(b)ok++;
-    det.push({q:MAQ[c[0]].es+": "+c[1].es,r:r==null?"(sin responder)":c[2][r].es,ok:b,sol:c[2][0].es});});
+    det.push({q:MAQ[c[0]].es+": "+c[1].es,r:r==null?"(sin responder)":c[2][r].es,ok:b,sol:c[2][0].es,resp:r!=null,k:c[2].length});});
   E.ex.t5.def.forEach((x,k)=>{const c=CASOS[x.i];
     const rc=R.c[k],rs=R.s[k];if(rc===0)ok++;if(rs===0)ok++;
-    det.push({q:"Defecto: "+c.t.es+" · causa",r:rc==null?"(sin responder)":c.c[rc].es,ok:rc===0,sol:c.c[0].es});
-    det.push({q:"Defecto: "+c.t.es+" · solución",r:rs==null?"(sin responder)":c.s[rs].es,ok:rs===0,sol:c.s[0].es});});
-  return {det,fr:ok/8};
+    det.push({q:"Defecto: "+c.t.es+" · causa",r:rc==null?"(sin responder)":c.c[rc].es,ok:rc===0,sol:c.c[0].es,resp:rc!=null,k:c.c.length});
+    det.push({q:"Defecto: "+c.t.es+" · solución",r:rs==null?"(sin responder)":c.s[rs].es,ok:rs===0,sol:c.s[0].es,resp:rs!=null,k:c.s.length});});
+  return {det,fr:frAzar(det)};
 }
 function corregirT6(){
-  const det=E.ex.t6.map((i,k)=>{const r=E.r.t6[k],ok=!!r&&CONS[i][1].includes(r);return {q:CONS[i][0].es,r:r?MAQ[r].es:"(sin responder)",ok,sol:CONS[i][1].map(m=>MAQ[m].es).join(" o ")};});
-  return {det,fr:det.filter(d=>d.ok).length/det.length};
+  const det=E.ex.t6.map((i,k)=>{const r=E.r.t6[k],ok=!!r&&CONS[i][1].includes(r);return {q:CONS[i][0].es,r:r?MAQ[r].es:"(sin responder)",ok,sol:CONS[i][1].map(m=>MAQ[m].es).join(" o "),resp:!!r,k:CONS_OPS.length};});
+  return {det,fr:frAzar(det)};
 }
 function corregirT7(){
   const X=E.ex.t7,R=E.r.t7,det=[];
-  X.p.forEach((p,k)=>{const r=R.p[k];det.push({q:"Señala en el dibujo "+PARTES7[p].es,r:r?"ha marcado "+PARTES7[r].es:"(sin marcar)",ok:r===p,sol:PARTES7[p].es});});
-  X.e.forEach((m,k)=>{const r=R.e[k];det.push({q:"¿Qué equipo es el dibujo "+(k+1)+"?",r:r?MAQ[r].es:"(sin responder)",ok:r===m,sol:MAQ[m].es});});
-  X.u.forEach((i,k)=>{const r=R.u[k];det.push({q:"Pieza: "+PIEZAS7[i][0].es,r:r?MAQ[r].es:"(sin responder)",ok:!!r&&PIEZAS7[i][1].includes(r),sol:PIEZAS7[i][1].map(m=>MAQ[m].es).join(" o ")});});
-  return {det,fr:det.filter(d=>d.ok).length/det.length};
+  X.p.forEach((p,k)=>{const r=R.p[k];det.push({q:"Señala en el dibujo "+PARTES7[p].es,r:r?"ha marcado "+PARTES7[r].es:"(sin marcar)",ok:r===p,sol:PARTES7[p].es,resp:!!r,k:Object.keys(PARTES7).length});});
+  X.e.forEach((m,k)=>{const r=R.e[k];det.push({q:"¿Qué equipo es el dibujo "+(k+1)+"?",r:r?MAQ[r].es:"(sin responder)",ok:r===m,sol:MAQ[m].es,resp:!!r,k:EQ7_OPS.length});});
+  X.u.forEach((i,k)=>{const r=R.u[k];det.push({q:"Pieza: "+PIEZAS7[i][0].es,r:r?MAQ[r].es:"(sin responder)",ok:!!r&&PIEZAS7[i][1].includes(r),sol:PIEZAS7[i][1].map(m=>MAQ[m].es).join(" o "),resp:!!r,k:EQ7_OPS.length});});
+  return {det,fr:frAzar(det)};
 }
 function corregir(){
   const F={t1:corregirT1,t2:corregirT2,t3:corregirT3,t4:corregirT4,t5:corregirT5,t6:corregirT6,t7:corregirT7};
   const res=TAREAS.map(t=>{const c=F[t.id]();return {id:t.id,n:t.n.es,ce:t.ce,max:t.max,pts:pts(c.fr,t.max),det:c.det};});
-  const nota=Math.round(res.reduce((s,r)=>s+r.pts,0)*100)/100;
-  return {res,nota};
+  const suma=Math.round(res.reduce((s,r)=>s+r.pts,0)*100)/100;
+  const pr=res.filter(r=>PRACT.includes(r.id)),prPts=Math.round(pr.reduce((s,r)=>s+r.pts,0)*100)/100,prMax=pr.reduce((s,r)=>s+r.max,0);
+  const topada=prPts<prMax/2&&suma>TOPE;
+  return {res,nota:topada?TOPE:suma,suma,prPts,prMax,topada};
 }
 
 /* ============ vistas ============ */
 function vistaInicio(){
   return '<div class="portada"><p class="big">📝</p><h2 style="text-align:center">'+L({es:"Examen práctico de la UP03",va:"Examen pràctic de la UP03"})+'</h2>'+
    '<div class="ayuda">'+L({es:"Impresión, escaneado y reprografía. Tienes <b>45 minutos</b> y <b>7 tareas</b>:",va:"Impressió, escaneig i reprografia. Tens <b>45 minuts</b> i <b>7 tasques</b>:"})+
-   '<ol class="reglas">'+TAREAS.map(t=>'<li>'+t.ico+' '+esc(L(t.n))+' · <b>'+String(t.max).replace(".",",")+'</b> '+L({es:"puntos",va:"punts"})+'</li>').join("")+'</ol>'+
+   '<ol class="reglas">'+TAREAS.map(t=>'<li>'+t.ico+' '+esc(L(t.n))+' · <b>'+String(t.max).replace(".",",")+'</b> '+(t.max===1?L({es:"punto",va:"punt"}):L({es:"puntos",va:"punts"}))+'</li>').join("")+'</ol>'+
    '<ul class="reglas"><li>'+L({es:"<b>No verás en ningún momento si está bien o mal, ni la nota</b>: lo corrige el profesorado. Por eso, <b>revisa cada tarea</b> antes de entregar y márcala como revisada.",va:"<b>No veuràs en cap moment si està bé o malament, ni la nota</b>: el corregix el professorat. Per això, <b>revisa cada tasca</b> abans de lliurar i marca-la com a revisada."})+'</li>'+
    '<li>'+L({es:"Puedes hacer las tareas en el orden que quieras y <b>cambiar las respuestas</b> hasta que entregues.",va:"Pots fer les tasques en l'ordre que vulgues i <b>canviar les respostes</b> fins que lliures."})+'</li>'+
-   '<li>'+L({es:"En la fotocopiadora y en la impresora, el trabajo cuenta cuando pulsas <b>Inicio</b> o <b>Imprimir</b>. Un encargo sin fallos vale todos sus puntos; con un fallo, la mitad; con dos o más, cero.",va:"En la fotocopiadora i en la impressora, el treball compta quan prems <b>Inici</b> o <b>Imprimix</b>. Un encàrrec sense errors val tots els punts; amb un error, la meitat; amb dos o més, zero."})+'</li>'+
+   '<li>'+L({es:"En la fotocopiadora y en la impresora, el trabajo cuenta cuando pulsas <b>Inicio</b> o <b>Imprimir</b>. Un encargo sin fallos vale todos sus puntos; con un fallo, la mitad; con dos o más, cero. Lo mismo en el escáner.",va:"En la fotocopiadora i en la impressora, el treball compta quan prems <b>Inici</b> o <b>Imprimix</b>. Un encàrrec sense errors val tots els punts; amb un error, la meitat; amb dos o més, zero. El mateix en l'escàner."})+'</li>'+
+   '<li>'+L({es:"Para aprobar necesitas <b>al menos la mitad de los puntos de la fotocopiadora, la impresión y el escáner</b> (3,25 de 6,5). Si no llegas, la nota máxima es un <b>4</b>.",va:"Per a aprovar necessites <b>almenys la meitat dels punts de la fotocopiadora, la impressió i l'escàner</b> (3,25 de 6,5). Si no hi arribes, la nota màxima és un <b>4</b>."})+'</li>'+
+   '<li>'+L({es:"En las preguntas de elegir, <b>cada respuesta errónea resta</b>. Si no lo sabes, es mejor dejarla en blanco: pulsa otra vez la respuesta marcada para quitarla.",va:"En les preguntes de triar, <b>cada resposta errònia resta</b>. Si no ho saps, és millor deixar-la en blanc: prem una altra vegada la resposta marcada per a llevar-la."})+'</li>'+
    '<li>'+L({es:"Solo hay <b>un intento</b>. No salgas de esta pestaña: queda registrado.",va:"Només hi ha <b>un intent</b>. No ixes d'esta pestanya: queda registrat."})+'</li></ul></div>'+
    '<p><label><b>'+T("nombre")+'</b><br><input class="txt-g" id="inNombre" value="'+esc(E.nombre)+'" autocomplete="off"></label></p>'+
    '<p><label><b>'+T("codigo")+'</b><br><input class="txt-g" id="inCodigo" inputmode="numeric" autocomplete="off" style="max-width:200px"></label></p>'+
    '<p id="errInicio" class="err"></p><p><button class="btn pri grande" data-act="empezar">▶ '+T("empezar")+'</button></p></div>';
 }
-function cabTarea(t){return '<h2>'+t.ico+' '+(TAREAS.indexOf(t)+1)+'. '+esc(L(t.n))+' <small style="font-size:16px;color:var(--gris)">· '+String(t.max).replace(".",",")+' '+L({es:"puntos",va:"punts"})+'</small></h2><p class="enc-f" style="margin:0 0 8px">'+T("noVeras")+'</p>';}
+function cabTarea(t){return '<h2>'+t.ico+' '+(TAREAS.indexOf(t)+1)+'. '+esc(L(t.n))+' <small style="font-size:16px;color:var(--gris)">· '+String(t.max).replace(".",",")+' '+(t.max===1?L({es:"punto",va:"punt"}):L({es:"puntos",va:"punts"}))+'</small></h2><p class="enc-f" style="margin:0 0 8px">'+T("noVeras")+(PRACT.includes(t.id)?'':'<br>➖ '+L({es:"Aquí <b>cada respuesta errónea resta</b>. Si no lo sabes, déjala en blanco (pulsa otra vez la marcada para quitarla).",va:"Ací <b>cada resposta errònia resta</b>. Si no ho saps, deixa-la en blanc (prem una altra vegada la marcada per a llevar-la)."}))+'</p>';}
 function vistaT1(){
   let h=cabTarea(TAREAS[0])+'<div class="ayuda">'+L({es:"Para cada encargo, elige la máquina más adecuada.",va:"Per a cada encàrrec, tria la màquina més adequada."})+'</div>';
   E.ex.t1.forEach((i,k)=>{const r=E.r.t1[k];
@@ -823,7 +836,7 @@ function previsualizacion(e,D){
 }
 function vistaT3(){
   const i=V.sub,e=E.ex.t3[i],D=E.r.t3d[i];
-  let h=cabTarea(TAREAS[2])+'<div class="ayuda">'+L({es:"Dos encargos. El documento ya está abierto en Writer: configura el diálogo de impresión y pulsa <b>Imprimir</b>.",va:"Dos encàrrecs. El document ja està obert en Writer: configura el diàleg d'impressió i prem <b>Imprimix</b>."})+'</div>'+
+  let h=cabTarea(TAREAS[2])+'<div class="ayuda">'+L({es:"Dos encargos. El documento ya está abierto en Writer: configura el diálogo de impresión y pulsa <b>Imprimir</b>. El diálogo conserva los ajustes del último trabajo que se imprimió.",va:"Dos encàrrecs. El document ja està obert en Writer: configura el diàleg d'impressió i prem <b>Imprimix</b>. El diàleg conserva els ajustos de l'últim treball que es va imprimir."})+'</div>'+
     subtabs(2,k=>!!E.r.t3[k],L({es:"Encargo",va:"Encàrrec"}));
   h+='<div class="dos2"><div><div class="encargo"><div class="enc-cab">📋 '+L({es:"ENCARGO",va:"ENCÀRREC"})+'</div><div class="enc-f"><span>'+L({es:"Solicita:",va:"Sol·licita:"})+'</span> '+esc(L(e.cli))+'</div>'+
     '<div class="enc-f"><span>'+L({es:"Documento abierto en Writer:",va:"Document obert en Writer:"})+'</span> «'+esc(L(e.doc))+'» · '+e.doc.pag+' '+L({es:"páginas",va:"pàgines"})+' · '+L({vertical:{es:"vertical",va:"vertical"},horizontal:{es:"horizontal",va:"horitzontal"}}[e.doc.orient])+'</div><div class="enc-p">'+L(e.txt)+'</div></div>'+
@@ -945,6 +958,7 @@ document.addEventListener("click",ev=>{
   if(pz&&E.fase==="examen"&&V.tarea===6){const X=E.ex.t7,R=E.r.t7;
     /* si la pieza ya estaba marcada en otra pregunta, se le quita allí */
     Object.keys(R.p).forEach(k=>{if(R.p[k]===pz.dataset.p7&&+k!==V.p7)delete R.p[k];});
+    if(R.p[V.p7]===pz.dataset.p7){delete R.p[V.p7];guardar();render();return;}
     R.p[V.p7]=pz.dataset.p7;
     const sig=X.p.findIndex((_,k)=>!R.p[k]);if(sig>=0)V.p7=sig;
     guardar();render();return;}
@@ -976,13 +990,13 @@ document.addEventListener("click",ev=>{
   if(d.act==="cerrar-modal"){modal("");return;}
   if(d.act==="entregar"){entregar(false);return;}
   if(d.sub!==undefined){V.sub=+d.sub;V.menu=null;V.pmsg="";V.dlgProps=false;V.dlgGuardar=false;V.nuevo=true;render();return;}
-  if(d.t1!==undefined){E.r.t1[d.t1]=d.v;guardar();render();return;}
+  if(d.t1!==undefined){if(E.r.t1[d.t1]===d.v)delete E.r.t1[d.t1];else E.r.t1[d.t1]=d.v;guardar();render();return;}
   if(d.t4!==undefined){const s=E.r.t4[+d.t4];s[d.k]=d.v;guardar();render();return;}
-  if(d.t5){E.r.t5[d.t5][d.k]=+d.v;guardar();render();return;}
-  if(d.t6!==undefined){E.r.t6[d.t6]=d.v;guardar();render();return;}
+  if(d.t5){const o=E.r.t5[d.t5];if(o[d.k]===+d.v)delete o[d.k];else o[d.k]=+d.v;guardar();render();return;}
+  if(d.t6!==undefined){if(E.r.t6[d.t6]===d.v)delete E.r.t6[d.t6];else E.r.t6[d.t6]=d.v;guardar();render();return;}
   if(d.q7!==undefined){V.p7=+d.q7;render();return;}
-  if(d.e7!==undefined){E.r.t7.e[d.e7]=d.v;guardar();render();return;}
-  if(d.u7!==undefined){E.r.t7.u[d.u7]=d.v;guardar();render();return;}
+  if(d.e7!==undefined){if(E.r.t7.e[d.e7]===d.v)delete E.r.t7.e[d.e7];else E.r.t7.e[d.e7]=d.v;guardar();render();return;}
+  if(d.u7!==undefined){if(E.r.t7.u[d.u7]===d.v)delete E.r.t7.u[d.u7];else E.r.t7.u[d.u7]=d.v;guardar();render();return;}
   /* fotocopiadora */
   if(V.ocupada&&d.act!=="cparar")return;
   const c=E.r.t2cfg?E.r.t2cfg[V.sub]:null;
@@ -1091,6 +1105,8 @@ function informeCorreccion(X,C){
   t("CORRECCIÓN · Examen práctico · UP03",14,true);t("");
   cabeceraInforme(t,X);
   t("NOTA: "+coma(C.nota)+" / 10",16,true);
+  t("Simuladores (fotocopiadora, impresión y escáner): "+coma(C.prPts)+" / "+coma(C.prMax)+(C.topada?" -> no llega a la mitad: la nota se limita a "+TOPE+" (suma de tareas: "+coma(C.suma)+")":""),11,C.topada);
+  t("En las preguntas de elegir, cada respuesta errónea resta la probabilidad de acertar al azar; en blanco no resta.",10,false);
   C.res.forEach(r=>t(r.n+" ("+r.ce+"): "+coma(r.pts)+" / "+coma(r.max),11,false,2));t("");
   C.res.forEach((r,ti)=>{
     t((ti+1)+". "+r.n+" · "+coma(r.pts)+" / "+coma(r.max)+" puntos",12,true);
@@ -1133,7 +1149,7 @@ function vistaProfe(){
     h+='<table class="res"><tr><th>'+L({es:"Archivo / alumno",va:"Fitxer / alumne"})+'</th><th>Nota</th>'+TAREAS.map((t,i)=>'<th>'+(i+1)+'</th>').join("")+'<th>'+L({es:"Tiempo",va:"Temps"})+'</th><th>'+L({es:"Salidas",va:"Eixides"})+'</th><th>'+L({es:"Recargas",va:"Recàrregues"})+'</th><th></th></tr>';
     V.corr.forEach((c,i)=>{
       if(c.error){h+='<tr><td>'+esc(c.archivo)+'</td><td colspan="'+(TAREAS.length+5)+'" class="err">'+esc(c.error)+'</td></tr>';return;}
-      h+='<tr><td><b>'+esc(c.X.nombre)+'</b><br><small>'+esc(c.archivo)+(c.firma?'':' · <span class="err">⚠️ '+L({es:"datos modificados",va:"dades modificades"})+'</span>')+(c.X.porTiempo?' · ⏰':'')+'</small></td><td><b>'+coma(c.C.nota)+'</b></td>'+
+      h+='<tr><td><b>'+esc(c.X.nombre)+'</b><br><small>'+esc(c.archivo)+(c.firma?'':' · <span class="err">⚠️ '+L({es:"datos modificados",va:"dades modificades"})+'</span>')+(c.X.porTiempo?' · ⏰':'')+'</small></td><td><b>'+coma(c.C.nota)+'</b>'+(c.C.topada?'<br><small title="'+L({es:"No llega a la mitad en los simuladores",va:"No arriba a la meitat en els simuladors"})+'">🔒 '+L({es:"tope",va:"límit"})+' ('+coma(c.C.suma)+')</small>':'')+'</td>'+
         c.C.res.map(r=>'<td>'+coma(r.pts)+'</td>').join("")+'<td>'+mmss((c.X.fin-c.X.ini)/1000)+'</td><td>'+c.X.salidas+'</td><td>'+c.X.recargas+'</td>'+
         '<td><button class="chip" data-corpdf="'+i+'">⬇️ '+L({es:"Corrección",va:"Correcció"})+'</button></td></tr>';});
     h+='</table><p><button class="btn" data-act="csv">⬇️ '+L({es:"Descargar las notas (CSV)",va:"Descarrega les notes (CSV)"})+'</button></p>';
