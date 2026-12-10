@@ -155,6 +155,12 @@ table.res th{background:var(--claro)}
 .pz.act-h rect,.pz.act-h path,.pz.act-h polygon{stroke:#ff8a00;stroke-width:4}
 .maq7{background:#f4f1ec;border:2px solid var(--borde);border-radius:14px;padding:8px}
 .maq7 svg{width:100%;height:auto;display:block}
+textarea.des{display:block;width:100%;margin-top:8px;font:inherit;font-size:17px;line-height:1.5;padding:10px 12px;border:2px solid #b9ad9f;border-radius:10px;resize:vertical;min-height:170px;background:#fff}
+textarea.des:focus{outline:3px solid var(--primario);border-color:var(--secundario)}
+.aviso-pegar{color:#b3261e;font-weight:700}
+.nd{width:80px;font:inherit;font-size:18px;padding:4px 6px;border:2px solid #b9ad9f;border-radius:8px}
+.dpanel{background:#fffdf8;border:2px solid var(--borde);border-radius:12px;padding:12px 16px;margin:12px 0}
+.dpanel .resp-al{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-radius:8px;padding:8px 10px;margin:6px 0}
 .dos7{display:grid;grid-template-columns:minmax(300px,1.3fr) 1fr;gap:16px;align-items:start}
 @media(max-width:820px){.dos7{grid-template-columns:1fr}}
 .preg7{display:flex;flex-direction:column;gap:8px}
@@ -186,7 +192,7 @@ table.res th{background:var(--claro)}
 /* ============ CONFIGURACIÓN DEL PROFESORADO ============ */
 const CODIGO_INICIO="3030";        /* código que se dice en clase para empezar el examen */
 const CODIGO_PROFE="profe2627";    /* código para reiniciar el examen en un ordenador */
-const DURACION=45*60;              /* duración en segundos */
+const DURACION=90*60;              /* duración en segundos */
 /* ======================================================== */
 const KEY="examen-up03-v1";
 const $=id=>document.getElementById(id);
@@ -575,8 +581,11 @@ const TAREAS=[
  {id:"t4",ico:"🖼️",n:{es:"Escáner",va:"Escàner"},max:1.5,ce:"CE06-e"},
  {id:"t5",ico:"🔧",n:{es:"Incidencias y calidad",va:"Incidències i qualitat"},max:1,ce:"CE06-c, CE06-d, CE06-h"},
  {id:"t6",ico:"🧴",n:{es:"Consumibles",va:"Consumibles"},max:.5,ce:"CE06-f"},
- {id:"t7",ico:"🧩",n:{es:"Partes y equipos",va:"Parts i equips"},max:1,ce:"CE06-a, CE06-b"}
+ {id:"t7",ico:"🧩",n:{es:"Partes y equipos",va:"Parts i equips"},max:1,ce:"CE06-a, CE06-b"},
+ {id:"t8",ico:"✍️",n:{es:"Preguntas de desarrollo",va:"Preguntes de desenvolupament"},max:0,des:true,ce:"CE06-a a CE06-h"}
 ];
+const PRACTICA=()=>TAREAS.filter(t=>!t.des);
+const PESO_P=.7,PESO_D=.3;
 function crearExamen(){
   const alim=baraja(CP.filter(c=>c.gr==="alim"))[0],cri=baraja(CP.filter(c=>c.gr==="cristal"))[0];
   const p1=baraja(PR.filter(p=>p.g===1))[0],p2=baraja(PR.filter(p=>p.g===2))[0];
@@ -596,12 +605,13 @@ function crearExamen(){
     t4:baraja(SC).slice(0,2).map(s=>{const e=s.gen();e.tipo=s.id;return e;}),
     t5:{inc:inc.map(i=>({i,ord:baraja([0,1,2,3])})),def:baraja(rango(0,CASOS.length-1)).slice(0,2).map(i=>({i,oc:baraja([0,1,2,3]),os:baraja([0,1,2,3])}))},
     t6:baraja(rango(0,CONS.length-1)).slice(0,5),
-    t7:{p:baraja(Object.keys(PARTES7)).slice(0,5),e:baraja(EQ7_OPS).slice(0,4),u:baraja(rango(0,PIEZAS7.length-1)).slice(0,5)}
+    t7:{p:baraja(Object.keys(PARTES7)).slice(0,5),e:baraja(EQ7_OPS).slice(0,4),u:baraja(rango(0,PIEZAS7.length-1)).slice(0,5)},
+    t8:baraja(rango(0,DES.length-1)).slice(0,3)
   };
 }
 function respVacia(){
   return {t1:{},t2cfg:E.ex.t2.map(e=>Object.assign({},e.cfg0)),t2lug:[null,null],t2:[null,null],
-          t3d:E.ex.t3.map(e=>dialogoPrevio(e)),t3:[null,null],t4:[{},{}],t5:{inc:{},c:{},s:{}},t6:{},t7:{p:{},e:{},u:{}}};
+          t3d:E.ex.t3.map(e=>dialogoPrevio(e)),t3:[null,null],t4:[{},{}],t5:{inc:{},c:{},s:{}},t6:{},t7:{p:{},e:{},u:{}},t8:{}};
 }
 /* estado de cada tarea: [respondidas, total] */
 function estadoTarea(id){
@@ -613,8 +623,9 @@ function estadoTarea(id){
   if(id==="t5")return [Object.keys(R.t5.inc).length+Object.keys(R.t5.c).length+Object.keys(R.t5.s).length,8];
   if(id==="t6")return [Object.keys(R.t6).length,5];
   if(id==="t7")return [Object.keys(R.t7.p).length+Object.keys(R.t7.e).length+Object.keys(R.t7.u).length,14];
+  if(id==="t8")return [X.t8.filter((_,k)=>palabras(R.t8[k])>=DES_MIN).length,3];
 }
-function firmaTarea(id){const R=E.r;return hash(JSON.stringify({t1:R.t1,t2:R.t2,t3:R.t3,t4:R.t4,t5:R.t5,t6:R.t6,t7:R.t7}[id],(k,v)=>k==="hora"?undefined:v));}
+function firmaTarea(id){const R=E.r;return hash(JSON.stringify({t1:R.t1,t2:R.t2,t3:R.t3,t4:R.t4,t5:R.t5,t6:R.t6,t7:R.t7,t8:R.t8}[id],(k,v)=>k==="hora"?undefined:v));}
 function revisada(id){return !!(E.rev&&E.rev[id]&&E.rev[id]===firmaTarea(id));}
 function cajaRevision(t){
   const [a,b]=estadoTarea(t.id);
@@ -629,8 +640,7 @@ const pts=(fr,max)=>Math.round(fr*max*100)/100;
 const frEncargo=ch=>{const n=ch.filter(x=>!x[1]).length;return n===0?1:(n===1?.5:0);};
 /* preguntas de elegir: cada fallo resta lo que se ganaría al azar (1/(opciones-1)); en blanco no resta */
 const frAzar=det=>{let s=0;det.forEach(d=>{if(d.ok)s++;else if(d.resp)s-=1/(d.k-1);});return Math.max(0,s/det.length);};
-/* bloque práctico (simuladores): si no llega a la mitad, la nota no pasa de 4 */
-const PRACT=["t2","t3","t4"],TOPE=4;
+const PRACT=["t2","t3","t4"];
 const en=(v,l)=>[].concat(l).map(String).indexOf(String(v))>=0;
 function corregirT1(){
   const det=E.ex.t1.map((i,k)=>{const r=E.r.t1[k],ok=r===M1[i][1];return {q:M1[i][0].es,r:r?MAQ[r].es:"(sin responder)",ok,sol:MAQ[M1[i][1]].es,resp:!!r,k:M1_OPS.length};});
@@ -719,31 +729,76 @@ function corregirT7(){
   X.u.forEach((i,k)=>{const r=R.u[k];det.push({q:"Pieza: "+PIEZAS7[i][0].es,r:r?MAQ[r].es:"(sin responder)",ok:!!r&&PIEZAS7[i][1].includes(r),sol:PIEZAS7[i][1].map(m=>MAQ[m].es).join(" o "),resp:!!r,k:EQ7_OPS.length});});
   return {det,fr:frAzar(det)};
 }
-function corregir(){
+/* nd: notas del profesorado (0-10) de las preguntas de desarrollo; si falta alguna, la nota final queda pendiente */
+function corregir(nd){
   const F={t1:corregirT1,t2:corregirT2,t3:corregirT3,t4:corregirT4,t5:corregirT5,t6:corregirT6,t7:corregirT7};
-  const res=TAREAS.map(t=>{const c=F[t.id]();return {id:t.id,n:t.n.es,ce:t.ce,max:t.max,pts:pts(c.fr,t.max),det:c.det};});
-  const suma=Math.round(res.reduce((s,r)=>s+r.pts,0)*100)/100;
-  const pr=res.filter(r=>PRACT.includes(r.id)),prPts=Math.round(pr.reduce((s,r)=>s+r.pts,0)*100)/100,prMax=pr.reduce((s,r)=>s+r.max,0);
-  const topada=prPts<prMax/2&&suma>TOPE;
-  return {res,nota:topada?TOPE:suma,suma,prPts,prMax,topada};
+  const res=PRACTICA().map(t=>{const c=F[t.id]();return {id:t.id,n:t.n.es,ce:t.ce,max:t.max,pts:pts(c.fr,t.max),det:c.det};});
+  const P=Math.round(res.reduce((s,r)=>s+r.pts,0)*100)/100;
+  const X8=E.ex.t8||[],R8=(E.r&&E.r.t8)||{};
+  const des=X8.map((i,k)=>({q:DES[i].q.es,c:DES[i].c,txt:String(R8[k]||""),pal:palabras(R8[k]),n:nd&&nd[k]!=null&&nd[k]!==""?+nd[k]:null}));
+  const D=des.length&&des.every(d=>d.n!=null)?Math.round(des.reduce((s,d)=>s+d.n,0)/des.length*100)/100:null;
+  const nota=D==null?null:Math.round((PESO_P*P+PESO_D*D)*100)/100;
+  return {res,P,D,des,nota};
 }
+
+/* ============ TAREA 8 · Preguntas de desarrollo (las corrige el profesorado de 0 a 10) ============ */
+const DES_MIN=80,DES_MAX=150;
+const DES=[
+ {q:{es:"Explica, paso a paso, cómo harías 20 fotocopias a doble cara de un documento de 5 hojas impresas por las dos caras. Indica dónde colocas el original y qué ajustes compruebas antes de pulsar Inicio.",va:"Explica, pas a pas, com faries 20 fotocòpies a doble cara d'un document de 5 fulls impresos per les dues cares. Indica on col·loques l'original i quins ajustos comproves abans de prémer Inici."},
+  c:"Alimentador (hojas sueltas) · modo 2 -> 2 caras · 20 copias · papel A4 · ordenar por juegos · comprobar con una copia de prueba · recoger originales."},
+ {q:{es:"¿Qué diferencias hay entre una impresora láser y una de inyección de tinta? Pon un ejemplo de trabajo para el que elegirías cada una y explica por qué.",va:"Quines diferències hi ha entre una impressora làser i una d'injecció de tinta? Posa un exemple de treball per al qual triaries cada una i explica per què."},
+  c:"Láser: tóner, rápida, barata por página, muchas copias de texto. Tinta: cartuchos, buena en color y fotos, más lenta y cara por página. Ejemplos coherentes y justificados."},
+ {q:{es:"Te piden digitalizar un contrato de texto y una foto antigua. Explica qué escáner, resolución, modo de color y formato de archivo usarías para cada uno y por qué.",va:"Et demanen digitalitzar un contracte de text i una foto antiga. Explica quin escàner, resolució, mode de color i format d'arxiu usaries per a cada un i per què."},
+  c:"Contrato: alimentador o plano, 300 ppp, blanco y negro/grises, PDF. Foto: plano, 600 ppp o más, color, JPG (o TIFF). Justifica calidad y tamaño del archivo."},
+ {q:{es:"Se ha atascado el papel en la fotocopiadora. Explica cómo actuarías y qué precauciones de seguridad debes tener en cuenta.",va:"S'ha embussat el paper en la fotocopiadora. Explica com actuaries i quines precaucions de seguretat has de tindre en compte."},
+  c:"Leer el panel · abrir la tapa indicada · retirar el papel despacio sin romperlo · no tocar el fusor (quema), esperar a que se enfríe · no forzar · avisar si no se resuelve · comprobar que no quedan trozos."},
+ {q:{es:"¿Para qué sirve hacer una copia o impresión de prueba antes de un trabajo grande? Explica qué revisarías en esa prueba.",va:"Per a què servix fer una còpia o impressió de prova abans d'un treball gran? Explica què revisaries en eixa prova."},
+  c:"Evitar gastar papel y tóner en copias malas · revisar densidad/claridad, que no falte parte, orientación, tamaño, caras, páginas por hoja, orden · corregir ajustes y después lanzar el trabajo."},
+ {q:{es:"Explica tres medidas para ahorrar papel, tinta o tóner y energía en la reprografía del instituto.",va:"Explica tres mesures per a estalviar paper, tinta o tòner i energia en la reprografia de l'institut."},
+  c:"Doble cara · varias páginas por hoja · imprimir solo lo necesario / PDF · modo borrador o escala de grises · copia de prueba · ahorro de energía y apagar · reciclar papel y consumibles."},
+ {q:{es:"¿Qué haces con un cartucho de tóner o de tinta gastado y con el papel que ya no sirve? Explica por qué es importante.",va:"Què fas amb un cartutx de tòner o de tinta gastat i amb el paper que ja no servix? Explica per què és important."},
+  c:"No tirarlo a la basura normal · punto limpio o contenedor del proveedor/centro · papel al contenedor azul y reutilizar como borrador · contaminación y reciclaje · manipular el tóner con cuidado."},
+ {q:{es:"Una persona envía un documento a la impresora pero no se imprime. Explica qué comprobaciones harías, en orden, para encontrar el problema.",va:"Una persona envia un document a la impressora però no s'imprimix. Explica quines comprovacions faries, en orde, per a trobar el problema."},
+  c:"Impresora encendida y conectada (cable/red) · impresora correcta seleccionada · mensajes del panel (papel, atasco, tóner) · cola de impresión y documentos bloqueados · página de prueba · avisar al responsable."},
+ {q:{es:"Explica qué es la resolución de un escaneo (ppp) y qué pasa si eliges una resolución demasiado baja o demasiado alta.",va:"Explica què és la resolució d'un escaneig (ppp) i què passa si tries una resolució massa baixa o massa alta."},
+  c:"Puntos por pulgada = nivel de detalle · baja: borroso, no se lee · alta: archivo muy grande y lento sin necesidad · 300 ppp texto, 600 ppp o más fotos/detalle."},
+ {q:{es:"Compara el escáner plano y el escáner con alimentador de hojas. ¿Cuándo usarías cada uno? Pon un ejemplo de cada.",va:"Compara l'escàner pla i l'escàner amb alimentador de fulls. Quan usaries cada un? Posa un exemple de cada un."},
+  c:"Plano: cristal, una hoja cada vez, libros, fotos, documentos delicados o grapados. Alimentador: muchas hojas sueltas seguidas, rápido, quitar grapas y clips. Ejemplos coherentes."},
+ {q:{es:"Explica las partes principales de una fotocopiadora y para qué sirve cada una (al menos cuatro).",va:"Explica les parts principals d'una fotocopiadora i per a què servix cada una (almenys quatre)."},
+  c:"Cristal de exposición/tapa · alimentador de originales · panel de control · bandejas de papel y bypass · tóner · tambor · fusor (fija el tóner, quema) · bandeja de salida · unidad de acabado."},
+ {q:{es:"Antes de entregar un trabajo de reprografía, ¿qué comprobaciones haces en el control final? Explica al menos cuatro.",va:"Abans d'entregar un treball de reprografia, quines comprovacions fas en el control final? Explica'n almenys quatre."},
+  c:"Número de copias · páginas completas y en orden · calidad (ni clara ni oscura, sin manchas) · caras y orientación · grapado/acabado · tamaño de papel · recoger originales · dejar la máquina preparada."}
+];
+const palabras=s=>(String(s||"").trim().match(/\S+/g)||[]).length;
+function vistaT8(){
+  const R=E.r.t8;
+  let h=cabTarea(TAREAS[7])+'<div class="ayuda">'+L({es:"Contesta con tus palabras. Escribe entre <b>"+DES_MIN+" y "+DES_MAX+" palabras</b> en cada pregunta. <b>No se puede pegar texto</b>: escríbelo tú.",va:"Contesta amb les teues paraules. Escriu entre <b>"+DES_MIN+" i "+DES_MAX+" paraules</b> en cada pregunta. <b>No es pot apegar text</b>: escriu-lo tu."})+'</div>';
+  E.ex.t8.forEach((i,k)=>{const txt=R[k]||"";
+    h+='<div class="item'+(palabras(txt)>=DES_MIN?" resp":"")+'"><b>'+(k+1)+'. '+esc(L(DES[i].q))+'</b>'+
+      '<textarea class="des" data-des="'+k+'" rows="8" autocomplete="off" spellcheck="false">'+esc(txt)+'</textarea>'+
+      '<div class="enc-f" id="cont'+k+'">'+contador(txt)+'</div></div>';});
+  return h;
+}
+function contador(txt){const n=palabras(txt);
+  return (n<DES_MIN?"✏️ ":n>DES_MAX?"⚠️ ":"✔ ")+n+" "+L({es:"palabras",va:"paraules"})+" · "+L({es:"recomendado",va:"recomanat"})+" "+DES_MIN+"–"+DES_MAX;}
 
 /* ============ vistas ============ */
 function vistaInicio(){
   return '<div class="portada"><p class="big">📝</p><h2 style="text-align:center">'+L({es:"Examen práctico de la UP03",va:"Examen pràctic de la UP03"})+'</h2>'+
-   '<div class="ayuda">'+L({es:"Impresión, escaneado y reprografía. Tienes <b>45 minutos</b> y <b>7 tareas</b>:",va:"Impressió, escaneig i reprografia. Tens <b>45 minuts</b> i <b>7 tasques</b>:"})+
-   '<ol class="reglas">'+TAREAS.map(t=>'<li>'+t.ico+' '+esc(L(t.n))+' · <b>'+String(t.max).replace(".",",")+'</b> '+(t.max===1?L({es:"punto",va:"punt"}):L({es:"puntos",va:"punts"}))+'</li>').join("")+'</ol>'+
+   '<div class="ayuda">'+L({es:"Impresión, escaneado y reprografía. Tienes <b>1 hora y 30 minutos</b> y <b>8 tareas</b>. La nota es un <b>70 % de la parte práctica</b> (tareas 1 a 7, sobre 10) y un <b>30 % de las preguntas de desarrollo</b> (tarea 8, sobre 10):",va:"Impressió, escaneig i reprografia. Tens <b>1 hora i 30 minuts</b> i <b>8 tasques</b>. La nota és un <b>70 % de la part pràctica</b> (tasques 1 a 7, sobre 10) i un <b>30 % de les preguntes de desenvolupament</b> (tasca 8, sobre 10):"})+
+   '<ol class="reglas">'+TAREAS.map(t=>'<li>'+t.ico+' '+esc(L(t.n))+' · '+ptsTxt(t,true)+'</li>').join("")+'</ol>'+
    '<ul class="reglas"><li>'+L({es:"<b>No verás en ningún momento si está bien o mal, ni la nota</b>: lo corrige el profesorado. Por eso, <b>revisa cada tarea</b> antes de entregar y márcala como revisada.",va:"<b>No veuràs en cap moment si està bé o malament, ni la nota</b>: el corregix el professorat. Per això, <b>revisa cada tasca</b> abans de lliurar i marca-la com a revisada."})+'</li>'+
    '<li>'+L({es:"Puedes hacer las tareas en el orden que quieras y <b>cambiar las respuestas</b> hasta que entregues.",va:"Pots fer les tasques en l'ordre que vulgues i <b>canviar les respostes</b> fins que lliures."})+'</li>'+
    '<li>'+L({es:"En la fotocopiadora y en la impresora, el trabajo cuenta cuando pulsas <b>Inicio</b> o <b>Imprimir</b>. Un encargo sin fallos vale todos sus puntos; con un fallo, la mitad; con dos o más, cero. Lo mismo en el escáner.",va:"En la fotocopiadora i en la impressora, el treball compta quan prems <b>Inici</b> o <b>Imprimix</b>. Un encàrrec sense errors val tots els punts; amb un error, la meitat; amb dos o més, zero. El mateix en l'escàner."})+'</li>'+
-   '<li>'+L({es:"Para aprobar necesitas <b>al menos la mitad de los puntos de la fotocopiadora, la impresión y el escáner</b> (3,25 de 6,5). Si no llegas, la nota máxima es un <b>4</b>.",va:"Per a aprovar necessites <b>almenys la meitat dels punts de la fotocopiadora, la impressió i l'escàner</b> (3,25 de 6,5). Si no hi arribes, la nota màxima és un <b>4</b>."})+'</li>'+
+   '<li>'+L({es:"En las <b>preguntas de desarrollo</b> escribe con tus palabras: <b>no se puede pegar texto</b>.",va:"En les <b>preguntes de desenvolupament</b> escriu amb les teues paraules: <b>no es pot apegar text</b>."})+'</li>'+
    '<li>'+L({es:"En las preguntas de elegir, <b>cada respuesta errónea resta</b>. Si no lo sabes, es mejor dejarla en blanco: pulsa otra vez la respuesta marcada para quitarla.",va:"En les preguntes de triar, <b>cada resposta errònia resta</b>. Si no ho saps, és millor deixar-la en blanc: prem una altra vegada la resposta marcada per a llevar-la."})+'</li>'+
    '<li>'+L({es:"Solo hay <b>un intento</b>. No salgas de esta pestaña: queda registrado.",va:"Només hi ha <b>un intent</b>. No ixes d'esta pestanya: queda registrat."})+'</li></ul></div>'+
    '<p><label><b>'+T("nombre")+'</b><br><input class="txt-g" id="inNombre" value="'+esc(E.nombre)+'" autocomplete="off"></label></p>'+
    '<p><label><b>'+T("codigo")+'</b><br><input class="txt-g" id="inCodigo" inputmode="numeric" autocomplete="off" style="max-width:200px"></label></p>'+
    '<p id="errInicio" class="err"></p><p><button class="btn pri grande" data-act="empezar">▶ '+T("empezar")+'</button></p></div>';
 }
-function cabTarea(t){return '<h2>'+t.ico+' '+(TAREAS.indexOf(t)+1)+'. '+esc(L(t.n))+' <small style="font-size:16px;color:var(--gris)">· '+String(t.max).replace(".",",")+' '+(t.max===1?L({es:"punto",va:"punt"}):L({es:"puntos",va:"punts"}))+'</small></h2><p class="enc-f" style="margin:0 0 8px">'+T("noVeras")+(PRACT.includes(t.id)?'':'<br>➖ '+L({es:"Aquí <b>cada respuesta errónea resta</b>. Si no lo sabes, déjala en blanco (pulsa otra vez la marcada para quitarla).",va:"Ací <b>cada resposta errònia resta</b>. Si no ho saps, deixa-la en blanc (prem una altra vegada la marcada per a llevar-la)."}))+'</p>';}
+function ptsTxt(t,neg){if(t.des)return (neg?'<b>30 %</b> ':'30 % ')+L({es:"de la nota",va:"de la nota"});const n=String(t.max).replace(".",",");return (neg?'<b>'+n+'</b>':n)+' '+(t.max===1?L({es:"punto",va:"punt"}):L({es:"puntos",va:"punts"}));}
+function cabTarea(t){return '<h2>'+t.ico+' '+(TAREAS.indexOf(t)+1)+'. '+esc(L(t.n))+' <small style="font-size:16px;color:var(--gris)">· '+ptsTxt(t)+'</small></h2><p class="enc-f" style="margin:0 0 8px">'+T("noVeras")+(PRACT.includes(t.id)||t.des?'':'<br>➖ '+L({es:"Aquí <b>cada respuesta errónea resta</b>. Si no lo sabes, déjala en blanco (pulsa otra vez la marcada para quitarla).",va:"Ací <b>cada resposta errònia resta</b>. Si no ho saps, deixa-la en blanc (prem una altra vegada la marcada per a llevar-la)."}))+'</p>';}
 function vistaT1(){
   let h=cabTarea(TAREAS[0])+'<div class="ayuda">'+L({es:"Para cada encargo, elige la máquina más adecuada.",va:"Per a cada encàrrec, tria la màquina més adequada."})+'</div>';
   E.ex.t1.forEach((i,k)=>{const r=E.r.t1[k];
@@ -907,7 +962,7 @@ function render(){
   if(E.fase==="inicio"){$("main").innerHTML=vistaInicio()+profLink();return;}
   if(E.fase==="fin"){$("main").innerHTML=vistaFin()+profLink();return;}
   pintarTareas();
-  $("main").innerHTML=[vistaT1,vistaT2,vistaT3,vistaT4,vistaT5,vistaT6,vistaT7][V.tarea]()+cajaRevision(TAREAS[V.tarea]);
+  $("main").innerHTML=[vistaT1,vistaT2,vistaT3,vistaT4,vistaT5,vistaT6,vistaT7,vistaT8][V.tarea]()+cajaRevision(TAREAS[V.tarea]);
   $("pie").innerHTML='<button class="btn" data-act="ant"'+(V.tarea?"":" disabled")+'>'+T("anterior")+'</button>'+
     '<button class="btn pri" data-act="pedir-entrega">'+T("entregar")+'</button>'+
     '<button class="btn" data-act="sig"'+(V.tarea<TAREAS.length-1?"":" disabled")+'>'+T("siguiente")+'</button>';
@@ -971,6 +1026,8 @@ document.addEventListener("click",ev=>{
     if(d.act==="salir-profe"){V.profe=false;render();return;}
     if(d.act==="reiniciar"){if(confirm(L({es:"Se borrará el examen guardado en este ordenador. ¿Seguir?",va:"S'esborrarà l'examen guardat en este ordinador. Continuar?"}))){const l=E.lang;E={lang:l,fase:"inicio",nombre:""};guardar();V.profe=false;render();}return;}
     if(d.act==="csv"){descargaCSV();return;}
+    if(d.desi!==undefined){V.desI=V.desI===+d.desi?null:+d.desi;render();const p=$("panelDes");if(p)p.scrollIntoView({block:"start"});return;}
+    if(d.act==="cerrar-des"){V.desI=null;render();return;}
     if(d.corpdf!==undefined){const c=V.corr[+d.corpdf],p=c.X.nombre.trim().split(/\s+/),norm=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]/g,"");
       bajar(construyePDF(informeCorreccion(c.X,c.C)),"UP03_Correccion_"+norm(p[0])+"_"+norm(p.slice(1).join(""))+".pdf");return;}
     return;
@@ -1025,6 +1082,9 @@ document.addEventListener("click",ev=>{
 });
 document.addEventListener("change",ev=>{
   const t=ev.target;
+  if(t.dataset&&t.dataset.nd!==undefined&&V.profe&&V.desI!=null){const c=V.corr[V.desI],k=+t.dataset.nd;
+    let v=t.value.trim()===""?null:Math.max(0,Math.min(10,+String(t.value).replace(",",".")));if(v!=null&&isNaN(v))v=null;
+    ponNotaDes(c.X,k,v);c.C=corregirDatos(c.X);const y=window.scrollY;render();window.scrollTo(0,y);return;}
   if(t.id==="fPdf"&&V.profe){Promise.all([...t.files].map(leerPDF)).then(l=>{V.corr=(V.corr||[]).concat(l);render();});return;}
   if(E.fase!=="examen")return;
   const D=E.r.t3d?E.r.t3d[V.sub]:null;
@@ -1038,7 +1098,15 @@ document.addEventListener("input",ev=>{
     const r=t.closest(".dlg").querySelector('[data-drad="paginas"]');if(r)r.checked=D.modo==="paginas";
     $("prevImp").innerHTML=previsualizacion(E.ex.t3[V.sub],D);}
   if(t.id==="tNombre")V.nombreTmp=t.value;
+  if(t.dataset.des!==undefined){const k=+t.dataset.des;E.r.t8[k]=t.value;guardar();
+    const c=$("cont"+k);if(c)c.textContent=contador(t.value);t.closest(".item").classList.toggle("resp",palabras(t.value)>=DES_MIN);pintarTareas();}
 });
+/* en las preguntas de desarrollo no se puede pegar ni arrastrar texto: queda registrado el intento */
+["paste","drop"].forEach(tipo=>document.addEventListener(tipo,ev=>{
+  const t=ev.target;if(!t||!t.dataset||t.dataset.des===undefined||E.fase!=="examen")return;
+  ev.preventDefault();E.pegados=(E.pegados||0)+1;guardar();
+  const c=$("cont"+t.dataset.des);if(c)c.innerHTML='<span class="aviso-pegar">🚫 '+L({es:"No se puede pegar texto: escríbelo tú. (Queda registrado.)",va:"No es pot apegar text: escriu-lo tu. (Queda registrat.)"})+'</span>';
+},true));
 
 /* ============ PDF ============ */
 function cp1252(s){
@@ -1081,8 +1149,10 @@ const coma=n=>String(n).replace(".",",");
 function cabeceraInforme(t,X){
   t("Alumno/a: "+X.nombre,12,true);
   t("Inicio: "+ahora(X.ini)+" · Entrega: "+ahora(X.fin)+(X.porTiempo?" (automática: se acabó el tiempo)":"")+" · Tiempo usado: "+mmss((X.fin-X.ini)/1000),10);
-  t("Idioma de la interfaz: "+(X.lang==="va"?"valenciano":"castellano")+" · Salidas de la pestaña: "+(X.salidas||0)+" · Recargas de la página: "+(X.recargas||0),10);t("");
+  t("Idioma de la interfaz: "+(X.lang==="va"?"valenciano":"castellano")+" · Salidas de la pestaña: "+(X.salidas||0)+" · Recargas de la página: "+(X.recargas||0)+" · Intentos de pegar texto: "+(X.pegados||0),10);t("");
 }
+/* texto escrito por el alumnado: respeta los saltos de párrafo */
+function textoLargo(t,txt,sang){String(txt).replace(/\r/g,"").split("\n").forEach(p=>t(p.trim()===""?"":p,10,false,sang+2));}
 /* PDF que descarga el alumnado: solo sus respuestas, sin corrección ni nota */
 function informeAlumno(){
   const Lx=[],canon=[];const t=(x,s,b,i)=>{Lx.push({t:x,s,b,i});canon.push(x);};
@@ -1095,6 +1165,8 @@ function informeAlumno(){
       if(d.ch){t("Encargo "+(k+1)+": "+d.q,10,true,2);if(!d.ch.length)t(d.r,10,false,4);d.ch.forEach(c=>t(c[0],10,false,4));}
       else t(d.q+" -> "+d.r,10,false,2);
     });t("");});
+  t("8. Preguntas de desarrollo"+(revisada("t8")?" · revisada":" · sin marcar como revisada"),12,true);
+  C.des.forEach((d,k)=>{t("Pregunta "+(k+1)+": "+d.q,10,true,2);textoLargo(t,d.txt||"(sin responder)",2);t("("+d.pal+" palabras)",9,false,2);t("");});
   t("El examen lo corrige el profesorado.",10);
   t("Código de comprobación: "+hash(canon.join("|")),9,true);
   return Lx;
@@ -1104,8 +1176,9 @@ function informeCorreccion(X,C){
   const Lx=[];const t=(x,s,b,i)=>{Lx.push({t:x,s,b,i});};
   t("CORRECCIÓN · Examen práctico · UP03",14,true);t("");
   cabeceraInforme(t,X);
-  t("NOTA: "+coma(C.nota)+" / 10",16,true);
-  t("Simuladores (fotocopiadora, impresión y escáner): "+coma(C.prPts)+" / "+coma(C.prMax)+(C.topada?" -> no llega a la mitad: la nota se limita a "+TOPE+" (suma de tareas: "+coma(C.suma)+")":""),11,C.topada);
+  t("NOTA: "+(C.nota==null?"pendiente (faltan notas de desarrollo)":coma(C.nota)+" / 10"),16,true);
+  t("Parte práctica (tareas 1-7): "+coma(C.P)+" / 10 · 70 %",11,true);
+  t("Preguntas de desarrollo (tarea 8): "+(C.D==null?"pendiente":coma(C.D)+" / 10")+" · 30 %",11,true);
   t("En las preguntas de elegir, cada respuesta errónea resta la probabilidad de acertar al azar; en blanco no resta.",10,false);
   C.res.forEach(r=>t(r.n+" ("+r.ce+"): "+coma(r.pts)+" / "+coma(r.max),11,false,2));t("");
   C.res.forEach((r,ti)=>{
@@ -1117,10 +1190,13 @@ function informeCorreccion(X,C){
         t("Encargo "+(k+1)+": "+(d.ch.length?d.ch.filter(c=>!c[1]).length+" fallo(s) -> ":"")+Math.round(d.fr*100)+" % de la puntuación"+(d.ch.length&&r.id!=="t4"?" (sin fallos 100 %, un fallo 50 %, dos o más 0 %)":""),10,false,4);}
       else t((d.ok?"[OK] ":"[X] ")+d.q+" -> "+d.r+(d.ok?"":"  (correcto: "+d.sol+")"),10,false,2);
     });t("");});
+  t("8. Preguntas de desarrollo · "+(C.D==null?"pendiente":coma(C.D)+" / 10"),12,true);
+  C.des.forEach((d,k)=>{t("Pregunta "+(k+1)+": "+d.q+" · nota: "+(d.n==null?"sin poner":coma(d.n)+" / 10"),10,true,2);
+    textoLargo(t,d.txt||"(sin responder)",2);t("("+d.pal+" palabras)",9,false,2);t("Claves orientativas: "+d.c,9,false,4);t("");});
   return Lx;
 }
 function datosOcultos(){
-  const j=JSON.stringify({v:1,nombre:E.nombre,ini:E.ini,fin:E.fin,porTiempo:E.porTiempo,salidas:E.salidas||0,recargas:E.recargas||0,lang:E.lang,rev:E.rev||{},ex:E.ex,r:E.r});
+  const j=JSON.stringify({v:1,nombre:E.nombre,ini:E.ini,fin:E.fin,porTiempo:E.porTiempo,salidas:E.salidas||0,recargas:E.recargas||0,pegados:E.pegados||0,lang:E.lang,rev:E.rev||{},ex:E.ex,r:E.r});
   return "EXUP03 "+hash(j+CODIGO_PROFE)+" "+btoa(unescape(encodeURIComponent(j)));
 }
 function bajar(bytes,nombre){
@@ -1131,7 +1207,11 @@ function bajar(bytes,nombre){
 function descargaPDF(){bajar(construyePDF(informeAlumno(),datosOcultos()),nombrePDF());}
 
 /* ============ modo profesorado ============ */
-function corregirDatos(X){const g=E;E=Object.assign({},X);try{return corregir();}finally{E=g;}}
+const KEYND="examen-up03-notas-desarrollo";
+const idAl=X=>hash(String(X.nombre)+"|"+X.ini);
+function notasDes(){try{return JSON.parse(localStorage.getItem(KEYND))||{};}catch(e){return {};}}
+function ponNotaDes(X,k,v){const t=notasDes(),id=idAl(X);t[id]=t[id]||[];t[id][k]=v;try{localStorage.setItem(KEYND,JSON.stringify(t));}catch(e){}}
+function corregirDatos(X){const g=E;E=Object.assign({},X);try{return corregir(notasDes()[idAl(X)]);}finally{E=g;}}
 function leerPDF(file){
   return file.arrayBuffer().then(buf=>{
     const txt=new TextDecoder("latin1").decode(buf),m=txt.match(/%EXUP03 ([0-9A-F]{8}) ([A-Za-z0-9+\/=]+)/);
@@ -1146,27 +1226,41 @@ function vistaProfe(){
     '<div class="ayuda">'+L({es:"Selecciona los PDF que ha entregado el alumnado (puedes elegir varios a la vez). Se corrigen aquí, en tu navegador: no se envía nada.",va:"Selecciona els PDF que ha lliurat l'alumnat (pots triar-ne diversos alhora). Es corregixen ací, en el teu navegador: no s'envia res."})+'</div>'+
     '<p><input type="file" id="fPdf" accept=".pdf,application/pdf" multiple></p>';
   if(V.corr&&V.corr.length){
-    h+='<table class="res"><tr><th>'+L({es:"Archivo / alumno",va:"Fitxer / alumne"})+'</th><th>Nota</th>'+TAREAS.map((t,i)=>'<th>'+(i+1)+'</th>').join("")+'<th>'+L({es:"Tiempo",va:"Temps"})+'</th><th>'+L({es:"Salidas",va:"Eixides"})+'</th><th>'+L({es:"Recargas",va:"Recàrregues"})+'</th><th></th></tr>';
+    h+='<table class="res"><tr><th>'+L({es:"Archivo / alumno",va:"Fitxer / alumne"})+'</th><th>Nota</th><th>'+L({es:"Práctica",va:"Pràctica"})+'</th>'+PRACTICA().map((t,i)=>'<th>'+(i+1)+'</th>').join("")+'<th>'+L({es:"Desarr.",va:"Desenv."})+'</th>'+'<th>'+L({es:"Tiempo",va:"Temps"})+'</th><th>'+L({es:"Salidas",va:"Eixides"})+'</th><th>'+L({es:"Recargas",va:"Recàrregues"})+'</th><th></th></tr>';
     V.corr.forEach((c,i)=>{
-      if(c.error){h+='<tr><td>'+esc(c.archivo)+'</td><td colspan="'+(TAREAS.length+5)+'" class="err">'+esc(c.error)+'</td></tr>';return;}
-      h+='<tr><td><b>'+esc(c.X.nombre)+'</b><br><small>'+esc(c.archivo)+(c.firma?'':' · <span class="err">⚠️ '+L({es:"datos modificados",va:"dades modificades"})+'</span>')+(c.X.porTiempo?' · ⏰':'')+'</small></td><td><b>'+coma(c.C.nota)+'</b>'+(c.C.topada?'<br><small title="'+L({es:"No llega a la mitad en los simuladores",va:"No arriba a la meitat en els simuladors"})+'">🔒 '+L({es:"tope",va:"límit"})+' ('+coma(c.C.suma)+')</small>':'')+'</td>'+
-        c.C.res.map(r=>'<td>'+coma(r.pts)+'</td>').join("")+'<td>'+mmss((c.X.fin-c.X.ini)/1000)+'</td><td>'+c.X.salidas+'</td><td>'+c.X.recargas+'</td>'+
+      if(c.error){h+='<tr><td>'+esc(c.archivo)+'</td><td colspan="'+(TAREAS.length+6)+'" class="err">'+esc(c.error)+'</td></tr>';return;}
+      h+='<tr><td><b>'+esc(c.X.nombre)+'</b><br><small>'+esc(c.archivo)+(c.firma?'':' · <span class="err">⚠️ '+L({es:"datos modificados",va:"dades modificades"})+'</span>')+(c.X.porTiempo?' · ⏰':'')+'</small></td><td><b>'+(c.C.nota==null?'<span title="'+L({es:"Falta poner las notas de desarrollo",va:"Falta posar les notes de desenvolupament"})+'">⏳</span>':coma(c.C.nota))+'</b></td><td>'+coma(c.C.P)+'</td>'+
+        c.C.res.map(r=>'<td>'+coma(r.pts)+'</td>').join("")+'<td><button class="chip'+(V.desI===i?" sel":"")+'" data-desi="'+i+'">✍️ '+(c.C.D==null?L({es:"Corregir",va:"Corregir"}):coma(c.C.D))+'</button></td>'+'<td>'+mmss((c.X.fin-c.X.ini)/1000)+'</td><td>'+c.X.salidas+'</td><td>'+c.X.recargas+'</td>'+
         '<td><button class="chip" data-corpdf="'+i+'">⬇️ '+L({es:"Corrección",va:"Correcció"})+'</button></td></tr>';});
-    h+='</table><p><button class="btn" data-act="csv">⬇️ '+L({es:"Descargar las notas (CSV)",va:"Descarrega les notes (CSV)"})+'</button></p>';
+    h+='</table>';
+    if(V.desI!=null&&V.corr[V.desI]&&!V.corr[V.desI].error)h+=panelDes(V.desI);
+    h+='<p><button class="btn" data-act="csv">⬇️ '+L({es:"Descargar las notas (CSV)",va:"Descarrega les notes (CSV)"})+'</button></p>';
   }
   h+='<hr style="border:none;border-top:2px solid var(--borde);margin:20px 0"><p><button class="btn" data-act="reiniciar">🗑️ '+L({es:"Reiniciar el examen en este ordenador",va:"Reinicia l'examen en este ordinador"})+'</button> <button class="btn" data-act="salir-profe">'+L({es:"Salir del modo profesorado",va:"Ix del mode professorat"})+'</button></p>';
   return h;
 }
+function panelDes(i){
+  const c=V.corr[i];
+  let h='<div class="dpanel" id="panelDes"><h3>✍️ '+L({es:"Preguntas de desarrollo de ",va:"Preguntes de desenvolupament de "})+esc(c.X.nombre)+'</h3>'+
+    '<p class="enc-f">'+L({es:"Pon una nota de 0 a 10 a cada respuesta. Se guarda en este navegador. Intentos de pegar texto: ",va:"Posa una nota de 0 a 10 a cada resposta. Es guarda en este navegador. Intents d'apegar text: "})+'<b>'+(c.X.pegados||0)+'</b></p>';
+  c.C.des.forEach((d,k)=>{
+    h+='<div style="margin:14px 0"><b>'+(k+1)+'. '+esc(d.q)+'</b><div class="resp-al">'+(d.txt?esc(d.txt):'<i>'+L({es:"(sin responder)",va:"(sense respondre)"})+'</i>')+'</div>'+
+      '<div class="enc-f">'+d.pal+' '+L({es:"palabras",va:"paraules"})+' · <b>'+L({es:"Claves orientativas",va:"Claus orientatives"})+':</b> '+esc(d.c)+'</div>'+
+      '<p style="margin:6px 0"><label><b>Nota</b> <input type="text" inputmode="decimal" autocomplete="off" class="nd" data-nd="'+k+'" value="'+(d.n==null?"":coma(d.n))+'"> / 10</label></p></div>';});
+  return h+'<p><b>'+L({es:"Media de desarrollo",va:"Mitjana de desenvolupament"})+':</b> '+(c.C.D==null?'—':coma(c.C.D))+' · <b>'+L({es:"Nota final",va:"Nota final"})+':</b> '+(c.C.nota==null?'—':coma(c.C.nota))+'</p><p><button class="btn" data-act="cerrar-des">'+L({es:"Cerrar",va:"Tanca"})+'</button></p></div>';
+}
 function descargaCSV(){
-  const filas=[["Alumno","Nota"].concat(TAREAS.map(t=>t.n.es)).concat(["Tiempo","Salidas","Recargas","Entrega automática","Datos íntegros","Archivo"])];
-  V.corr.filter(c=>!c.error).forEach(c=>filas.push([c.X.nombre,coma(c.C.nota)].concat(c.C.res.map(r=>coma(r.pts))).concat([mmss((c.X.fin-c.X.ini)/1000),c.X.salidas,c.X.recargas,c.X.porTiempo?"sí":"no",c.firma?"sí":"NO",c.archivo])));
+  const filas=[["Alumno","Nota","Parte práctica (/10)","Desarrollo (/10)"].concat(PRACTICA().map(t=>t.n.es)).concat(["Desarrollo 1","Desarrollo 2","Desarrollo 3","Tiempo","Salidas","Recargas","Intentos de pegar","Entrega automática","Datos íntegros","Archivo"])];
+  V.corr.filter(c=>!c.error).forEach(c=>filas.push([c.X.nombre,c.C.nota==null?"pendiente":coma(c.C.nota),coma(c.C.P),c.C.D==null?"pendiente":coma(c.C.D)].concat(c.C.res.map(r=>coma(r.pts))).concat(c.C.des.map(d=>d.n==null?"":coma(d.n))).concat([mmss((c.X.fin-c.X.ini)/1000),c.X.salidas,c.X.recargas,c.X.pegados||0,c.X.porTiempo?"sí":"no",c.firma?"sí":"NO",c.archivo])));
   const csv="\ufeff"+filas.map(f=>f.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(";")).join("\r\n");
   const url=URL.createObjectURL(new Blob([csv],{type:"text/csv"})),a=document.createElement("a");a.href=url;a.download="UP03_Examen_Practico_notas.csv";document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},500);
 }
 
 /* ============ arranque ============ */
+if(E.ex&&!E.ex.t8){E.ex.t8=baraja(rango(0,DES.length-1)).slice(0,3);}
+if(E.r&&!E.r.t8){E.r.t8={};}
 if(E.fase==="examen"){E.recargas=(E.recargas||0)+1;guardar();if(restante()<=0)entregar(true);else RELOJ=setInterval(tic,1000);}
-window.__ex={PIEZAS7,E:()=>E,V:()=>V,render:()=>render(),leerPDF,corregir,revisada,M1,CONS,INCID,CASOS,chequeosCopia,chequeosImp};
+window.__ex={DES,notasDes,PIEZAS7,E:()=>E,V:()=>V,render:()=>render(),leerPDF,corregir,revisada,M1,CONS,INCID,CASOS,chequeosCopia,chequeosImp};
 render();
 </script>
 </body>
