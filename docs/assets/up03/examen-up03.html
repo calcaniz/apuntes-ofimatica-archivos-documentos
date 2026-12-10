@@ -606,7 +606,7 @@ function crearExamen(){
     t5:{inc:inc.map(i=>({i,ord:baraja([0,1,2,3])})),def:baraja(rango(0,CASOS.length-1)).slice(0,2).map(i=>({i,oc:baraja([0,1,2,3]),os:baraja([0,1,2,3])}))},
     t6:baraja(rango(0,CONS.length-1)).slice(0,5),
     t7:{p:baraja(Object.keys(PARTES7)).slice(0,5),e:baraja(EQ7_OPS).slice(0,4),u:baraja(rango(0,PIEZAS7.length-1)).slice(0,5)},
-    t8:baraja(rango(0,DES.length-1)).slice(0,3)
+    t8:preguntasDes()
   };
 }
 function respVacia(){
@@ -767,8 +767,15 @@ const DES=[
  {q:{es:"Explica las partes principales de una fotocopiadora y para qué sirve cada una (al menos cuatro).",va:"Explica les parts principals d'una fotocopiadora i per a què servix cada una (almenys quatre)."},
   c:"Cristal de exposición/tapa · alimentador de originales · panel de control · bandejas de papel y bypass · tóner · tambor · fusor (fija el tóner, quema) · bandeja de salida · unidad de acabado."},
  {q:{es:"Antes de entregar un trabajo de reprografía, ¿qué comprobaciones haces en el control final? Explica al menos cuatro.",va:"Abans d'entregar un treball de reprografia, quines comprovacions fas en el control final? Explica'n almenys quatre."},
-  c:"Número de copias · páginas completas y en orden · calidad (ni clara ni oscura, sin manchas) · caras y orientación · grapado/acabado · tamaño de papel · recoger originales · dejar la máquina preparada."}
+  c:"Número de copias · páginas completas y en orden · calidad (ni clara ni oscura, sin manchas) · caras y orientación · grapado/acabado · tamaño de papel · recoger originales · dejar la máquina preparada."},
+ /* 12 y 13: preguntas fijas (salen a todo el grupo como 1.ª y 2.ª) */
+ {q:{es:"Caso práctico. Una familia quiere comprar una impresora para casa. Imprimirá pocas páginas al mes, pero necesita imprimir en color: fotos, trabajos del instituto con dibujos y alguna entrada para un concierto. ¿Qué tipo de impresora le recomiendas? Explica por qué es la más adecuada para este caso y por qué no elegirías otro tipo. Y si en lugar de eso necesitara imprimir muchas copias solo de texto, ¿qué tipo de impresora sería más económica? ¿Por qué?",va:"Cas pràctic. Una família vol comprar una impressora per a casa. Imprimirà poques pàgines al mes, però necessita imprimir en color: fotos, treballs de l'institut amb dibuixos i alguna entrada per a un concert. Quin tipus d'impressora li recomanes? Explica per què és la més adequada per a este cas i per què no triaries un altre tipus. I si en lloc d'això necessitara imprimir moltes còpies només de text, quin tipus d'impressora seria més econòmica? Per què?"},
+  c:"Recomienda inyección de tinta: imprime en color y fotos con buena calidad, es barata de comprar y adecuada para pocas copias. Láser: usa tóner, rápida y barata por página cuando se imprime mucho, sobre todo texto en blanco y negro; la láser en color es cara. Puede mencionar que la tinta se seca si no se usa o que los cartuchos son caros. Justifica con los datos del caso. Si no nombra la inyección de tinta, la respuesta no es correcta. Ampliación (muchas copias solo de texto): láser, porque el tóner rinde muchas más páginas, el coste por página es más bajo y es más rápida."},
+ {q:{es:"Explica las normas de seguridad que debes seguir al usar una fotocopiadora o una impresora láser: la electricidad, las partes de dentro de la máquina, el tóner y otros riesgos. Indica al menos cuatro normas y por qué son importantes.",va:"Explica les normes de seguretat que has de seguir en usar una fotocopiadora o una impressora làser: l'electricitat, les parts de dins de la màquina, el tòner i altres riscos. Indica almenys quatre normes i per què són importants."},
+  c:"No abrir ni tocar el interior con la máquina enchufada; desenchufar tirando del conector, nunca con las manos mojadas · no tocar el fusor (quema) · tóner: no mezclarlo con agua ni usar agua caliente, no soplarlo ni levantar el polvo, no acercarlo al calor, guantes, avisar si se derrama · calzado de seguridad al mover cajas de papel o equipos y pedir ayuda con el peso · cables y regletas en buen estado · ventilación · no mirar la luz del escáner · ante humo, chispas u olor, desconectar si es seguro y avisar."}
 ];
+const DES_FIJAS=[12,13],DES_FUERA=[1]; /* la 1 (láser/tinta) la sustituye el caso práctico */
+function preguntasDes(){const pool=rango(0,DES.length-1).filter(i=>!DES_FIJAS.includes(i)&&!DES_FUERA.includes(i));return DES_FIJAS.concat(baraja(pool).slice(0,1));}
 const palabras=s=>(String(s||"").trim().match(/\S+/g)||[]).length;
 function vistaT8(){
   const R=E.r.t8;
@@ -1257,7 +1264,7 @@ function descargaCSV(){
 }
 
 /* ============ arranque ============ */
-if(E.ex&&!E.ex.t8){E.ex.t8=baraja(rango(0,DES.length-1)).slice(0,3);}
+if(E.ex&&!E.ex.t8){E.ex.t8=preguntasDes();}
 if(E.r&&!E.r.t8){E.r.t8={};}
 if(E.fase==="examen"){E.recargas=(E.recargas||0)+1;guardar();if(restante()<=0)entregar(true);else RELOJ=setInterval(tic,1000);}
 window.__ex={DES,notasDes,PIEZAS7,E:()=>E,V:()=>V,render:()=>render(),leerPDF,corregir,revisada,M1,CONS,INCID,CASOS,chequeosCopia,chequeosImp};
