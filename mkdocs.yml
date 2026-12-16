@@ -59,77 +59,106 @@ nav:
   - Inicio: index.md
   - UP01:
       - 1. Introducción: up01/01-index.md
-      - 2. Archivos, carpetas y extensiones: up01/02-archivos-carpetas.md
-      - 3. Operaciones con archivos: up01/03-operaciones-archivos.md
-      - 4. S01.01: up01/s01-01.md
-      - 5. Guardar y abrir documentos: up01/04-guardar-abrir.md
-      - 6. Seguridad, integridad y confidencialidad: up01/05-seguridad.md
-      - 7. S01.02: up01/s01-02.md
-      - 8. El procesador de textos Writer: up01/06-writer.md
-      - 9. Escribir y corregir textos: up01/07-escribir-corregir.md
-      - 10. S01.03: up01/s01-03.md
-      - 11. Formato del texto: up01/08-formato-texto.md
-      - 12. S01.04: up01/s01-04.md
-      - 13. Configurar la página: up01/09-configurar-pagina.md
-      - 14. Insertar imágenes: up01/10-imagenes.md
-      - 15. S01.05: up01/s01-05.md
-      - 16. Crear tablas: up01/11-tablas.md
-      - 17. S01.06: up01/s01-06.md
-      - 18. Resumen y preguntas finales: up01/12-resumen.md
+      - "Sesión 1 · Organizamos la carpeta del proyecto":
+          - 2. Archivos, carpetas y extensiones: up01/02-archivos-carpetas.md
+          - 3. Operaciones con archivos: up01/03-operaciones-archivos.md
+          - 4. S01.01: up01/s01-01.md
+      - "Sesión 2 · Guardamos y protegemos los datos del evento":
+          - 5. Guardar y abrir documentos: up01/04-guardar-abrir.md
+          - 6. Seguridad, integridad y confidencialidad: up01/05-seguridad.md
+          - 7. S01.02: up01/s01-02.md
+      - "Sesión 3 · Escribimos la invitación":
+          - 8. El procesador de textos Writer: up01/06-writer.md
+          - 9. Escribir y corregir textos: up01/07-escribir-corregir.md
+          - 10. S01.03: up01/s01-03.md
+      - "Sesión 4 · Damos formato a la invitación":
+          - 11. Formato del texto: up01/08-formato-texto.md
+          - 12. S01.04: up01/s01-04.md
+      - "Sesión 5 · Preparamos el cartel":
+          - 13. Configurar la página: up01/09-configurar-pagina.md
+          - 14. Insertar imágenes: up01/10-imagenes.md
+          - 15. S01.05: up01/s01-05.md
+      - "Sesión 6 · Creamos el horario":
+          - 16. Crear tablas: up01/11-tablas.md
+          - 17. S01.06: up01/s01-06.md
+      - "Repaso de la unidad":
+          - 18. Resumen y preguntas finales: up01/12-resumen.md
   - UP02:
       - 1. Introducción: up02/01-index.md
-      - 2. Modificar la estructura de una tabla: up02/02-estructura-tablas.md
-      - 3. S02.01: up02/s02-01.md
-      - 4. Dar formato a una tabla: up02/03-formato-tablas.md
-      - 5. S02.02: up02/s02-02.md
-      - 6. Colocar imágenes: up02/04-imagenes.md
-      - 7. S02.03: up02/s02-03.md
-      - 8. Revisar y corregir un documento: up02/05-revisar-corregir.md
-      - 9. Plantillas: up02/06-plantillas.md
-      - 10. S02.04: up02/s02-04.md
-      - 11. Un documento completo: up02/07-documento-completo.md
-      - 12. Preparar la impresión: up02/08-preparar-impresion.md
-      - 13. Imprimir, exportar a PDF y conservar: up02/09-imprimir-pdf.md
-      - 14. S02.05: up02/s02-05.md
-      - 15. Resumen y preguntas finales: up02/10-resumen.md
+      - "Sesión 1 · Ampliamos la tabla del programa":
+          - 2. Modificar la estructura de una tabla: up02/02-estructura-tablas.md
+          - 3. S02.01: up02/s02-01.md
+      - "Sesión 2 · Damos formato a la tabla":
+          - 4. Dar formato a una tabla: up02/03-formato-tablas.md
+          - 5. S02.02: up02/s02-02.md
+      - "Sesión 3 · Colocamos las imágenes del programa":
+          - 6. Colocar imágenes: up02/04-imagenes.md
+          - 7. S02.03: up02/s02-03.md
+      - "Sesión 4 · Revisamos el texto y usamos una plantilla":
+          - 8. Revisar y corregir un documento: up02/05-revisar-corregir.md
+          - 9. Plantillas: up02/06-plantillas.md
+          - 10. S02.04: up02/s02-04.md
+      - "Sesión 5 · Imprimimos y exportamos el programa":
+          - 11. Un documento completo: up02/07-documento-completo.md
+          - 12. Preparar la impresión: up02/08-preparar-impresion.md
+          - 13. Imprimir, exportar a PDF y conservar: up02/09-imprimir-pdf.md
+          - 14. S02.05: up02/s02-05.md
+      - "Repaso de la unidad":
+          - 15. Resumen y preguntas finales: up02/10-resumen.md
   - UP03:
       - 1. Introducción: up03/01-introduccion.md
-      - 2. Equipos de reproducción de documentos: up03/02-equipos-reproduccion.md
-      - 3. S03.01: up03/03-s03-01.md
-      - 4. La fotocopiadora: up03/04-fotocopiadora.md
-      - 5. S03.02: up03/05-s03-02.md
-      - 6. Impresora: up03/06-impresora.md
-      - 7. S03.03: up03/07-s03-03.md
-      - 8. Escáner: up03/08-escaner.md
-      - 9. S03.04: up03/09-s03-04.md
-      - 10. Reproducción de documentos: up03/10-reproduccion-documentos.md
-      - 11. S03.05: up03/11-s03-05.md
-      - 12. Seguridad, salud y medioambiente en las operaciones de reprografía: up03/12-seguridad.md
-      - 13. S03.06: up03/13-s03-06.md
-      - 14. S03.07: up03/14-s03-07.md
-      - 15. S03.08: up03/15-s03-08.md
-      - 16. S03.09: up03/16-s03-09.md
-      - 17. S03.10: up03/17-s03-10.md
+      - "Sesión 1 · De Gutenberg a la fotocopiadora":
+          - 2. Equipos de reproducción de documentos: up03/02-equipos-reproduccion.md
+          - 3. S03.01: up03/03-s03-01.md
+      - "Sesión 2 · Encargo de fotocopias":
+          - 4. La fotocopiadora: up03/04-fotocopiadora.md
+          - 5. S03.02: up03/05-s03-02.md
+      - "Sesión 3 · Preparación e impresión de un documento":
+          - 6. Impresora: up03/06-impresora.md
+          - 7. S03.03: up03/07-s03-03.md
+      - "Sesión 4 · Digitalización de un documento":
+          - 8. Escáner: up03/08-escaner.md
+          - 9. S03.04: up03/09-s03-04.md
+      - "Sesión 5 · Encargo de reproducción":
+          - 10. Reproducción de documentos: up03/10-reproduccion-documentos.md
+          - 11. S03.05: up03/11-s03-05.md
+      - "Sesión 6 · Inspección de seguridad":
+          - 12. Seguridad, salud y medioambiente en las operaciones de reprografía: up03/12-seguridad.md
+          - 13. S03.06: up03/13-s03-06.md
+      - "Sesiones 7 a 9 · Mantenimiento de los equipos":
+          - 14. S03.07: up03/14-s03-07.md
+          - 15. S03.08: up03/15-s03-08.md
+          - 16. S03.09: up03/16-s03-09.md
+      - "Sesión 10 · La copistería del instituto":
+          - 17. S03.10: up03/17-s03-10.md
   - UP04:
       - 1. Introducción: up04/01-index.md
-      - 2. ¿Qué es una hoja de cálculo?: up04/02-introduccion.md
-      - 3. Primeros pasos con LibreOffice Calc: up04/03-entorno-calc.md
-      - 4. Trabajar con el ordenador de forma saludable: up04/04-ergonomia.md
-      - 5. S04.01: up04/s04-01.md
-      - 6. Filas, columnas, celdas y rangos: up04/05-celdas-rangos.md
-      - 7. Introducir, modificar y copiar datos: up04/06-introducir-datos.md
-      - 8. S04.02: up04/s04-02.md
-      - 9. Introducir datos con periféricos y aplicaciones: up04/07-perifericos.md
-      - 10. S04.03: up04/s04-03.md
-      - 11. Formato de datos y celdas: up04/08-formato.md
-      - 12. S04.04: up04/s04-04.md
-      - 13. Fórmulas y operadores: up04/09-formulas.md
-      - 14. S04.05: up04/s04-05.md
-      - 15. Copiar fórmulas y utilizar referencias: up04/10-referencias.md
-      - 16. Funciones básicas: up04/11-funciones.md
-      - 17. S04.06: up04/s04-06.md
-      - 18. Dar formato para comprender los datos: up04/12-formato-condicional.md
-      - 19. Revisar, imprimir y exportar: up04/13-revisar-exportar.md
-      - 20. Conclusión del proyecto: up04/14-conclusion.md
-      - 21. S04.07: up04/s04-07.md
-      - 22. Resumen y preguntas finales: up04/15-resumen.md
+      - "Sesión 1 · Abrimos el kiosco":
+          - 2. ¿Qué es una hoja de cálculo?: up04/02-introduccion.md
+          - 3. Primeros pasos con LibreOffice Calc: up04/03-entorno-calc.md
+          - 4. Trabajar con el ordenador de forma saludable: up04/04-ergonomia.md
+          - 5. S04.01: up04/s04-01.md
+      - "Sesión 2 · El catálogo de productos":
+          - 6. Filas, columnas, celdas y rangos: up04/05-celdas-rangos.md
+          - 7. Introducir, modificar y copiar datos: up04/06-introducir-datos.md
+          - 8. S04.02: up04/s04-02.md
+      - "Sesión 3 · Códigos, logotipo y proveedor":
+          - 9. Introducir datos con periféricos y aplicaciones: up04/07-perifericos.md
+          - 10. S04.03: up04/s04-03.md
+      - "Sesión 4 · Que se entienda":
+          - 11. Formato de datos y celdas: up04/08-formato.md
+          - 12. S04.04: up04/s04-04.md
+      - "Sesión 5 · Cuánto gastamos y cuánto ganamos":
+          - 13. Fórmulas y operadores: up04/09-formulas.md
+          - 14. S04.05: up04/s04-05.md
+      - "Sesión 6 · Fórmulas que se copian solas":
+          - 15. Copiar fórmulas y utilizar referencias: up04/10-referencias.md
+          - 16. Funciones básicas: up04/11-funciones.md
+          - 17. S04.06: up04/s04-06.md
+      - "Sesión 7 · ¿Abrimos el kiosco?":
+          - 18. Dar formato para comprender los datos: up04/12-formato-condicional.md
+          - 19. Revisar, imprimir y exportar: up04/13-revisar-exportar.md
+          - 20. Conclusión del proyecto: up04/14-conclusion.md
+          - 21. S04.07: up04/s04-07.md
+      - "Repaso de la unidad":
+          - 22. Resumen y preguntas finales: up04/15-resumen.md
