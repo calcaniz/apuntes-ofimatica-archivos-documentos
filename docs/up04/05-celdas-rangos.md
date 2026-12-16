@@ -41,12 +41,12 @@ Podemos seleccionar:
 
 Las pestañas de la parte inferior permiten:
 
-- crear una hoja nueva;
-- cambiar el nombre de una hoja;
-- mover o copiar una hoja;
-- eliminar una hoja que ya no necesitemos.
+- **crear** una hoja nueva, con el botón **+**;
+- **cambiar el nombre**, con doble clic sobre la pestaña;
+- **cambiar el orden**, arrastrando la pestaña;
+- **eliminar** o **copiar** una hoja, con el botón derecho del ratón.
 
-Utilizaremos nombres breves y claros: **Productos**, **Compras**, **Ventas** y **Resumen**.
+Utilizaremos nombres breves y claros, como **Investigación**, **Productos**, **Compras**, **Ventas** y **Resumen**.
 
 ## Comprueba que lo has entendido
 

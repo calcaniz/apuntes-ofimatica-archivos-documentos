@@ -16,7 +16,7 @@ En Calc se configura desde **Format > Condicional**. Podemos utilizarlo para:
 - aplicar una escala de colores.
 
 !!! ejemplo "Alerta de existencias"
-    Podemos aplicar un fondo rojo a las celdas de stock final que sean inferiores a 5. Si el valor cambia, el color se actualiza automáticamente.
+    Podemos aplicar un fondo rojo a las celdas de la columna **Quedan** que sean menores que 5. Si el valor cambia, el color se actualiza automáticamente.
 
 El formato condicional no cambia el valor de la celda. Solo modifica su apariencia.
 

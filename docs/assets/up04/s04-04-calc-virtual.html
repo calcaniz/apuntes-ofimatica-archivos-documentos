@@ -248,7 +248,7 @@ function calc(op){
   h+='<div class="c-menu">'+MENUS.map(function(m){return '<span'+(op.menus&&op.menus.indexOf(m)>=0?' data-menu="'+m+'"':"")+(op.menu===m?' class="abierto"':"")+'>'+m+'</span>';}).join("")+'</div>';
   if(op.desp)h+=op.desp;
   h+='<div class="c-tool"><i>💾</i><i>↶</i><i>↷</i><i class="sep"></i>'+
-     '<i data-b="clon" title="Clona el format"'+(op.clon?' class="on"':"")+'>🖌</i><i class="sep"></i>'+
+     '<i data-b="clon" title="Clona la formatació"'+(op.clon?' class="on"':"")+'>🖌</i><i class="sep"></i>'+
      '<i data-b="neg" title="Negreta" style="font-weight:700">N</i><i style="font-style:italic">I</i><i style="text-decoration:underline">S</i><i class="sep"></i>'+
      '<i data-b="cen" title="Centra horitzontalment">≡</i><i data-b="fons" title="Color de fons">🎨</i><i data-b="vores" title="Vores">▦</i><i class="sep"></i>'+
      '<i data-b="eur" title="Format de moneda">€</i><i>%</i><i>0.0</i>'+
@@ -326,7 +326,7 @@ var PRACTICA=[
     var h=calc({cel:hojaProductos(),est:mezclar(estBase(3),r.est),a:r.a,b:r.b,txtCols:TXT,vores:r.vores});
     return h+msg(r.msg,r.ok);
   },ok:function(){var e=S.p4.est;return rango("A1","G11").every(function(x){return e[x]&&e[x].vor;});}},
- {t:"5. Clona el format",ayuda:"Los encabezados de la hoja <b>Compras</b> deben verse igual. 1) En <b>Productos</b>, pulsa <b>A1</b>. 2) Pulsa el pincel <b>🖌</b> (<b>Clona el format</b>). 3) Ve a la hoja <b>Compras</b>. 4) Pulsa <b>A1</b> y después <b>D1</b>.",
+ {t:"5. Clona la formatació",ayuda:"Los encabezados de la hoja <b>Compras</b> deben verse igual. 1) En <b>Productos</b>, pulsa <b>A1</b>. 2) Pulsa el pincel <b>🖌</b> (<b>Clona la formatació</b>). 3) Ve a la hoja <b>Compras</b>. 4) Pulsa <b>A1</b> y después <b>D1</b>.",
   html:function(){
     var r=S.p5, enProd=r.full==="Productos";
     var h=calc({cel:enProd?hojaProductos():hojaCompras(),est:enProd?estBase(4):r.est.Compras,a:r.a,b:r.b,txtCols:enProd?TXT:null,tabs:true,full:r.full,clon:!!r.clon,anchos:enProd?null:[150,90,130,90,90,90,90]});
@@ -341,7 +341,7 @@ function bloqueFinPractica(){
     '<button class="btn pri grande" id="btnDescarga" data-act="descargar-p"'+(f?"":" disabled")+'>⬇️ Descargar el informe de la práctica</button></div>';
 }
 function bloqueFinPractica0(){
-  return msg("✔ <b>¡Perfecto!</b> Con <b>Clona el format</b> los encabezados de Compras tienen el mismo aspecto que los de Productos, sin escribir nada.",true)+
+  return msg("✔ <b>¡Perfecto!</b> Con <b>Clona la formatació</b> los encabezados de Compras tienen el mismo aspecto que los de Productos, sin escribir nada.",true)+
     '<p class="grande-ok">🎉</p><div class="msg ok"><b>¡Práctica terminada!</b> Has conseguido <b>⭐ '+numEst()+' de '+maxEst()+'</b> estrellas.</div>'+
     '<div class="msg info"><b>Ahora:</b> pasa a la <b>ficha</b> (Parte 2). Después darás formato a tu archivo en tu <b>Calc de verdad</b> (Parte 3).</div>';
 }
@@ -372,7 +372,7 @@ var F2=[["¿Qué formato pones a los precios del kiosco?",["Moneda","Data","Perc
 var F3=[["¿Cómo debe ser una tabla?",["Clara antes que llamativa","Con muchos colores","Con letras de todos los tamaños"],0,"Lo importante es que se entienda a la primera."],
         ["¿Cuántos colores conviene usar?",["Pocos y con un significado","Uno distinto en cada celda","Ninguno nunca"],0,"Pocos colores ayudan a leer; demasiados distraen."],
         ["¿Es buena idea combinar celdas dentro de una lista de datos?",["Sí, siempre","No: dificulta ordenar y filtrar la lista","Solo los viernes"],1,"Combinar puede servir para un título, pero no dentro de la lista."]];
-var F4=[["¿Para qué sirve Clona el format (el pincel)?",["Para copiar el aspecto de una celda sin copiar su contenido","Para borrar la celda","Para dibujar"],0,"Copia la negrita, los colores, los bordes y el formato numérico."],
+var F4=[["¿Para qué sirve Clona la formatació (el pincel)?",["Para copiar el aspecto de una celda sin copiar su contenido","Para borrar la celda","Para dibujar"],0,"Copia la negrita, los colores, los bordes y el formato numérico."],
         ["Después de pulsar el pincel, ¿qué haces?",["Selecciono las celdas que quiero que se vean igual","Escribo un número","Guardo el archivo"],0,"El formato se aplica a las celdas que selecciones después."]];
 var F5=[["¿Cómo destacamos los encabezados?",["Con negrita y un fondo suave","Con letra muy pequeña","Escribiéndolos en otra hoja"],0,"Así se distinguen enseguida de los datos."],
         ["Quieres que se vea una línea entre todas las filas y columnas de la tabla. ¿Qué bordes eliges?",["Sin bordes","Todos los bordes","Solo el borde de abajo"],1,"Todos los bordes separan cada celda y la tabla se lee mejor."]];
@@ -382,13 +382,13 @@ var FICHA=[
  {t:"1. Contenido y formato",ayuda:"Dos preguntas para empezar.",html:mk("f1",F1),ok:okSec("f1",F1)},
  {t:"2. Formatos numéricos",ayuda:"Moneda, fecha y un atajo útil.",html:mk("f2",F2),ok:okSec("f2",F2)},
  {t:"3. Una tabla clara",ayuda:"Tres reglas de presentación.",html:mk("f3",F3),ok:okSec("f3",F3)},
- {t:"4. Clona el format",ayuda:"El pincel que ahorra trabajo.",html:mk("f4",F4),ok:okSec("f4",F4)},
+ {t:"4. Clona la formatació",ayuda:"El pincel que ahorra trabajo.",html:mk("f4",F4),ok:okSec("f4",F4)},
  {t:"5. Encabezados y bordes",ayuda:"Dos preguntas más.",html:mk("f5",F5),ok:okSec("f5",F5)},
  {t:"6. ¡Terminado!",ayuda:"Escribe tu nombre y descarga tu resultado.",
   html:function(){
     var o=cargar(), f=nombrePDF(o.alumno), pn=(o.alumno.trim().split(/\s+/)[0]||"");
     var h='<p class="grande-ok">🏆</p><h3 style="text-align:center;margin:0">¡Enhorabuena'+(pn?", "+esc(pn):"")+'!</h3><p style="text-align:center;margin:4px 0 12px">Has conseguido <b>⭐ '+numEst()+' de '+maxEst()+'</b> estrellas.</p>'+
-      '<div class="aprendido"><b>Hoy has aprendido a:</b><ul><li>Distinguir el contenido de una celda de su formato.</li><li>Dar formato de moneda a los precios.</li><li>Destacar los encabezados.</li><li>Poner bordes a una tabla.</li><li>Copiar el formato con Clona el format.</li></ul></div>'+
+      '<div class="aprendido"><b>Hoy has aprendido a:</b><ul><li>Distinguir el contenido de una celda de su formato.</li><li>Dar formato de moneda a los precios.</li><li>Destacar los encabezados.</li><li>Poner bordes a una tabla.</li><li>Copiar el formato con Clona la formatació.</li></ul></div>'+
       '<label for="inNombre"><b>Tu nombre y apellidos:</b></label><input type="text" id="inNombre" value="'+esc(o.alumno)+'" placeholder="Por ejemplo: Lucía Martí Pons" autocomplete="name">';
     h+='<p style="margin:14px 0 0"><b>Se guardará como:</b></p><div class="nombre-pdf" id="nomPdf">'+(f?esc(f):"S04.04_Resultado_Nombre_Apellido.pdf")+'</div>';
     if(!o.practica.ok)h+='<div class="msg info">ℹ️ Todavía no has terminado el Calc virtual (Parte 1). Puedes descargar el resultado, pero saldrá como «pendiente».</div>';
@@ -458,7 +458,7 @@ function boton(b){
     ponerEst(r3.est,cab,b,true);r3.msg=b==="neg"?"✔ <b>Negrita</b> aplicada.":"✔ Encabezados <b>centrados</b>.";r3.ok=true;return;}
   if(paso===3){var r4=S.p4; if(b==="vores"){r4.vores=!r4.vores;r4.msg="";return;} r4.msg="Para los bordes usa el botón <b>▦</b>.";r4.ok=false;return;}
   if(paso===4){var r5=S.p5;
-    if(b!=="clon"){r5.msg="En este paso usamos el pincel <b>🖌</b> (Clona el format).";r5.ok=false;return;}
+    if(b!=="clon"){r5.msg="En este paso usamos el pincel <b>🖌</b> (Clona la formatació).";r5.ok=false;return;}
     if(r5.full!=="Productos"){r5.msg="Primero vuelve a <b>Productos</b> y pulsa la celda que tiene el formato que quieres copiar (<b>A1</b>).";r5.ok=false;return;}
     r5.clon=r5.a;r5.ini=null;
     r5.msg=r5.a==="A1"?"🖌 Formato de <b>A1</b> copiado. Ahora ve a la hoja <b>Compras</b>.":"🖌 Has copiado el formato de <b>"+r5.a+"</b>, que no es un encabezado. Pulsa <b>A1</b> y vuelve a pulsar el pincel.";
@@ -604,7 +604,7 @@ function informe(o){
   t("Fallos con el formato de moneda: "+(o.err.moneda||0),10,false,2,true);
   t("Fallos al destacar los encabezados: "+(o.err.encabezados||0),10,false,2,true);
   t("Fallos con los bordes: "+(o.err.bordes||0),10,false,2,true);
-  t("Fallos con Clona el format: "+(o.err.clonar||0),10,false,2,true);
+  t("Fallos con Clona la formatació: "+(o.err.clonar||0),10,false,2,true);
   t("");
   t("2. Ficha de respuestas",12,true);
   function sec(id,titulo,lst){
@@ -616,7 +616,7 @@ function informe(o){
   sec("f1","Contenido y formato",F1);
   sec("f2","Formatos numéricos",F2);
   sec("f3","Una tabla clara",F3);
-  sec("f4","Clona el format",F4);
+  sec("f4","Clona la formatació",F4);
   sec("f5","Encabezados y bordes",F5);
   t("3. Práctica en Calc",12,true);
   t("Entrega en Aules el archivo Kiosco_FPB_Nombre.ods con la hoja Productos con formato y la hoja Compras preparada.",11,false,2,true);

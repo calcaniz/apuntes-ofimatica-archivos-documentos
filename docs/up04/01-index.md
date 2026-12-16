@@ -38,14 +38,21 @@ Una hoja de cálculo nos permite organizar datos y realizar cálculos. En esta u
 
 > **¿Podemos abrir un kiosco durante una jornada del centro y obtener beneficios sin quedarnos sin productos?**
 
+El kiosco no será igual para todos. Cada persona elegirá **sus productos**, buscará **sus precios en Internet** y tomará **su decisión**.
+
 Durante la unidad construiremos un único archivo llamado `Kiosco_FPB_Nombre.ods`. El documento tendrá varias hojas:
 
 | Hoja { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | ¿Para qué servirá? { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
+| **Puesto** { .table-cl-secundario .table-text-bold } | Revisar cómo trabajamos delante del ordenador. |
+| **Ideas** { .table-cl-secundario .table-text-bold } | Anotar qué venden otros sitios y a qué precio. |
+| **Investigación** { .table-cl-secundario .table-text-bold } | Comparar los precios de dos tiendas. |
 | **Productos** { .table-cl-secundario .table-text-bold } | Guardar el catálogo, los precios y las existencias. |
 | **Compras** { .table-cl-secundario .table-text-bold } | Calcular cuánto cuesta comprar los productos. |
-| **Ventas** { .table-cl-secundario .table-text-bold } | Registrar las unidades vendidas cada día. |
+| **Ventas** { .table-cl-secundario .table-text-bold } | Registrar las unidades vendidas y los ingresos. |
 | **Resumen** { .table-cl-secundario .table-text-bold } | Calcular ingresos, gastos y beneficios. |
+
+Más adelante añadiremos **Encuesta**, **Carta** y **Revisión**.
 
 Al finalizar podremos responder, utilizando datos, qué productos se venden mejor, cuáles producen más beneficio y qué deberíamos volver a comprar.
 

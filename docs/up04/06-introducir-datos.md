@@ -11,7 +11,7 @@ Una celda puede contener distintos tipos de datos:
 | Número decimal { .table-cl-secundario .table-text-bold } | `1,50` |
 | Fecha { .table-cl-secundario .table-text-bold } | `20/11/2026` |
 | Porcentaje { .table-cl-secundario .table-text-bold } | `10 %` |
-| Fórmula { .table-cl-secundario .table-text-bold } | `=D2*F2` |
+| Fórmula { .table-cl-secundario .table-text-bold } | `=B2*C2` |
 
 Para introducir un dato:
 
@@ -39,7 +39,16 @@ En la esquina inferior derecha de la celda seleccionada aparece un pequeño cuad
 - continuar una serie de números;
 - completar días, meses o fechas.
 
-Por ejemplo, si escribimos `1` y `2`, seleccionamos ambas celdas y arrastramos, Calc puede continuar la serie con `3`, `4`, `5`…
+Lo que ocurre depende de lo que arrastremos:
+
+| Arrastramos { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Calc escribe { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| Un **texto**: `Bebida` | El mismo texto en todas las celdas. |
+| Un **número**: `1` | Una serie: `2`, `3`, `4`… |
+| Una **fecha**: `20/11/2026` | Los días siguientes: `21/11/2026`, `22/11/2026`… |
+| Dos celdas seleccionadas: `5` y `10` | La misma serie: `15`, `20`, `25`… |
+
+Para **repetir** un número o una fecha sin que aumente, mantenemos pulsada la tecla **Ctrl** mientras arrastramos.
 
 !!! importante
     Después de copiar o rellenar, debemos comprobar el resultado. Arrastrar más rápido no sirve si copiamos un dato incorrecto.

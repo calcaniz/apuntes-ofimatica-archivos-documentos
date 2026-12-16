@@ -182,8 +182,8 @@ function txtRango(a,b){var r=rango(a,b);return r.length===1?r[0]:r[0]+":"+r[r.le
 function esNum(v){return /^-?\d+(,\d+)?$/.test(String(v).trim());}
 function valNum(v){return parseFloat(String(v).trim().replace(",","."));}
 function redondea(n){return Math.round(n*1e9)/1e9;}
-var FUNCIONES={"SUMA":"SUMA","MITJANA":"MITJANA","MÀX":"MÀX","MÍN":"MÍN","COMPTA":"COMPTA","SI":"SI"};
-var PISTAS_FN={"PROMEDIO":"En nuestro Calc la media se calcula con <code>MITJANA</code>.","CONTAR":"En nuestro Calc se cuenta con <code>COMPTA</code>.","MAX":"En valenciano se escribe <code>MÀX</code>, con acento.","MIN":"En valenciano se escribe <code>MÍN</code>, con acento.","SUM":"En nuestro Calc la suma es <code>SUMA</code>.","AVERAGE":"En nuestro Calc la media es <code>MITJANA</code>.","IF":"En nuestro Calc la función es <code>SI</code>.","MEDIA":"En nuestro Calc la media se calcula con <code>MITJANA</code>."};
+var FUNCIONES={"SUMA":"SUMA","MITJANA":"MITJANA","MAX":"MAX","MIN":"MIN","COMPTA":"COMPTA","SI":"SI"};
+var PISTAS_FN={"PROMEDIO":"En nuestro Calc la media se calcula con <code>MITJANA</code>.","CONTAR":"En nuestro Calc se cuenta con <code>COMPTA</code>.","MÀX":"Se escribe <code>MAX</code>, sin acento.","MÁX":"Se escribe <code>MAX</code>, sin acento.","MÍN":"Se escribe <code>MIN</code>, sin acento.","SUM":"En nuestro Calc la suma es <code>SUMA</code>.","AVERAGE":"En nuestro Calc la media es <code>MITJANA</code>.","IF":"En nuestro Calc la función es <code>SI</code>.","MEDIA":"En nuestro Calc la media se calcula con <code>MITJANA</code>."};
 /* Evaluador propio (sin eval): números con coma, textos "…", referencias con o sin $, rangos, funciones en valenciano, comparaciones */
 function evalua(form,cel,propia){
   var s=form.slice(1), i=0, ultimaFn=null;
@@ -198,7 +198,7 @@ function evalua(form,cel,propia){
     if(esNum(v))return valNum(v);
     return {txt:String(v)};
   }
-  function num(v){if(typeof v==="number")return v;if(v&&v.txt!==undefined)err("#VALUE!");if(Array.isArray(v))err("#VALUE!");return v;}
+  function num(v){if(typeof v==="number")return v;if(v&&v.txt!==undefined)err("#VALOR!");if(Array.isArray(v))err("#VALOR!");return v;}
   function primario(){
     blancos();
     var c=s.charAt(i);
@@ -211,7 +211,7 @@ function evalua(form,cel,propia){
     i=p0;
     m=/^[A-Za-zÀ-ÿ]+/.exec(s.slice(i));
     if(m){var nombre=m[0].toUpperCase();i+=m[0].length;blancos();
-      if(s.charAt(i)!=="("||!FUNCIONES[nombre])err("#NAME?",PISTAS_FN[nombre]);
+      if(s.charAt(i)!=="("||!FUNCIONES[nombre])err("#NOM?",PISTAS_FN[nombre]);
       i++;var args=[];blancos();
       if(s.charAt(i)!==")"){while(true){args.push(comp());blancos();if(s.charAt(i)===";"){i++;continue;}if(s.charAt(i)===",")err("Err:508","Los argumentos se separan con <b>punto y coma</b> (;).");break;}}
       blancos();if(s.charAt(i)!==")")err("Err:501","Falta cerrar el paréntesis.");i++;
@@ -226,8 +226,8 @@ function evalua(form,cel,propia){
     if(n==="SUMA")return nums.reduce(function(a,b){return a+b;},0);
     if(!nums.length)err("#DIV/0!");
     if(n==="MITJANA")return nums.reduce(function(a,b){return a+b;},0)/nums.length;
-    if(n==="MÀX")return Math.max.apply(null,nums);
-    if(n==="MÍN")return Math.min.apply(null,nums);
+    if(n==="MAX")return Math.max.apply(null,nums);
+    if(n==="MIN")return Math.min.apply(null,nums);
   }
   function potencia(){var b=primario();blancos();while(s.charAt(i)==="^"){i++;b=Math.pow(num(b),num(primario()));blancos();}return b;}
   function producto(){var v=potencia();blancos();while(s.charAt(i)==="*"||s.charAt(i)==="/"){var o=s.charAt(i++),d=num(potencia());v=num(v);if(o==="/"){if(d===0)err("#DIV/0!");v=v/d;}else v=v*d;blancos();}return v;}
@@ -235,7 +235,7 @@ function evalua(form,cel,propia){
   function comp(){var v=suma();blancos();var m=/^(<=|>=|<>|<|>|=)/.exec(s.slice(i));if(m){i+=m[0].length;var d=suma();var a=(v&&v.txt!==undefined)?v.txt:v,b=(d&&d.txt!==undefined)?d.txt:d;
       switch(m[0]){case"<":return a<b;case">":return a>b;case"<=":return a<=b;case">=":return a>=b;case"=":return a===b;case"<>":return a!==b;}}return v;}
   try{if(!s.trim())err("Err:509");var r=comp();blancos();if(i<s.length)err("Err:509");evalua.fn=ultimaFn;evalua.extra=null;
-    if(Array.isArray(r))return "#VALUE!";if(r&&r.txt!==undefined)return {txt:r.txt};if(typeof r==="boolean")return r?1:0;return redondea(r);}
+    if(Array.isArray(r))return "#VALOR!";if(r&&r.txt!==undefined)return {txt:r.txt};if(typeof r==="boolean")return r?1:0;return redondea(r);}
   catch(e){if(e&&e.calc){evalua.extra=e.extra||null;return e.calc;}throw e;}
 }
 function refsDe(form){return (String(form).toUpperCase().match(/\$?[A-G]\$?[1-9]\d*/g)||[]).map(function(x){return x.replace(/\$/g,"");});}
@@ -347,7 +347,7 @@ var PRACTICA=[
     h+=calc({cel:r.cel,a:r.a,b:r.b,ed:r.ed,edVal:r.edVal,fmt:FMT_VENTAS,etiquetas:["C12"],asa:r.tarea===2});
     return h+msg(r.msg,r.ok);
   },ok:function(){return S.p3.tarea>=3;}},
- {t:"4. Media, máximo y mínimo",ayuda:"Completa el resumen de los ingresos (<b>D2:D11</b>) con las funciones en valenciano: <code>MITJANA</code> (media), <code>MÀX</code> (mayor) y <code>MÍN</code> (menor).",
+ {t:"4. Media, máximo y mínimo",ayuda:"Completa el resumen de los ingresos (<b>D2:D11</b>) con las funciones en valenciano: <code>MITJANA</code> (media), <code>MAX</code> (mayor) y <code>MIN</code> (menor).",
   html:function(){
     var r=S.p4;
     if(!r.cel){r.cel=conTotal();r.cel.C14="Media";r.cel.C15="Mayor";r.cel.C16="Menor";}
@@ -397,10 +397,10 @@ function okSec(sec,lista){return function(){var r=cargar().ficha[sec]||{};return
 var F1=[["En E2 tienes =D2/$D$12 y la copias a E3. ¿Qué fórmula queda?",["=D3/$D$13","=D3/$D$12","=D2/$D$12"],1,"D2 es relativa y cambia a D3; $D$12 es absoluta y se queda igual."],
         ["¿Qué atajo cambia el tipo de referencia en LibreOffice Calc?",["Mayús + F4","Ctrl + Z","F1"],0,"En Calc es Mayús + F4 (en Excel es F4)."],
         ["¿Cuándo usamos una referencia absoluta?",["Cuando todas las fórmulas deben usar siempre la misma celda","Cuando la fórmula es muy larga","Nunca"],0,"Por ejemplo, el total o un porcentaje común."]];
-var F2=[["¿Qué función suma un rango?",["SUMA","COMPTA","MÍN"],0,"=SUMA(D2:D11) suma todos los valores del rango."],
+var F2=[["¿Qué función suma un rango?",["SUMA","COMPTA","MIN"],0,"=SUMA(D2:D11) suma todos los valores del rango."],
         ["¿Qué función calcula la media en nuestro Calc?",["PROMEDIO","MITJANA","MEDIA"],1,"En Calc en valenciano, la media es MITJANA."],
         ["¿Qué hace =COMPTA(D2:D11)?",["Suma los valores","Cuenta cuántas celdas tienen números","Busca el mayor"],1,"COMPTA cuenta las celdas que contienen números."]];
-var F3=[["¿Qué función devuelve el valor mayor?",["MÍN","MÀX","SUMA"],1,"MÀX devuelve el mayor; MÍN, el menor."],
+var F3=[["¿Qué función devuelve el valor mayor?",["MIN","MAX","SUMA"],1,"MAX devuelve el mayor; MIN, el menor."],
         ["¿Qué significa D2:D11?",["Las celdas D2 y D11 solamente","Todas las celdas desde D2 hasta D11","La división de D2 entre D11"],1,"Los dos puntos indican un rango."]];
 var F4=[["¿Qué mostrará =SI(A1<5;\"POCO\";\"BIEN\") si A1 contiene 3?",["POCO","BIEN","3"],0,"3 es menor que 5: se cumple la condición."],
         ["¿Con qué se separan las partes de la función SI?",["Con punto y coma (;)","Con comas (,)","Con espacios"],0,"En nuestro Calc los argumentos se separan con punto y coma."]];
@@ -411,14 +411,14 @@ var LISTAS={f1:F1,f2:F2,f3:F3,f4:F4,f5:F5};
 var FICHA=[
  {t:"1. Las referencias",ayuda:"Relativas y absolutas.",html:mk("f1",F1),ok:okSec("f1",F1)},
  {t:"2. SUMA, MITJANA y COMPTA",ayuda:"Las funciones en valenciano.",html:mk("f2",F2),ok:okSec("f2",F2)},
- {t:"3. MÀX, MÍN y rangos",ayuda:"Dos preguntas más.",html:mk("f3",F3),ok:okSec("f3",F3)},
+ {t:"3. MAX, MIN y rangos",ayuda:"Dos preguntas más.",html:mk("f3",F3),ok:okSec("f3",F3)},
  {t:"4. La función SI",ayuda:"Decidir con una condición.",html:mk("f4",F4),ok:okSec("f4",F4)},
  {t:"5. Errores al copiar",ayuda:"El error del compañero.",html:mk("f5",F5),ok:okSec("f5",F5)},
  {t:"6. ¡Terminado!",ayuda:"Escribe tu nombre y descarga tu resultado.",
   html:function(){
     var o=cargar(), f=nombrePDF(o.alumno), pn=(o.alumno.trim().split(/\s+/)[0]||"");
     var h='<p class="grande-ok">🏆</p><h3 style="text-align:center;margin:0">¡Enhorabuena'+(pn?", "+esc(pn):"")+'!</h3><p style="text-align:center;margin:4px 0 12px">Has conseguido <b>⭐ '+numEst()+' de '+maxEst()+'</b> estrellas.</p>'+
-      '<div class="aprendido"><b>Hoy has aprendido a:</b><ul><li>Distinguir referencias relativas, absolutas y mixtas.</li><li>Fijar una celda con $ (Mayús + F4).</li><li>Usar SUMA, MITJANA, MÀX, MÍN y COMPTA.</li><li>Tomar decisiones con la función SI.</li></ul></div>'+
+      '<div class="aprendido"><b>Hoy has aprendido a:</b><ul><li>Distinguir referencias relativas, absolutas y mixtas.</li><li>Fijar una celda con $ (Mayús + F4).</li><li>Usar SUMA, MITJANA, MAX, MIN y COMPTA.</li><li>Tomar decisiones con la función SI.</li></ul></div>'+
       '<label for="inNombre"><b>Tu nombre y apellidos:</b></label><input type="text" id="inNombre" value="'+esc(o.alumno)+'" placeholder="Por ejemplo: Lucía Martí Pons" autocomplete="name">';
     h+='<p style="margin:14px 0 0"><b>Se guardará como:</b></p><div class="nombre-pdf" id="nomPdf">'+(f?esc(f):"S04.06_Resultado_Nombre_Apellido.pdf")+'</div>';
     if(!o.practica.ok)h+='<div class="msg info">ℹ️ Todavía no has terminado el Calc virtual (Parte 1). Puedes descargar el resultado, pero saldrá como «pendiente».</div>';
@@ -459,10 +459,10 @@ function unir1(){
 }
 function explicaError(v){
   var extra=evalua.extra;
-  if(v==="#NAME?")return "<b>#NAME?</b>: Calc no reconoce el nombre de la función."+(extra?" "+extra:" Revisa cómo se escribe.");
+  if(v==="#NOM?")return "<b>#NOM?</b>: Calc no reconoce el nombre de la función."+(extra?" "+extra:" Revisa cómo se escribe.");
   if(v==="Err:522")return "<b>Err:522</b>: la fórmula usa su propia celda.";
   if(v==="Err:508"||v==="Err:501")return "<b>"+v+"</b>: "+(extra||"revisa los paréntesis.");
-  if(v==="#VALUE!")return "<b>#VALUE!</b>: la fórmula mezcla texto con números.";
+  if(v==="#VALOR!")return "<b>#VALOR!</b>: la fórmula mezcla texto con números.";
   if(v==="#DIV/0!")return "<b>#DIV/0!</b>: la fórmula divide entre cero o entre una celda vacía.";
   return "La fórmula da <b>"+v+"</b>. Revísala en la barra de fórmules.";
 }
@@ -504,7 +504,7 @@ function despuesConfirmar(celda){
     if(!res2.ok){intento("absoluta",false);error("referencias");p.msg=res2.m||"El resultado no es el porcentaje del agua (10,79 %). Divide los ingresos del agua (<b>D2</b>) entre el total (<b>D12</b>).";p.ok=false;p.a="E2";return;}
     if(raw.indexOf("$D$12")<0){intento("absoluta",false);error("referencias");p.msg=raw.indexOf("D$12")>=0?"<code>D$12</code> también funcionaría al copiar hacia abajo, pero aquí practicamos la referencia <b>absoluta</b> completa: <code>$D$12</code>.":"El resultado de E2 es correcto, pero al copiarla volverá a fallar. Fija el total con <code>$D$12</code> (puedes pulsar <b>Mayús + F4</b>).";p.ok=false;p.a="E2";return;}
     intento("absoluta",true);p.tarea=2;p.a="E2";p.b="E2";p.msg="✔ <b>¡Bien!</b> <code>=D2/$D$12</code>: el total queda fijo. Ahora cópiala hasta E11.";p.ok=true;return;}
-  if(paso===3){var q=S.p4, obj={D14:[18.54,"MITJANA","la media"],D15:[35,"MÀX","el mayor"],D16:[7.7,"MÍN","el menor"]}[celda];
+  if(paso===3){var q=S.p4, obj={D14:[18.54,"MITJANA","la media"],D15:[35,"MAX","el mayor"],D16:[7.7,"MIN","el menor"]}[celda];
     if(!obj){var b4=conTotal();b4.C14="Media";b4.C15="Mayor";b4.C16="Menor";restaura(q,celda,b4);q.msg="Las fórmulas van en <b>D14</b>, <b>D15</b> y <b>D16</b>. He dejado <b>"+celda+"</b> como estaba.";q.ok=false;return;}
     var res3=revisa(q.cel[celda],q.cel,celda,obj[0],new RegExp(obj[1]+"\\("));
     if(!res3.ok){intento("fn_"+celda,false);error("funciones");delete q.hechas[celda];
@@ -689,7 +689,7 @@ function informe(o){
   }
   sec("f1","Las referencias",F1);
   sec("f2","SUMA, MITJANA y COMPTA",F2);
-  sec("f3","MÀX, MÍN y rangos",F3);
+  sec("f3","MAX, MIN y rangos",F3);
   sec("f4","La función SI",F4);
   sec("f5","Errores al copiar",F5);
   t("3. Práctica en Calc",12,true);

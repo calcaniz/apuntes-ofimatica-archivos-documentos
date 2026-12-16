@@ -44,6 +44,7 @@ Guardaremos dos archivos:
 
 - [ ] El archivo tiene un nombre correcto.
 - [ ] Las hojas tienen nombres claros.
+- [ ] Los precios buscados en Internet tienen la tienda y la fecha.
 - [ ] Los datos están completos.
 - [ ] Los precios aparecen como moneda.
 - [ ] Las fórmulas ofrecen resultados correctos.

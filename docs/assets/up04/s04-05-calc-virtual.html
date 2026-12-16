@@ -189,7 +189,7 @@ function evalua(form,cel,propia){
     if(v===undefined||v==="")return 0;
     if(String(v).charAt(0)==="="){var x=evalua(v,cel,r);if(typeof x==="string")err(x);return x;}
     if(esNum(v))return valNum(v);
-    err("#VALUE!");
+    err("#VALOR!");
   }
   function primario(){
     var c=s.charAt(i);
@@ -198,7 +198,7 @@ function evalua(form,cel,propia){
     if(c==="+"){i++;return primario();}
     var m=/^\d+(,\d+)?/.exec(s.slice(i)); if(m){i+=m[0].length;return valNum(m[0]);}
     m=/^[A-G][1-9]\d*/.exec(s.slice(i)); if(m&&!/^[A-Z]/.test(s.slice(i+m[0].length))){i+=m[0].length;return valor(m[0]);}
-    if(/^[A-Z]/.test(s.slice(i)))err("#NAME?");
+    if(/^[A-Z]/.test(s.slice(i)))err("#NOM?");
     err("Err:509");
   }
   function potencia(){var b=primario();while(s.charAt(i)==="^"){i++;b=Math.pow(b,primario());}return b;}
@@ -349,7 +349,7 @@ var F3=[["¿Qué resultado da =10+5*2?",["30","20","25"],1,"Primero se multiplic
         ["Precio en B2, descuento en C2 y unidades en D2. ¿Qué fórmula da el total con descuento?",["=B2-C2*D2","=(B2-C2)*D2","=B2*C2-D2"],1,"Los paréntesis hacen que primero se reste el descuento al precio."]];
 var F4=[["En D2 tienes =B2*C2 y la copias a D3 con el controlador de relleno. ¿Qué fórmula queda en D3?",["=B2*C2","=B3*C3","=B4*C4"],1,"Las referencias se adaptan a la nueva fila: son referencias relativas."],
         ["¿Para qué sirve copiar una fórmula hacia abajo?",["Para hacer el mismo cálculo en todas las filas sin escribirlo cada vez","Para borrar la columna","Para cambiar el formato"],0,"Una fórmula bien escrita sirve para los diez productos."]];
-var F5=[["Una celda muestra #VALUE!. ¿Qué suele significar?",["Que hay texto donde la fórmula necesita un número","Que el archivo está roto","Que falta guardar"],0,"Por ejemplo, «diez» escrito con letras en lugar de 10."],
+var F5=[["Una celda muestra #VALOR!. ¿Qué suele significar?",["Que hay texto donde la fórmula necesita un número","Que el archivo está roto","Que falta guardar"],0,"Por ejemplo, «diez» escrito con letras en lugar de 10."],
         ["Una celda muestra #DIV/0!. ¿Qué ha pasado?",["Se ha dividido entre cero (o entre una celda vacía)","Hay demasiados decimales","La celda es muy estrecha"],0,"No se puede dividir entre cero."],
         ["¿Dónde revisas la fórmula de una celda?",["En la barra de fórmules","En la barra de estado","En el título de la ventana"],0,"Al seleccionar la celda, la barra de fórmules muestra la fórmula."]];
 var LISTAS={f1:F1,f2:F2,f3:F3,f4:F4,f5:F5};
@@ -364,7 +364,7 @@ var FICHA=[
   html:function(){
     var o=cargar(), f=nombrePDF(o.alumno), pn=(o.alumno.trim().split(/\s+/)[0]||"");
     var h='<p class="grande-ok">🏆</p><h3 style="text-align:center;margin:0">¡Enhorabuena'+(pn?", "+esc(pn):"")+'!</h3><p style="text-align:center;margin:4px 0 12px">Has conseguido <b>⭐ '+numEst()+' de '+maxEst()+'</b> estrellas.</p>'+
-      '<div class="aprendido"><b>Hoy has aprendido a:</b><ul><li>Escribir fórmulas que empiezan por =.</li><li>Usar las celdas en lugar de los números.</li><li>Copiar una fórmula con el controlador de relleno.</li><li>Reconocer y corregir errores como #VALUE!.</li><li>Usar paréntesis para cambiar el orden de las operaciones.</li></ul></div>'+
+      '<div class="aprendido"><b>Hoy has aprendido a:</b><ul><li>Escribir fórmulas que empiezan por =.</li><li>Usar las celdas en lugar de los números.</li><li>Copiar una fórmula con el controlador de relleno.</li><li>Reconocer y corregir errores como #VALOR!.</li><li>Usar paréntesis para cambiar el orden de las operaciones.</li></ul></div>'+
       '<label for="inNombre"><b>Tu nombre y apellidos:</b></label><input type="text" id="inNombre" value="'+esc(o.alumno)+'" placeholder="Por ejemplo: Lucía Martí Pons" autocomplete="name">';
     h+='<p style="margin:14px 0 0"><b>Se guardará como:</b></p><div class="nombre-pdf" id="nomPdf">'+(f?esc(f):"S04.05_Resultado_Nombre_Apellido.pdf")+'</div>';
     if(!o.practica.ok)h+='<div class="msg info">ℹ️ Todavía no has terminado el Calc virtual (Parte 1). Puedes descargar el resultado, pero saldrá como «pendiente».</div>';
@@ -410,7 +410,7 @@ function revisaFormula(raw,cel,celda,obj,refs,clave,ctx){
   if(raw.charAt(0)!=="=")return {ok:false,m:"Has escrito <code>"+esc(raw)+"</code> sin el signo <b>=</b>: Calc lo toma como <b>texto</b> y no calcula. Empieza por <code>=</code>."};
   var v=evalua(raw,cel,celda);
   if(v==="Err:522")return {ok:false,m:"<b>Err:522</b>: la fórmula usa su propia celda (<b>"+celda+"</b>). Usa las celdas de los datos."};
-  if(v==="#NAME?")return {ok:false,m:"<b>#NAME?</b>: Calc no entiende algo de la fórmula. ¿Has escrito una <b>x</b> para multiplicar? En Calc se usa <code>*</code>."};
+  if(v==="#NOM?")return {ok:false,m:"<b>#NOM?</b>: Calc no entiende algo de la fórmula. ¿Has escrito una <b>x</b> para multiplicar? En Calc se usa <code>*</code>."};
   if(typeof v==="string")return {ok:false,m:"La fórmula da el error <b>"+v+"</b>. Revísala en la barra de fórmules."};
   var usa=refsDe(raw);
   if(Math.abs(v-obj)<1e-9){
@@ -469,7 +469,7 @@ function alClic(e){
         if(p3.hecho&&/^D/.test(r)&&r!=="D1"){p3.msg="La fórmula de <b>"+r+"</b> es <code>"+esc(p3.cel[r])+"</code>: usa las celdas de su misma fila.";p3.ok=true;}
         render();return;}
       if(paso===3){var p4=S.p4;
-        if(p4.arr){if(rellenar(p4,r,11,"copiar2","D")){p4.tarea=2;p4.a="C5";p4.b="C5";p4.msg="Los ingresos se han calculado… pero <b>D5</b> muestra <b>#VALUE!</b>. La fórmula necesita un número y en <b>C5</b> pone «diez».";p4.ok=false;}render();return;}
+        if(p4.arr){if(rellenar(p4,r,11,"copiar2","D")){p4.tarea=2;p4.a="C5";p4.b="C5";p4.msg="Los ingresos se han calculado… pero <b>D5</b> muestra <b>#VALOR!</b>. La fórmula necesita un número y en <b>C5</b> pone «diez».";p4.ok=false;}render();return;}
         if(e.shiftKey)p4.b=r;else{p4.a=r;p4.b=r;}render();return;}
       if(st){st.a=r;if(st.b!==undefined)st.b=r;render();return;}
     }
@@ -502,7 +502,7 @@ function despuesConfirmar(celda){
       if(celda!=="C5"){var bv=ventas();if(celda.charAt(0)==="D")bv[celda]=desplaza("=B2*C2",partir(celda).f-2,0);restaura(r,celda,bv);r.msg="El dato que hay que corregir está en <b>C5</b>. He dejado <b>"+celda+"</b> como estaba.";r.ok=false;return;}
       if(!esNum(r.cel.C5)){intento("corrige",false);error("errores");r.msg="En <b>C5</b> tiene que haber un <b>número</b>: escribe <b>10</b> con cifras.";r.ok=false;r.a="C5";return;}
       if(valNum(r.cel.C5)!==10){r.msg="Se vendieron <b>10</b> batidos.";r.ok=false;r.a="C5";return;}
-      intento("corrige",true);r.tarea=3;r.a="D5";r.b="D5";r.msg="✔ <b>¡Arreglado!</b> Al escribir el número, <b>D5</b> se ha recalculado: <b>10,00 €</b>. El error <b>#VALUE!</b> significa que hay texto donde debería haber un número.";r.ok=true;return;}
+      intento("corrige",true);r.tarea=3;r.a="D5";r.b="D5";r.msg="✔ <b>¡Arreglado!</b> Al escribir el número, <b>D5</b> se ha recalculado: <b>10,00 €</b>. El error <b>#VALOR!</b> significa que hay texto donde debería haber un número.";r.ok=true;return;}
     return;}
   else if(paso===4){var p=S.p5;
     if(celda!=="F5"){p.msg="El total de la oferta va en <b>F5</b>. He dejado <b>"+celda+"</b> como estaba.";p.ok=false;restaura(p,celda,BASE5);return;}
@@ -608,7 +608,7 @@ function informe(o){
   t("Fallos con los operadores: "+(o.err.operadores||0),10,false,2,true);
   t("Fórmulas revisadas con errores: "+(o.err.formulas||0),10,false,2,true);
   t("Fallos al copiar fórmulas: "+(o.err.copiar||0),10,false,2,true);
-  t("Fallos al corregir el error #VALUE!: "+(o.err.errores||0),10,false,2,true);
+  t("Fallos al corregir el error #VALOR!: "+(o.err.errores||0),10,false,2,true);
   t("Fallos con los paréntesis: "+(o.err.parentesis||0),10,false,2,true);
   t("");
   t("2. Ficha de respuestas",12,true);

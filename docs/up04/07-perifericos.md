@@ -56,7 +56,22 @@ No siempre hace falta escribir los datos desde el principio:
 - **Copiar desde otra aplicación**: si copiamos datos de una página web o de un documento, podemos pegarlos como texto sin formato con **Ctrl + Alt + Mayús + V** para evitar colores y tipos de letra extraños.
 
 !!! ejemplo "En el kiosco"
-    En la hoja **Productos** añadiremos una columna **Código** con formato **Text** e insertaremos el logotipo del kiosco en la parte superior.
+    En la hoja **Productos** añadiremos una columna **Código** con formato **Text** e insertaremos el logotipo del kiosco.
+
+## Buscar datos en Internet
+
+El navegador también es una aplicación para conseguir datos. Pero en Internet no todo es correcto ni está actualizado. Antes de escribir un dato en la hoja:
+
+1. **Mira quién lo publica.** El precio de un producto está en la web de la tienda, no en un foro.
+2. **Mira de cuándo es.** Los precios cambian: anota siempre la **fecha**.
+3. **Mira la unidad.** ¿Es el precio de una botella, de un paquete de 6 o de un kilo?
+4. **Compara con otra fuente.** Si dos páginas dicen cosas muy distintas, busca una tercera.
+5. **Anota de dónde sale**, para poder volver a comprobarlo.
+
+!!! advertencia
+    Un dato que no encontramos no se inventa. Dejamos la celda vacía o buscamos otro producto.
+
+Si utilizamos una **imagen** de Internet, debe ser libre y tenemos que indicar su autor. En páginas como [Openverse](https://openverse.org/es) podemos buscar imágenes que permiten su uso.
 
 ## Comprueba que lo has entendido
 
@@ -64,3 +79,4 @@ No siempre hace falta escribir los datos desde el principio:
 2. ¿Qué tecla debe estar activada para utilizar el teclado numérico?
 3. ¿Por qué conviene dar formato de texto a una columna de códigos de barras?
 4. ¿Cómo evitarías que una imagen se deforme al cambiar su tamaño?
+5. Encuentras un precio en Internet. ¿Qué tres cosas miras antes de escribirlo en la hoja?

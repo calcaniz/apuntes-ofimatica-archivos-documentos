@@ -51,7 +51,7 @@ Una tabla debe ser clara antes que llamativa. Usaremos:
 
 ## Copiar solo el formato
 
-La herramienta **Clona el format** (el pincel de la barra de herramientas) permite copiar el aspecto de una celda sin copiar su contenido. También podemos utilizar el pegado especial para decidir qué elementos queremos pegar.
+La herramienta **Clona la formatació** (el pincel de la barra de herramientas) permite copiar el aspecto de una celda sin copiar su contenido. También podemos utilizar el pegado especial para decidir qué elementos queremos pegar.
 
 ## Comprueba que lo has entendido
 
