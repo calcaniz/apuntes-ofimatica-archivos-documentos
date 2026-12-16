@@ -266,10 +266,10 @@ function msg(m,ok){return m?'<div class="msg '+(ok?"ok":"ko")+'">'+m+'</div>':""
 /* ===== PRÁCTICA ===== */
 var ERRORES={
   D4:{t:"«26,4» sin formato de moneda",x:"Los ingresos del refresco aparecen como <b>26,4</b>, sin €: a esta celda le falta el formato <b>Moneda</b>."},
-  D5:{t:"#VALUE! en los ingresos del batido",x:"<b>#VALUE!</b>: en <b>C5</b> pone «diez» con letras. La fórmula necesita el número <b>10</b>."},
+  D5:{t:"#VALOR! en los ingresos del batido",x:"<b>#VALOR!</b>: en <b>C5</b> pone «diez» con letras. La fórmula necesita el número <b>10</b>."},
   D12:{t:"Total al que le falta un producto",x:"El total usa <code>=SUMA(D2:D10)</code>: se ha olvidado la fila 11 (la barrita). Por eso da 177,70 € en lugar de 185,40 €."}
 };
-var REVISION={cambia:{D4:"26,4",C5:"diez",D5:"#VALUE!",D12:"177,70 €",E5:"#VALUE!"},cambiaF:{D12:"=SUMA(D2:D10)",C5:"diez"}};
+var REVISION={cambia:{D4:"26,4",C5:"diez",D5:"#VALOR!",D12:"177,70 €",E5:"#VALOR!"},cambiaF:{D12:"=SUMA(D2:D10)",C5:"diez"}};
 
 var PRACTICA=[
  {t:"1. Formato condicional",ayuda:"Queremos ver de un vistazo los productos que se agotan. Selecciona <b>G2:G11</b> (Quedan) y abre <b>Format › Condicional › Condició…</b>: si el valor es <b>menor que 5</b>, aplica el estilo <b>Dolent</b> (rojo).",

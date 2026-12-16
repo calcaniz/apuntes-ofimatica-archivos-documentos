@@ -2824,39 +2824,43 @@
 <tr>
 <td class="table-cl-secundario table-text-bold"><code>SUMA</code></td>
 <td>Suma los valores.</td>
-<td><code>=SUMA(G2:G11)</code></td>
+<td><code>=SUMA(D2:D11)</code></td>
 </tr>
 <tr>
 <td class="table-cl-secundario table-text-bold"><code>MITJANA</code></td>
 <td>Calcula la media.</td>
-<td><code>=MITJANA(G2:G11)</code></td>
+<td><code>=MITJANA(D2:D11)</code></td>
 </tr>
 <tr>
-<td class="table-cl-secundario table-text-bold"><code>MÁX</code></td>
+<td class="table-cl-secundario table-text-bold"><code>MAX</code></td>
 <td>Devuelve el valor mayor.</td>
-<td><code>=MÁX(G2:G11)</code></td>
+<td><code>=MAX(D2:D11)</code></td>
 </tr>
 <tr>
-<td class="table-cl-secundario table-text-bold"><code>MÍN</code></td>
+<td class="table-cl-secundario table-text-bold"><code>MIN</code></td>
 <td>Devuelve el valor menor.</td>
-<td><code>=MÍN(G2:G11)</code></td>
+<td><code>=MIN(D2:D11)</code></td>
 </tr>
 <tr>
 <td class="table-cl-secundario table-text-bold"><code>COMPTA</code></td>
 <td>Cuenta las celdas que contienen números.</td>
-<td><code>=COMPTA(G2:G11)</code></td>
+<td><code>=COMPTA(D2:D11)</code></td>
 </tr>
 </tbody>
 </table>
+<div class="admonition importante">
+<p class="admonition-title">MAX y MIN, sin acento</p>
+<p>Aunque en valenciano se escriba «màxim» y «mínim», en Calc las funciones son <code>MAX</code> y <code>MIN</code>. Con acento aparece el error <code>#NOM?</code>.</p>
+</div>
 <div class="admonition ejemplo">
 <p class="admonition-title">Resumen del kiosco</p>
-<p><code>=SUMA(I2:I11)</code> calcula los ingresos totales. <code>=MÁX(G2:G11)</code> indica la mayor cantidad vendida de un producto.</p>
+<p><code>=SUMA(D2:D11)</code> calcula los ingresos totales. <code>=MAX(D2:D11)</code> indica los ingresos del producto que más dinero da.</p>
 </div>
 <h2 id="la-funcion-si">La función SI</h2>
 <p>La función <code>SI</code> permite obtener un resultado u otro según se cumpla una condición:</p>
-<div class="highlight"><pre><span></span><code>=SI(H2&lt;5;"RECOMPRAR";"SUFICIENTE")
+<div class="highlight"><pre><span></span><code>=SI(G2&lt;5;"RECOMPRAR";"SUFICIENTE")
 </code></pre></div>
-<p>La función comprueba si el stock final de <code>H2</code> es inferior a 5:</p>
+<p>La función comprueba si las unidades que quedan, en <code>G2</code>, son menos de 5:</p>
 <ul>
 <li>si se cumple, muestra <code>RECOMPRAR</code>;</li>
 <li>si no se cumple, muestra <code>SUFICIENTE</code>.</li>
@@ -2865,7 +2869,7 @@
 <div class="highlight"><pre><span></span><code>=SI(condición;resultado si se cumple;resultado si no se cumple)
 </code></pre></div>
 <h2 id="insertar-una-funcion">Insertar una función</h2>
-<p>Podemos escribirla directamente o utilizar el <strong>Assistent de funcions</strong> (botón <em>fx</em> de la barra de fórmulas). El asistente ayuda a seleccionar la función y completar sus argumentos.</p>
+<p>Podemos escribirla directamente o utilizar el <strong>Auxiliar de funcions</strong> (botón <em>fx</em> de la barra de fórmulas). El asistente ayuda a seleccionar la función y completar sus argumentos.</p>
 <p>Después de introducirla debemos comprobar:</p>
 <ul>
 <li>que el nombre sea correcto;</li>

@@ -2838,7 +2838,7 @@
 </tr>
 <tr>
 <td class="table-cl-secundario table-text-bold">Fórmula</td>
-<td><code>=D2*F2</code></td>
+<td><code>=B2*C2</code></td>
 </tr>
 </tbody>
 </table>
@@ -2865,7 +2865,34 @@
 <li>continuar una serie de números;</li>
 <li>completar días, meses o fechas.</li>
 </ul>
-<p>Por ejemplo, si escribimos <code>1</code> y <code>2</code>, seleccionamos ambas celdas y arrastramos, Calc puede continuar la serie con <code>3</code>, <code>4</code>, <code>5</code>…</p>
+<p>Lo que ocurre depende de lo que arrastremos:</p>
+<table>
+<thead>
+<tr>
+<th class="table-main-column table-content table-bg-principal table-cl-secundario">Arrastramos</th>
+<th class="table-full-container table-content table-bg-principal table-cl-secundario">Calc escribe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un <strong>texto</strong>: <code>Bebida</code></td>
+<td>El mismo texto en todas las celdas.</td>
+</tr>
+<tr>
+<td>Un <strong>número</strong>: <code>1</code></td>
+<td>Una serie: <code>2</code>, <code>3</code>, <code>4</code>…</td>
+</tr>
+<tr>
+<td>Una <strong>fecha</strong>: <code>20/11/2026</code></td>
+<td>Los días siguientes: <code>21/11/2026</code>, <code>22/11/2026</code>…</td>
+</tr>
+<tr>
+<td>Dos celdas seleccionadas: <code>5</code> y <code>10</code></td>
+<td>La misma serie: <code>15</code>, <code>20</code>, <code>25</code>…</td>
+</tr>
+</tbody>
+</table>
+<p>Para <strong>repetir</strong> un número o una fecha sin que aumente, mantenemos pulsada la tecla <strong>Ctrl</strong> mientras arrastramos.</p>
 <div class="admonition importante">
 <p class="admonition-title">Importante</p>
 <p>Después de copiar o rellenar, debemos comprobar el resultado. Arrastrar más rápido no sirve si copiamos un dato incorrecto.</p>

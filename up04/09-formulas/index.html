@@ -2832,17 +2832,17 @@
 <tr>
 <td class="table-cl-secundario table-text-bold">Resta</td>
 <td style="text-align: center;"><code>-</code></td>
-<td><code>=F2-G2</code></td>
+<td><code>=F2-C2</code></td>
 </tr>
 <tr>
 <td class="table-cl-secundario table-text-bold">Multiplicación</td>
 <td style="text-align: center;"><code>*</code></td>
-<td><code>=D2*F2</code></td>
+<td><code>=B2*C2</code></td>
 </tr>
 <tr>
 <td class="table-cl-secundario table-text-bold">División</td>
 <td style="text-align: center;"><code>/</code></td>
-<td><code>=I2/G2</code></td>
+<td><code>=C2/D2</code></td>
 </tr>
 <tr>
 <td class="table-cl-secundario table-text-bold">Potencia</td>
@@ -2853,12 +2853,15 @@
 </table>
 <h2 id="utilizar-referencias">Utilizar referencias</h2>
 <p>Aunque podemos escribir <code>=2*10</code>, normalmente utilizaremos las referencias de las celdas:</p>
-<div class="highlight"><pre><span></span><code>=D2*F2
+<div class="highlight"><pre><span></span><code>=B2*C2
 </code></pre></div>
-<p>Si <code>D2</code> contiene el precio y <code>F2</code> las unidades, la fórmula calcula el importe. Cuando cambie el precio o la cantidad, el resultado se actualizará automáticamente.</p>
+<p>Si <code>B2</code> contiene el precio y <code>C2</code> las unidades, la fórmula calcula el importe. Cuando cambie el precio o la cantidad, el resultado se actualizará automáticamente.</p>
 <div class="admonition ejemplo">
 <p class="admonition-title">Primeros cálculos del kiosco</p>
-<p>Si el precio de venta está en <code>E2</code> y las unidades vendidas en <code>G2</code>, los ingresos se calculan con <code>=E2*G2</code>.</p>
+<ul>
+<li><strong>Precio de una unidad:</strong> si un paquete cuesta lo que dice <code>C2</code> y trae las unidades de <code>D2</code>, usamos <code>=C2/D2</code>.</li>
+<li><strong>Ingresos:</strong> si el precio de venta está en <code>B2</code> y las unidades vendidas en <code>C2</code>, usamos <code>=B2*C2</code>.</li>
+</ul>
 </div>
 <h2 id="orden-de-las-operaciones">Orden de las operaciones</h2>
 <p>Calc respeta el orden matemático:</p>
@@ -2876,12 +2879,49 @@
 <h2 id="errores-frecuentes">Errores frecuentes</h2>
 <ul>
 <li>olvidar el signo <code>=</code>;</li>
-<li>escribir una coma decimal o un separador incorrecto;</li>
+<li>escribir los decimales con <strong>punto</strong> en lugar de con <strong>coma</strong>;</li>
 <li>utilizar una referencia equivocada;</li>
 <li>dividir entre cero;</li>
 <li>borrar una celda que utiliza una fórmula;</li>
 <li>escribir texto en una celda que debería contener un número.</li>
 </ul>
+<p>Algunos errores se reconocen por el mensaje que muestra la celda:</p>
+<table>
+<thead>
+<tr>
+<th class="table-main-column table-content table-bg-principal table-cl-secundario">Mensaje</th>
+<th class="table-content table-bg-principal table-cl-secundario">Qué significa</th>
+<th class="table-full-container table-content table-bg-principal table-cl-secundario">Qué hacemos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>#VALOR!</code></td>
+<td>Hay texto donde debería haber un número.</td>
+<td>Corregimos el dato.</td>
+</tr>
+<tr>
+<td><code>#DIV/0!</code></td>
+<td>Dividimos entre cero o entre una celda vacía.</td>
+<td>Completamos la celda que falta.</td>
+</tr>
+<tr>
+<td><code>#NOM?</code></td>
+<td>Calc no reconoce un nombre.</td>
+<td>Revisamos cómo está escrita la función.</td>
+</tr>
+<tr>
+<td><code>#REF!</code></td>
+<td>La fórmula usa una celda que ya no existe.</td>
+<td>Volvemos a escribir la referencia.</td>
+</tr>
+<tr>
+<td><code>###</code></td>
+<td>No es un error: el número no cabe.</td>
+<td>Ensanchamos la columna.</td>
+</tr>
+</tbody>
+</table>
 <p>Cuando el resultado no sea correcto, seleccionaremos la celda y revisaremos la fórmula en la barra de fórmulas.</p>
 <h2 id="comprueba-que-lo-has-entendido">Comprueba que lo has entendido</h2>
 <ol>
