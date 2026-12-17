@@ -1,43 +1,43 @@
 Producto;Categoría;Unidades por cada 100 alumnos
-Agua;Bebida;32
-Agua con gas;Bebida;4
-Agua con sabor sin azúcar;Bebida;11
-Leche;Bebida;6
-Batido sin azúcar añadido;Bebida;16
-Bebida de avena;Bebida;5
-Zumo de naranja sin azúcar añadido;Bebida;21
-Zumo de piña sin azúcar añadido;Bebida;17
-Zumo de manzana sin azúcar añadido;Bebida;12
-Infusión fría sin azúcar;Bebida;9
-Gazpacho;Bebida;5
-Yogur líquido;Bebida;13
-Sándwich de jamón y queso;Bocadillo;26
-Sándwich vegetal;Bocadillo;12
-Sándwich de pollo;Bocadillo;23
-Sándwich de atún;Bocadillo;15
-Sándwich de huevo;Bocadillo;8
-Bocadillo de tortilla;Bocadillo;28
-Bocadillo de jamón;Bocadillo;24
-Bocadillo de queso;Bocadillo;18
-Bocadillo de pavo;Bocadillo;14
-Manzana;Fruta;13
-Plátano;Fruta;19
-Mandarina;Fruta;16
-Pera;Fruta;9
-Uvas;Fruta;11
-Fresas;Fruta;18
-Fruta cortada;Fruta;14
-Kiwi;Fruta;6
-Yogur;Snack;12
-Nueces;Snack;10
-Almendras;Snack;13
-Cacahuetes;Snack;20
-Pistachos;Snack;17
-Tortitas de arroz;Snack;11
-Tortitas de maíz;Snack;15
-Palomitas;Snack;27
-Colines;Snack;19
-Barrita de cereales;Snack;18
-Galletas;Snack;22
-Queso en porciones;Snack;9
-Palitos de zanahoria;Snack;7
+Bolígrafo azul;Escritura;24
+Bolígrafo negro;Escritura;15
+Bolígrafo rojo;Escritura;9
+Bolígrafo borrable;Escritura;7
+Pack de 4 bolígrafos de colores;Escritura;5
+Lápiz HB;Escritura;14
+Portaminas;Escritura;4
+Minas para portaminas;Escritura;3
+Rotulador fluorescente;Escritura;12
+Rotulador negro;Escritura;8
+Rotuladores de colores (12);Escritura;3
+Corrector en cinta;Escritura;6
+Cuaderno A4 de cuadrícula;Papel;11
+Cuaderno A4 de rayas;Papel;7
+Cuaderno A5;Papel;6
+Libreta pequeña;Papel;4
+Paquete de 50 folios;Papel;8
+Recambio de hojas A4;Papel;6
+Bloc de notas adhesivas;Papel;5
+Cartulina de color;Papel;4
+Papel milimetrado (10 hojas);Papel;2
+Sobre A4;Papel;3
+Regla de 15 cm;Dibujo;6
+Regla de 30 cm;Dibujo;4
+Escuadra y cartabón;Dibujo;3
+Compás;Dibujo;2
+Transportador de ángulos;Dibujo;2
+Lápices de colores (12);Dibujo;3
+Ceras de colores;Dibujo;1
+Goma de borrar;Accesorios;10
+Sacapuntas;Accesorios;7
+Pegamento de barra;Accesorios;6
+Tijeras escolares;Accesorios;3
+Cinta adhesiva;Accesorios;3
+Grapadora pequeña;Accesorios;1
+Clips (caja);Accesorios;2
+Estuche;Accesorios;2
+Carpeta de gomas;Accesorios;4
+Carpeta de anillas;Accesorios;3
+Fundas de plástico (10);Accesorios;5
+Calculadora básica;Accesorios;2
+Memoria USB 32 GB;Accesorios;2

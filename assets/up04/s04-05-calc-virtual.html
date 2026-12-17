@@ -213,9 +213,9 @@ function desplaza(form,df,dc){return form.replace(/([A-G])([1-9]\d*)/gi,function
 function numTxt(n){var s=String(redondea(n));return s.replace(".",",");}
 function eur(n){return redondea(n).toFixed(2).replace(".",",")+" €";}
 
-var PRODUCTOS=[["Agua","24","0,4","1","20"],["Zumo de naranja","18","0,8","1,5","15"],["Refresco de cola","24","0,6","1,2","22"],["Batido de cacao","12","0,5","1","10"],
- ["Bocadillo de tortilla","15","1,2","2,5","14"],["Bocadillo de jamón","15","1,3","2,5","12"],["Sándwich vegetal","10","1","2","6"],["Manzana","25","0,25","0,5","18"],
- ["Galletas","20","0,4","0,8","16"],["Barrita de cereales","20","0,35","0,7","11"]];
+var PRODUCTOS=[["Bolígrafo azul","24","0,4","1","20"],["Rotulador fluorescente","18","0,8","1,5","15"],["Rotulador negro","24","0,6","1,2","22"],["Lápiz HB","12","0,5","1","10"],
+ ["Cuaderno A5","15","1,2","2,5","14"],["Cuaderno A4","15","1,3","2,5","12"],["Paquete de 50 folios","10","1","2","6"],["Regla de 15 cm","25","0,25","0,5","18"],
+ ["Goma de borrar","20","0,4","0,8","16"],["Sacapuntas","20","0,35","0,7","11"]];
 function compras(){var c={A1:"Producto",B1:"Unidades",C1:"Precio de compra",D1:"Coste"};PRODUCTOS.forEach(function(p,i){var f=i+2;c["A"+f]=p[0];c["B"+f]=p[1];c["C"+f]=p[2];});return c;}
 function ventas(){var c={A1:"Producto",B1:"Precio de venta",C1:"Unidades vendidas",D1:"Ingresos"};PRODUCTOS.forEach(function(p,i){var f=i+2;c["A"+f]=p[0];c["B"+f]=p[3];c["C"+f]=p[4];});c.C5="diez";return c;}
 
@@ -237,7 +237,7 @@ function calc(op){
   var anchos=op.anchos||[160,110,140,110,100,90,40];
   var refsAct=[]; if(cel[a]&&String(cel[a]).charAt(0)==="="&&!op.ed)refsAct=refsDe(cel[a]);
   var h='<div class="calc">';
-  h+='<div class="c-tit"><span>Kiosco_FPB.ods — LibreOffice Calc</span><span>— ▢ ✕</span></div>';
+  h+='<div class="c-tit"><span>Papeleria_FPB.ods — LibreOffice Calc</span><span>— ▢ ✕</span></div>';
   h+='<div class="c-menu">'+MENUS.map(function(m){return '<span>'+m+'</span>';}).join("")+'</div>';
   h+='<div class="c-tool"><i>💾</i><i>↶</i><i>↷</i><i>🖌</i><i style="font-weight:700">N</i><i>€</i><i>%</i><i>Σ</i></div>';
   var barra=op.ed===a?(op.edVal||""):(cel[a]||"");
@@ -283,7 +283,7 @@ var PRACTICA=[
   html:function(){
     var r=S.p2;
     var h=calc({cel:r.cel,a:r.a,ed:r.ed,edVal:r.edVal,monCols:["C","D"]});
-    if(r.hecho&&!r.demo)h+='<p style="margin:10px 0 0"><button class="btn" data-act="p2-demo">🔁 El proveedor sube el agua a 0,45 €: cambia el precio</button></p>';
+    if(r.hecho&&!r.demo)h+='<p style="margin:10px 0 0"><button class="btn" data-act="p2-demo">🔁 El proveedor sube el bolígrafo azul a 0,45 €: cambia el precio</button></p>';
     return h+msg(r.msg,r.ok);
   },ok:function(){return S.p2.hecho;}},
  {t:"3. Copiar la fórmula",ayuda:"No hace falta escribir la fórmula diez veces. Selecciona <b>D2</b> y arrastra el <b>controlador de relleno</b> (el cuadradito azul) hasta <b>D11</b>: pulsa el cuadradito y después <b>D11</b>.",
@@ -295,13 +295,13 @@ var PRACTICA=[
   },ok:function(){return S.p3.hecho;}},
  {t:"4. Los ingresos",ayuda:"En la hoja <b>Ventas</b>, los <b>ingresos</b> son <b>precio de venta × unidades vendidas</b>.",
   html:function(){
-    var r=S.p4, tareas=["Escribe en <b>D2</b> la fórmula de los ingresos del agua.","Cópiala hasta <b>D11</b> con el controlador de relleno.","¡Un error! En <b>C5</b> alguien escribió «diez» con letras. Escribe el número <b>10</b>."];
+    var r=S.p4, tareas=["Escribe en <b>D2</b> la fórmula de los ingresos del bolígrafo azul.","Cópiala hasta <b>D11</b> con el controlador de relleno.","¡Un error! En <b>C5</b> alguien escribió «diez» con letras. Escribe el número <b>10</b>."];
     var h=r.tarea<3?'<div class="tarea">👉 '+(r.tarea+1)+' de 3: '+tareas[r.tarea]+'</div>':'';
     if(r.arr)h+='<div class="msg info" style="margin-top:0">✋ Estás arrastrando. Ahora pulsa la celda <b>hasta donde</b> quieres copiar.</div>';
     h+=calc({cel:r.cel,a:r.a,b:r.b,ed:r.ed,edVal:r.edVal,monCols:["B","D"],asa:r.tarea===1,full:"Ventas"});
     return h+msg(r.msg,r.ok);
   },ok:function(){return S.p4.tarea>=3;}},
- {t:"5. Los paréntesis",ayuda:"Oferta del proveedor: <b>3 bocadillos</b> con <b>0,10 € de descuento en cada uno</b>. En <b>F5</b>, calcula el total: (precio − descuento) × unidades. Usa las celdas <b>F2</b>, <b>F3</b> y <b>F4</b>.",
+ {t:"5. Los paréntesis",ayuda:"Oferta del proveedor: <b>3 cuadernos A5</b> con <b>0,10 € de descuento en cada uno</b>. En <b>F5</b>, calcula el total: (precio − descuento) × unidades. Usa las celdas <b>F2</b>, <b>F3</b> y <b>F4</b>.",
   html:function(){
     var r=S.p5;
     var h=calc({cel:r.cel,a:r.a,ed:r.ed,edVal:r.edVal,monCols:["F"],filas:6,anchos:[90,80,110,70,130,110,40]});
@@ -369,7 +369,7 @@ var FICHA=[
     h+='<p style="margin:14px 0 0"><b>Se guardará como:</b></p><div class="nombre-pdf" id="nomPdf">'+(f?esc(f):"S04.05_Resultado_Nombre_Apellido.pdf")+'</div>';
     if(!o.practica.ok)h+='<div class="msg info">ℹ️ Todavía no has terminado el Calc virtual (Parte 1). Puedes descargar el resultado, pero saldrá como «pendiente».</div>';
     h+='<p style="margin-top:14px"><button class="btn pri grande" id="btnDescarga" data-act="descargar"'+(f?"":" disabled")+'>⬇️ Descargar mi resultado</button></p>';
-    h+='<div class="msg ok"><b>Después:</b> haz la <b>Parte 3</b> en tu Calc y sube a Aules este PDF y tu archivo <b>Kiosco_FPB_Nombre.ods</b>.</div>';
+    h+='<div class="msg ok"><b>Después:</b> haz la <b>Parte 3</b> en tu Calc y sube a Aules este PDF y tu archivo <b>Papeleria_FPB_Nombre.ods</b>.</div>';
     return h;
   },ok:function(){return true;},ultimo:true}
 ];
@@ -433,9 +433,9 @@ function restaura(st,celda,base){if(base[celda]!==undefined)st.cel[celda]=base[c
 var BASE5=JSON.parse(JSON.stringify(S.p5.cel));
 function alConfirmar2(celda){
   var r=S.p2; if(celda!=="D2"){r.msg="La fórmula del coste va en <b>D2</b>. He dejado <b>"+celda+"</b> como estaba.";r.ok=false;restaura(r,celda,compras());return;}
-  var res=revisaFormula(r.cel.D2,r.cel,"D2",9.6,["B2","C2"],"f2",function(v,usa){return "Da <b>"+numTxt(v)+"</b>, pero el coste del agua es 24 × 0,40 = <b>9,60 €</b>. Revisa qué celdas usas: las unidades están en <b>B2</b> y el precio en <b>C2</b>.";});
+  var res=revisaFormula(r.cel.D2,r.cel,"D2",9.6,["B2","C2"],"f2",function(v,usa){return "Da <b>"+numTxt(v)+"</b>, pero el coste del bolígrafo azul es 24 × 0,40 = <b>9,60 €</b>. Revisa qué celdas usas: las unidades están en <b>B2</b> y el precio en <b>C2</b>.";});
   if(!res.ok){intento("formula1",false);error("formulas");r.msg=res.m;r.ok=false;r.a="D2";return;}
-  intento("formula1",true);r.hecho=true;r.a="D2";r.msg="✔ <b>¡Muy bien!</b> <code>"+esc(r.cel.D2)+"</code> calcula el coste del agua: <b>9,60 €</b>. En la barra de fórmules ves la fórmula; en la celda, el resultado.";r.ok=true;
+  intento("formula1",true);r.hecho=true;r.a="D2";r.msg="✔ <b>¡Muy bien!</b> <code>"+esc(r.cel.D2)+"</code> calcula el coste del bolígrafo azul: <b>9,60 €</b>. En la barra de fórmules ves la fórmula; en la celda, el resultado.";r.ok=true;
 }
 function rellenar(st,destino,objFin,clave,col){
   var sel=rango(st.a,st.b);
@@ -495,20 +495,20 @@ function despuesConfirmar(celda){
   else if(paso===3){var r=S.p4;
     if(r.tarea===0){
       if(celda!=="D2"){r.msg="La fórmula de los ingresos va en <b>D2</b>. He dejado <b>"+celda+"</b> como estaba.";r.ok=false;restaura(r,celda,ventas());return;}
-      var res=revisaFormula(r.cel.D2,r.cel,"D2",20,["B2","C2"],"f4",function(v){return "Da <b>"+numTxt(v)+"</b>, pero los ingresos del agua son 1 € × 20 = <b>20,00 €</b>. El precio está en <b>B2</b> y las unidades vendidas en <b>C2</b>.";});
+      var res=revisaFormula(r.cel.D2,r.cel,"D2",20,["B2","C2"],"f4",function(v){return "Da <b>"+numTxt(v)+"</b>, pero los ingresos del bolígrafo azul son 1 € × 20 = <b>20,00 €</b>. El precio está en <b>B2</b> y las unidades vendidas en <b>C2</b>.";});
       if(!res.ok){intento("formula2",false);error("formulas");r.msg=res.m;r.ok=false;r.a="D2";return;}
-      intento("formula2",true);r.tarea=1;r.a="D2";r.b="D2";r.msg="✔ <b>¡Bien!</b> Ingresos del agua: <b>20,00 €</b>. Ahora cópiala hacia abajo.";r.ok=true;return;}
+      intento("formula2",true);r.tarea=1;r.a="D2";r.b="D2";r.msg="✔ <b>¡Bien!</b> Ingresos del bolígrafo azul: <b>20,00 €</b>. Ahora cópiala hacia abajo.";r.ok=true;return;}
     if(r.tarea===2){
       if(celda!=="C5"){var bv=ventas();if(celda.charAt(0)==="D")bv[celda]=desplaza("=B2*C2",partir(celda).f-2,0);restaura(r,celda,bv);r.msg="El dato que hay que corregir está en <b>C5</b>. He dejado <b>"+celda+"</b> como estaba.";r.ok=false;return;}
       if(!esNum(r.cel.C5)){intento("corrige",false);error("errores");r.msg="En <b>C5</b> tiene que haber un <b>número</b>: escribe <b>10</b> con cifras.";r.ok=false;r.a="C5";return;}
-      if(valNum(r.cel.C5)!==10){r.msg="Se vendieron <b>10</b> batidos.";r.ok=false;r.a="C5";return;}
+      if(valNum(r.cel.C5)!==10){r.msg="Se vendieron <b>10</b> lápices.";r.ok=false;r.a="C5";return;}
       intento("corrige",true);r.tarea=3;r.a="D5";r.b="D5";r.msg="✔ <b>¡Arreglado!</b> Al escribir el número, <b>D5</b> se ha recalculado: <b>10,00 €</b>. El error <b>#VALOR!</b> significa que hay texto donde debería haber un número.";r.ok=true;return;}
     return;}
   else if(paso===4){var p=S.p5;
     if(celda!=="F5"){p.msg="El total de la oferta va en <b>F5</b>. He dejado <b>"+celda+"</b> como estaba.";p.ok=false;restaura(p,celda,BASE5);return;}
     var rs=revisaFormula(p.cel.F5,p.cel,"F5",3.3,["F2","F3","F4"],"f5",function(v){
       if(Math.abs(v-0.9)<1e-9)return "Da <b>0,90 €</b>: Calc ha multiplicado primero el descuento por las unidades y después lo ha restado. Pon <b>paréntesis</b> para restar primero: <code>=(F2-F3)*F4</code>.";
-      return "Da <b>"+numTxt(v)+"</b>. Cada bocadillo cuesta 1,20 − 0,10 = 1,10 €, y son 3: el total es <b>3,30 €</b>.";});
+      return "Da <b>"+numTxt(v)+"</b>. Cada cuaderno cuesta 1,20 − 0,10 = 1,10 €, y son 3: el total es <b>3,30 €</b>.";});
     if(!rs.ok){intento("parentesis",false);error("parentesis");p.msg=rs.m;p.ok=false;p.a="F5";return;}
     intento("parentesis",true);p.hecho=true;p.a="F5";
     upd(function(o){o.practica={ok:true,t:ahora(),coste:S.p2.cel.D2||"",ingresos:S.p4.cel.D2||"",oferta:p.cel.F5};});
@@ -624,7 +624,7 @@ function informe(o){
   sec("f4","Copiar fórmulas",F4);
   sec("f5","Los errores",F5);
   t("3. Práctica en Calc",12,true);
-  t("Entrega en Aules el archivo Kiosco_FPB_Nombre.ods con el coste calculado en Compras y los ingresos calculados en Ventas.",11,false,2,true);
+  t("Entrega en Aules el archivo Papeleria_FPB_Nombre.ods con el coste calculado en Compras y los ingresos calculados en Ventas.",11,false,2,true);
   t("");
   t("Tiempo en la ficha",12,true);recorrido(t,FICHA,"ficha",o);t("");
   t("Código de comprobación: "+hash(canon.join("|")),9,true);

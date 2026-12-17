@@ -3325,7 +3325,7 @@
   <span class="md-ellipsis">
     
   
-    Sesión 1 · Abrimos el kiosco
+    Sesión 1 · Abrimos la papelería
   
 
     
@@ -3341,7 +3341,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Sesión 1 · Abrimos el kiosco
+    Sesión 1 · Abrimos la papelería
   
 
           </label>
@@ -4349,7 +4349,7 @@
   <span class="md-ellipsis">
     
   
-    Sesión 7 · ¿Abrimos el kiosco?
+    Sesión 7 · ¿Abrimos la papelería?
   
 
     
@@ -4365,7 +4365,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Sesión 7 · ¿Abrimos el kiosco?
+    Sesión 7 · ¿Abrimos la papelería?
   
 
           </label>
@@ -4783,7 +4783,7 @@
 
 <h1 id="s0406-formulas-que-se-copian-solas">S04.06 · Fórmulas que se copian solas</h1>
 <h2 id="que-vamos-a-hacer-hoy">¿Qué vamos a hacer hoy?</h2>
-<p>Hoy vas a responder las grandes preguntas de tu kiosco: <strong>¿cuánto he gastado?, ¿cuánto he ingresado?, ¿he ganado dinero?</strong> Usarás <strong>funciones</strong> y conectarás unas hojas con otras para que todo se actualice solo.</p>
+<p>Hoy vas a responder las grandes preguntas de tu papelería: <strong>¿cuánto he gastado?, ¿cuánto he ingresado?, ¿he ganado dinero?</strong> Usarás <strong>funciones</strong> y conectarás unas hojas con otras para que todo se actualice solo.</p>
 <p>Lo haremos en tres partes:</p>
 <ol>
 <li>
@@ -4852,7 +4852,7 @@
 </tbody>
 </table>
 <h2 id="situacion">Situación</h2>
-<p>La jornada del kiosco ha terminado. Tenemos el coste de las compras y los ingresos de las ventas. Ahora hay que <strong>resumirlo todo</strong> en una hoja y saber qué productos hay que volver a comprar.</p>
+<p>La jornada de la papelería ha terminado. Tenemos el coste de las compras y los ingresos de las ventas. Ahora hay que <strong>resumirlo todo</strong> en una hoja y saber qué productos hay que volver a comprar.</p>
 <h2 id="parte-1-practicamos-con-el-calc-virtual">Parte 1. Practicamos con el Calc virtual</h2>
 <p>La práctica tiene <strong>5 pasos</strong>:</p>
 <ol>
@@ -4950,18 +4950,9 @@
 <p>En <strong>Investigación</strong>, escribe <strong>Más barato</strong> en <code>N1</code> y <code>=MIN(K2:L2)</code> en <code>N2</code>. Copia la fórmula hasta <code>N11</code> y dale formato <strong>Moneda</strong>.</p>
 </li>
 <li>
-<p>Escribe <strong>¿Cumple la norma?</strong> en <code>O1</code>. En <code>O2</code> escribe esta fórmula y cópiala hasta <code>O11</code>. En los <strong>bocadillos</strong>, bórrala y escribe <code>No se aplica</code>:</p>
-<div class="highlight"><pre><span></span><code>=SI(M2&gt;200;"REVISAR";"BIEN")
-</code></pre></div>
-</li>
-<li>
-<p>Si un producto sale como <strong>REVISAR</strong>, tiene más de 200 kcal. Busca otro que lo sustituya o uno más pequeño, y cambia sus datos en <strong>todas</strong> las hojas.</p>
+<p>¿Qué tienda es más barata en más productos? Escríbelo en <code>A14</code>.</p>
 </li>
 </ol>
-<div class="admonition nota">
-<p class="admonition-title">La norma tiene más límites</p>
-<p>También limita la grasa, el azúcar añadido y la sal. Aquí solo comprobamos las kilocalorías.</p>
-</div>
 <h3 id="b-conecto-las-hojas">B. Conecto las hojas</h3>
 <p>Hasta ahora has <strong>copiado</strong> los precios de una hoja a otra. Si cambia uno, hay que corregirlo en todas. Vamos a arreglarlo.</p>
 <ol>
@@ -4979,6 +4970,14 @@
 </li>
 <li>
 <p><strong>Pruébalo.</strong> Cambia un precio en <strong>Investigación</strong> por <code>99</code> y mira <strong>Productos</strong> y <strong>Compras</strong>. ¿Han cambiado solos? Vuelve atrás con <strong>Ctrl + Z</strong>.</p>
+</li>
+<li>
+<p><strong>¿Es un precio justo?</strong> La dirección pide que ningún producto se venda a <strong>más del triple</strong> de lo que nos cuesta. En <strong>Productos</strong>, escribe <strong>¿Precio justo?</strong> en <code>I1</code> y esta fórmula en <code>I2</code>. Cópiala hasta <code>I11</code>:</p>
+<div class="highlight"><pre><span></span><code>=SI(D2&gt;G2*3;"REVISAR";"BIEN")
+</code></pre></div>
+</li>
+<li>
+<p>Si un producto sale como <strong>REVISAR</strong>, baja su precio de venta.</p>
 </li>
 </ol>
 <h3 id="c-totales-porcentajes-y-avisos">C. Totales, porcentajes y avisos</h3>
@@ -5078,7 +5077,7 @@
 </table>
 </li>
 <li>
-<p>Da formato <strong>Moneda</strong> a <code>B2:B7</code> y el aspecto de tu kiosco a la tabla.</p>
+<p>Da formato <strong>Moneda</strong> a <code>B2:B7</code> y el aspecto de tu papelería a la tabla.</p>
 </li>
 <li>
 <p>En la columna <strong>C</strong>, escribe <strong>qué producto</strong> tiene el ingreso más alto y cuál el más bajo.</p>
@@ -5112,7 +5111,7 @@
 <p class="admonition-title">Comprueba antes de entregar</p>
 <ul>
 <li>[ ] Si cambio un precio en <strong>Investigación</strong>, cambia solo en <strong>Productos</strong>, <strong>Compras</strong> y <strong>Resumen</strong>.</li>
-<li>[ ] Ningún producto sale como <strong>REVISAR</strong> en la columna <strong>¿Cumple la norma?</strong></li>
+<li>[ ] Ningún producto sale como <strong>REVISAR</strong> en la columna <strong>¿Precio justo?</strong></li>
 <li>[ ] Los porcentajes de <strong>Ventas</strong> suman <strong>100 %</strong>.</li>
 <li>[ ] <strong>Resumen</strong> tiene los siete conceptos, todos con fórmulas.</li>
 <li>[ ] He probado tres cambios de precio y he contestado la pregunta.</li>
@@ -5123,7 +5122,7 @@
 <p>Sube a Aules estos tres archivos:</p>
 <ol>
 <li>
-<p><code>Kiosco_FPB_Nombre.ods</code> (con las hojas conectadas, los porcentajes y los avisos de <strong>Ventas</strong>, y la hoja <strong>Resumen</strong>).</p>
+<p><code>Papeleria_FPB_Nombre.ods</code> (con las hojas conectadas, los porcentajes y los avisos de <strong>Ventas</strong>, y la hoja <strong>Resumen</strong>).</p>
 </li>
 <li>
 <p><code>S04.06_Practica_Nombre_Apellido.pdf</code> (el informe del Calc virtual, que descargas al terminar la Parte 1).</p>

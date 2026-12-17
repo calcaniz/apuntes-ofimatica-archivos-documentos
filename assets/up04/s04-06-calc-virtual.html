@@ -250,9 +250,9 @@ function numTxt(n){return String(redondea(n)).replace(".",",");}
 function eur(n){return redondea(n).toFixed(2).replace(".",",")+" €";}
 function pct(n){return (redondea(n)*100).toFixed(2).replace(".",",")+" %";}
 
-var PRODUCTOS=[["Agua","1","20","24"],["Zumo de naranja","1,5","15","18"],["Refresco de cola","1,2","22","24"],["Batido de cacao","1","10","12"],
- ["Bocadillo de tortilla","2,5","14","15"],["Bocadillo de jamón","2,5","12","15"],["Sándwich vegetal","2","6","10"],["Manzana","0,5","18","25"],
- ["Galletas","0,8","16","20"],["Barrita de cereales","0,7","11","20"]];
+var PRODUCTOS=[["Bolígrafo azul","1","20","24"],["Rotulador fluorescente","1,5","15","18"],["Rotulador negro","1,2","22","24"],["Lápiz HB","1","10","12"],
+ ["Cuaderno A5","2,5","14","15"],["Cuaderno A4","2,5","12","15"],["Paquete de 50 folios","2","6","10"],["Regla de 15 cm","0,5","18","25"],
+ ["Goma de borrar","0,8","16","20"],["Sacapuntas","0,7","11","20"]];
 function ventas(){
   var c={A1:"Producto",B1:"Precio de venta",C1:"Unidades vendidas",D1:"Ingresos",E1:"% del total",C12:"Total"};
   PRODUCTOS.forEach(function(p,i){var f=i+2;c["A"+f]=p[0];c["B"+f]=p[1];c["C"+f]=p[2];c["D"+f]="=B"+f+"*C"+f;});
@@ -289,7 +289,7 @@ function calc(op){
   var anchos=op.anchos||[150,110,130,100,100,60,40];
   var refsAct=[]; if(cel[a]&&String(cel[a]).charAt(0)==="="&&!op.ed)refsAct=refsDe(cel[a]);
   var h='<div class="calc">';
-  h+='<div class="c-tit"><span>Kiosco_FPB.ods — LibreOffice Calc</span><span>— ▢ ✕</span></div>';
+  h+='<div class="c-tit"><span>Papeleria_FPB.ods — LibreOffice Calc</span><span>— ▢ ✕</span></div>';
   h+='<div class="c-menu">'+MENUS.map(function(m){return '<span>'+m+'</span>';}).join("")+'</div>';
   h+='<div class="c-tool"><i>💾</i><i>↶</i><i>↷</i><i>🖌</i><i style="font-weight:700">N</i><i>€</i><i>%</i><i>Σ</i></div>';
   var barra=op.ed===a?(op.edVal||""):(cel[a]||"");
@@ -423,7 +423,7 @@ var FICHA=[
     h+='<p style="margin:14px 0 0"><b>Se guardará como:</b></p><div class="nombre-pdf" id="nomPdf">'+(f?esc(f):"S04.06_Resultado_Nombre_Apellido.pdf")+'</div>';
     if(!o.practica.ok)h+='<div class="msg info">ℹ️ Todavía no has terminado el Calc virtual (Parte 1). Puedes descargar el resultado, pero saldrá como «pendiente».</div>';
     h+='<p style="margin-top:14px"><button class="btn pri grande" id="btnDescarga" data-act="descargar"'+(f?"":" disabled")+'>⬇️ Descargar mi resultado</button></p>';
-    h+='<div class="msg ok"><b>Después:</b> haz la <b>Parte 3</b> en tu Calc y sube a Aules este PDF y tu archivo <b>Kiosco_FPB_Nombre.ods</b>.</div>';
+    h+='<div class="msg ok"><b>Después:</b> haz la <b>Parte 3</b> en tu Calc y sube a Aules este PDF y tu archivo <b>Papeleria_FPB_Nombre.ods</b>.</div>';
     return h;
   },ok:function(){return true;},ultimo:true}
 ];
@@ -501,7 +501,7 @@ function despuesConfirmar(celda){
     if(celda!=="E2"){var base=conTotal();for(var f=2;f<=11;f++)base["E"+f]=desplaza("=D2/D12",f-2,0);restaura(p,celda,base);p.msg="La fórmula que hay que corregir está en <b>E2</b>.";p.ok=false;return;}
     var raw=String(p.cel.E2||"").toUpperCase().replace(/\s/g,"");
     var res2=revisa(p.cel.E2,p.cel,"E2",20/185.4);
-    if(!res2.ok){intento("absoluta",false);error("referencias");p.msg=res2.m||"El resultado no es el porcentaje del agua (10,79 %). Divide los ingresos del agua (<b>D2</b>) entre el total (<b>D12</b>).";p.ok=false;p.a="E2";return;}
+    if(!res2.ok){intento("absoluta",false);error("referencias");p.msg=res2.m||"El resultado no es el porcentaje del bolígrafo azul (10,79 %). Divide los ingresos del bolígrafo azul (<b>D2</b>) entre el total (<b>D12</b>).";p.ok=false;p.a="E2";return;}
     if(raw.indexOf("$D$12")<0){intento("absoluta",false);error("referencias");p.msg=raw.indexOf("D$12")>=0?"<code>D$12</code> también funcionaría al copiar hacia abajo, pero aquí practicamos la referencia <b>absoluta</b> completa: <code>$D$12</code>.":"El resultado de E2 es correcto, pero al copiarla volverá a fallar. Fija el total con <code>$D$12</code> (puedes pulsar <b>Mayús + F4</b>).";p.ok=false;p.a="E2";return;}
     intento("absoluta",true);p.tarea=2;p.a="E2";p.b="E2";p.msg="✔ <b>¡Bien!</b> <code>=D2/$D$12</code>: el total queda fijo. Ahora cópiala hasta E11.";p.ok=true;return;}
   if(paso===3){var q=S.p4, obj={D14:[18.54,"MITJANA","la media"],D15:[35,"MAX","el mayor"],D16:[7.7,"MIN","el menor"]}[celda];
@@ -518,11 +518,11 @@ function despuesConfirmar(celda){
     var v=evalua(raw4,w.cel,"E2");
     if(typeof v==="string"){intento("si",false);error("si");w.msg=explicaError(v)+(v==="Err:508"?"":" Recuerda: <code>=SI(D2&lt;5;\"RECOMPRAR\";\"SUFICIENTE\")</code>, con los textos entre comillas.");w.ok=false;w.a="E2";return;}
     var t=(v&&v.txt!==undefined)?v.txt.toUpperCase():null;
-    if(t!=="RECOMPRAR"){intento("si",false);error("si");w.msg=t==="SUFICIENTE"?"Quedan <b>4</b> aguas: es menos de 5, así que debería salir <b>RECOMPRAR</b>. Revisa la condición (<code>D2&lt;5</code>) y el orden de los textos.":"El agua debería mostrar <b>RECOMPRAR</b>. Revisa la fórmula.";w.ok=false;w.a="E2";return;}
+    if(t!=="RECOMPRAR"){intento("si",false);error("si");w.msg=t==="SUFICIENTE"?"Quedan <b>4</b> bolígrafos azules: es menos de 5, así que debería salir <b>RECOMPRAR</b>. Revisa la condición (<code>D2&lt;5</code>) y el orden de los textos.":"El bolígrafo azul debería mostrar <b>RECOMPRAR</b>. Revisa la fórmula.";w.ok=false;w.a="E2";return;}
     /* comprobación con un valor de 7: debe dar SUFICIENTE */
     var prueba=JSON.parse(JSON.stringify(w.cel));prueba.B2="27";var v2=evalua(raw4,prueba,"E2");
     if(!(v2&&v2.txt&&v2.txt.toUpperCase()==="SUFICIENTE")){intento("si",false);error("si");w.msg="Con 4 unidades sale RECOMPRAR, pero si quedaran 7 también saldría RECOMPRAR. El segundo texto debe ser <b>SUFICIENTE</b>.";w.ok=false;w.a="E2";return;}
-    intento("si",true);w.tarea=1;w.a="E2";w.b="E2";w.msg="✔ <b>¡Bien!</b> Quedan 4 aguas → <b>RECOMPRAR</b>. Ahora copia la fórmula hasta E11.";w.ok=true;}
+    intento("si",true);w.tarea=1;w.a="E2";w.b="E2";w.msg="✔ <b>¡Bien!</b> Quedan 4 bolígrafos azules → <b>RECOMPRAR</b>. Ahora copia la fórmula hasta E11.";w.ok=true;}
 }
 function rellenar(st,destino,col,clave){
   var sel=rango(st.a,st.b); st.arr=false;
@@ -551,7 +551,7 @@ function alClic(e){
       if(doble&&st&&!st.ed&&!st.arr&&st.a===r&&puedeEscribir()){st.ed=r;st.edVal=st.cel[r]||"";if(st.b!==undefined)st.b=r;render();return;}
       if(st&&st.ed){var c0=confirmar(st,null);despuesConfirmar(c0);}
       if(paso===2){var p=S.p3;
-        if(p.arr){if(rellenar(p,r,"E","copiar_abs")){p.tarea=3;p.a="E5";p.b="E5";p.msg="✔ <b>¡Genial!</b> Mira <b>E5</b>: <code>"+esc(p.cel.E5)+"</code>. <b>D5</b> ha cambiado, pero <b>$D$12</b> sigue apuntando al total. El bocadillo de tortilla aporta el <b>18,88 %</b> de los ingresos.";p.ok=true;
+        if(p.arr){if(rellenar(p,r,"E","copiar_abs")){p.tarea=3;p.a="E5";p.b="E5";p.msg="✔ <b>¡Genial!</b> Mira <b>E5</b>: <code>"+esc(p.cel.E5)+"</code>. <b>D5</b> ha cambiado, pero <b>$D$12</b> sigue apuntando al total. El cuaderno A5 aporta el <b>18,88 %</b> de los ingresos.";p.ok=true;
           upd(function(o){o.practica.absoluta=p.cel.E2;});}render();return;}
         p.a=r;p.b=r;
         if(p.tarea===0&&r==="E3"){intento("ver_error",true);p.tarea=1;p.a="E2";p.b="E2";p.msg="¿Lo ves? En E3 la fórmula es <code>"+esc(p.cel.E3)+"</code>: al copiarla, <b>D12</b> ha pasado a <b>D13</b>, que está vacía. ¡División entre cero! Ahora corrige <b>E2</b>.";p.ok=false;}
@@ -693,7 +693,7 @@ function informe(o){
   sec("f4","La función SI",F4);
   sec("f5","Errores al copiar",F5);
   t("3. Práctica en Calc",12,true);
-  t("Entrega en Aules el archivo Kiosco_FPB_Nombre.ods con la hoja Resumen, el porcentaje de cada producto y la columna de reposición.",11,false,2,true);
+  t("Entrega en Aules el archivo Papeleria_FPB_Nombre.ods con la hoja Resumen, el porcentaje de cada producto y la columna de reposición.",11,false,2,true);
   t("");
   t("Tiempo en la ficha",12,true);recorrido(t,FICHA,"ficha",o);t("");
   t("Código de comprobación: "+hash(canon.join("|")),9,true);
