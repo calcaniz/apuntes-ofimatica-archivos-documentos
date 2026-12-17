@@ -207,9 +207,9 @@ function esNum(v){return /^-?\d+(,\d+)?$/.test(String(v).trim());}
 function valNum(v){return parseFloat(String(v).trim().replace(",","."));}
 function moneda(v){var n=valNum(v);return n.toFixed(2).replace(".",",")+" €";}
 
-var PRODUCTOS=[["Agua","Bebida","1","24","8410001000011","0,4"],["Zumo de naranja","Bebida","1,5","18","8410001000028","0,8"],["Refresco de cola","Bebida","1,2","24","0480001000035","0,6"],
- ["Batido de cacao","Bebida","1","12","8410001000042","0,5"],["Bocadillo de tortilla","Bocadillo","2,5","15","KIO-005","1,2"],["Bocadillo de jamón","Bocadillo","2,5","15","KIO-006","1,3"],
- ["Sándwich vegetal","Bocadillo","2","10","KIO-007","1"],["Manzana","Fruta","0,5","25","KIO-008","0,25"],["Galletas","Snack","0,8","20","8410001000097","0,4"],["Barrita de cereales","Snack","0,7","20","0480001000103","0,35"]];
+var PRODUCTOS=[["Bolígrafo azul","Escritura","1","24","8410001000011","0,4"],["Rotulador fluorescente","Escritura","1,5","18","8410001000028","0,8"],["Rotulador negro","Escritura","1,2","24","0480001000035","0,6"],
+ ["Lápiz HB","Escritura","1","12","8410001000042","0,5"],["Cuaderno A5","Papel","2,5","15","PAP-005","1,2"],["Cuaderno A4","Papel","2,5","15","PAP-006","1,3"],
+ ["Paquete de 50 folios","Papel","2","10","PAP-007","1"],["Regla de 15 cm","Dibujo","0,5","25","PAP-008","0,25"],["Goma de borrar","Accesorios","0,8","20","8410001000097","0,4"],["Sacapuntas","Accesorios","0,7","20","0480001000103","0,35"]];
 function hojaProductos(){
   var c={A1:"Nº",B1:"Producto",C1:"Categoría",D1:"Precio de venta",E1:"Existencias",F1:"Código",G1:"Precio de compra"};
   PRODUCTOS.forEach(function(p,i){var f=i+2;c["A"+f]=String(i+1);c["B"+f]=p[0];c["C"+f]=p[1];c["D"+f]=p[2];c["E"+f]=p[3];c["F"+f]=p[4];c["G"+f]=p[5];});
@@ -244,7 +244,7 @@ function calc(op){
   var cel=op.cel, est=op.est||{}, a=op.a||"A1", b=op.b||a, sel=rango(a,b), filas=op.filas||11;
   var anchos=op.anchos||[34,150,95,120,90,120,120];
   var h='<div class="calc'+(op.clon?" clonando":"")+'"'+(op.dialeg?' style="min-height:560px"':'')+'>';
-  h+='<div class="c-tit"><span>Kiosco_FPB.ods — LibreOffice Calc</span><span>— ▢ ✕</span></div>';
+  h+='<div class="c-tit"><span>Papeleria_FPB.ods — LibreOffice Calc</span><span>— ▢ ✕</span></div>';
   h+='<div class="c-menu">'+MENUS.map(function(m){return '<span'+(op.menus&&op.menus.indexOf(m)>=0?' data-menu="'+m+'"':"")+(op.menu===m?' class="abierto"':"")+'>'+m+'</span>';}).join("")+'</div>';
   if(op.desp)h+=op.desp;
   h+='<div class="c-tool"><i>💾</i><i>↶</i><i>↷</i><i class="sep"></i>'+
@@ -366,7 +366,7 @@ function okSec(sec,lista){return function(){var r=cargar().ficha[sec]||{};return
 
 var F1=[["Una celda contiene 1,5 y le das formato de moneda. ¿Qué valor guarda?",["1,5: solo cambia cómo se ve","El texto «1,50 €»","0"],0,"El formato cambia el aspecto, no el valor. Por eso los cálculos siguen funcionando."],
         ["¿Dónde puedes ver el valor real de una celda?",["En la barra de fórmules","En la pestaña de la hoja","En el título de la ventana"],0,"La barra de fórmules muestra lo que realmente está guardado."]];
-var F2=[["¿Qué formato pones a los precios del kiosco?",["Moneda","Data","Percentatge"],0,"Con Moneda se ven con dos decimales y el símbolo €."],
+var F2=[["¿Qué formato pones a los precios de la papelería?",["Moneda","Data","Percentatge"],0,"Con Moneda se ven con dos decimales y el símbolo €."],
         ["Escribes 1,5 y aparece 31/12/1899 12:00. ¿Qué ha pasado?",["La celda tiene formato de fecha: hay que cambiarlo a Nombre o Moneda","Calc está roto","Has escrito mal el número"],0,"Calc cuenta los días desde el 30/12/1899: 1,5 días después es el 31/12/1899 a las 12:00."],
         ["¿Qué atajo abre Format › Cel·les?",["Ctrl + 1","Ctrl + Z","Ctrl + S"],0,"Ctrl + 1 abre la ventana con todas las opciones de formato."]];
 var F3=[["¿Cómo debe ser una tabla?",["Clara antes que llamativa","Con muchos colores","Con letras de todos los tamaños"],0,"Lo importante es que se entienda a la primera."],
@@ -393,7 +393,7 @@ var FICHA=[
     h+='<p style="margin:14px 0 0"><b>Se guardará como:</b></p><div class="nombre-pdf" id="nomPdf">'+(f?esc(f):"S04.04_Resultado_Nombre_Apellido.pdf")+'</div>';
     if(!o.practica.ok)h+='<div class="msg info">ℹ️ Todavía no has terminado el Calc virtual (Parte 1). Puedes descargar el resultado, pero saldrá como «pendiente».</div>';
     h+='<p style="margin-top:14px"><button class="btn pri grande" id="btnDescarga" data-act="descargar"'+(f?"":" disabled")+'>⬇️ Descargar mi resultado</button></p>';
-    h+='<div class="msg ok"><b>Después:</b> haz la <b>Parte 3</b> en tu Calc y sube a Aules este PDF y tu archivo <b>Kiosco_FPB_Nombre.ods</b>.</div>';
+    h+='<div class="msg ok"><b>Después:</b> haz la <b>Parte 3</b> en tu Calc y sube a Aules este PDF y tu archivo <b>Papeleria_FPB_Nombre.ods</b>.</div>';
     return h;
   },ok:function(){return true;},ultimo:true}
 ];
@@ -619,7 +619,7 @@ function informe(o){
   sec("f4","Clona la formatació",F4);
   sec("f5","Encabezados y bordes",F5);
   t("3. Práctica en Calc",12,true);
-  t("Entrega en Aules el archivo Kiosco_FPB_Nombre.ods con la hoja Productos con formato y la hoja Compras preparada.",11,false,2,true);
+  t("Entrega en Aules el archivo Papeleria_FPB_Nombre.ods con la hoja Productos con formato y la hoja Compras preparada.",11,false,2,true);
   t("");
   t("Tiempo en la ficha",12,true);recorrido(t,FICHA,"ficha",o);t("");
   t("Código de comprobación: "+hash(canon.join("|")),9,true);

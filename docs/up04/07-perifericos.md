@@ -26,7 +26,7 @@ El bloque de teclas de la derecha del teclado permite introducir números con un
 
 ## Introducir códigos
 
-En el kiosco, cada producto tendrá un **código**. Puede ser un código propio, como `KIO-001`, o el **código de barras** que aparece en el envase.
+En la papelería, cada producto tendrá un **código**. Puede ser el **código de barras** que aparece en el envase o, si no lo tiene, un código propio, como `PAP-005`.
 
 Un **lector de códigos de barras** funciona como un teclado: cuando lee el código, lo escribe en la celda activa y pulsa **Intro** automáticamente.
 
@@ -39,14 +39,14 @@ Los códigos de barras suelen tener **13 cifras**. Aunque están formados por n�
 
 ## Insertar imágenes
 
-Podemos añadir el logotipo del kiosco o la fotografía de un producto.
+Podemos añadir el logotipo de la papelería o la fotografía de un producto.
 
 1. Selecciona la celda donde quieres colocar la imagen.
 2. Abre el menú **Insereix > Imatge**.
 3. Busca el archivo y pulsa **Obri**.
 4. Ajusta el tamaño arrastrando una esquina mientras mantienes pulsada la tecla **Mayús**, para que no se deforme.
 
-Si la imagen procede del **escáner** o de la **cámara del móvil**, guárdala antes en la carpeta del proyecto con un nombre claro, por ejemplo `logo_kiosco.png`.
+Si la imagen procede del **escáner** o de la **cámara del móvil**, guárdala antes en la carpeta del proyecto con un nombre claro, por ejemplo `logo_papeleria.png`.
 
 ## Aprovechar datos de otras aplicaciones
 
@@ -55,8 +55,8 @@ No siempre hace falta escribir los datos desde el principio:
 - **Abrir un archivo CSV**: al abrirlo, Calc muestra la ventana **Importació de text** para elegir cómo se separan los datos (coma, punto y coma, tabulación…).
 - **Copiar desde otra aplicación**: si copiamos datos de una página web o de un documento, podemos pegarlos como texto sin formato con **Ctrl + Alt + Mayús + V** para evitar colores y tipos de letra extraños.
 
-!!! ejemplo "En el kiosco"
-    En la hoja **Productos** añadiremos una columna **Código** con formato **Text** e insertaremos el logotipo del kiosco.
+!!! ejemplo "En la papelería"
+    En la hoja **Productos** añadiremos una columna **Código** con formato **Text** e insertaremos el logotipo de la papelería.
 
 ## Buscar datos en Internet
 
@@ -64,7 +64,7 @@ El navegador también es una aplicación para conseguir datos. Pero en Internet 
 
 1. **Mira quién lo publica.** El precio de un producto está en la web de la tienda, no en un foro.
 2. **Mira de cuándo es.** Los precios cambian: anota siempre la **fecha**.
-3. **Mira la unidad.** ¿Es el precio de una botella, de un paquete de 6 o de un kilo?
+3. **Mira la unidad.** ¿Es el precio de un bolígrafo, de un paquete de 10 o de un paquete de 500 folios?
 4. **Compara con otra fuente.** Si dos páginas dicen cosas muy distintas, busca una tercera.
 5. **Anota de dónde sale**, para poder volver a comprobarlo.
 

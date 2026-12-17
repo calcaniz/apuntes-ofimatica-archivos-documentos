@@ -2,7 +2,7 @@
 
 ![Trabajar con el ordenador de forma saludable](../assets/up04/ergonomia.svg)
 
-Para construir el archivo del kiosco pasaremos muchas horas delante del ordenador. Si trabajamos con una mala postura o sin descansar, pueden aparecer dolores de espalda, de cuello, de muñecas o cansancio en los ojos.
+Para construir el archivo de la papelería pasaremos muchas horas delante del ordenador. Si trabajamos con una mala postura o sin descansar, pueden aparecer dolores de espalda, de cuello, de muñecas o cansancio en los ojos.
 
 La **ergonomía** consiste en adaptar el puesto de trabajo a la persona para que pueda trabajar de forma cómoda, segura y saludable.
 
@@ -40,7 +40,7 @@ Aunque la postura sea correcta, permanecer mucho tiempo en la misma posición ta
 !!! nota "Una norma para el trabajo con pantallas"
     En España, el **Real Decreto 488/1997** establece las condiciones de seguridad y salud para trabajar con equipos que incluyen pantallas de visualización. Las empresas deben adaptar los puestos de trabajo y permitir pausas.
 
-!!! ejemplo "En el kiosco"
+!!! ejemplo "En la papelería"
     Antes de introducir el catálogo de productos, comprueba tu puesto: espalda apoyada, pies en el suelo, pantalla enfrente y teclado cerca. Cada hora, haz una pausa breve.
 
 ## Comprueba que lo has entendido

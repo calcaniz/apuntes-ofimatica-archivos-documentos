@@ -23,7 +23,7 @@ Los dos puntos representan un rango y el punto y coma separa argumentos diferent
 !!! importante "MAX y MIN, sin acento"
     Aunque en valenciano se escriba «màxim» y «mínim», en Calc las funciones son `MAX` y `MIN`. Con acento aparece el error `#NOM?`.
 
-!!! ejemplo "Resumen del kiosco"
+!!! ejemplo "Resumen de la papelería"
     `=SUMA(D2:D11)` calcula los ingresos totales. `=MAX(D2:D11)` indica los ingresos del producto que más dinero da.
 
 ## La función SI

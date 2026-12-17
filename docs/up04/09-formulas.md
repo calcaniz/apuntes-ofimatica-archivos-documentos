@@ -33,7 +33,7 @@ Aunque podemos escribir `=2*10`, normalmente utilizaremos las referencias de las
 
 Si `B2` contiene el precio y `C2` las unidades, la fórmula calcula el importe. Cuando cambie el precio o la cantidad, el resultado se actualizará automáticamente.
 
-!!! ejemplo "Primeros cálculos del kiosco"
+!!! ejemplo "Primeros cálculos de la papelería"
     - **Precio de una unidad:** si un paquete cuesta lo que dice `C2` y trae las unidades de `D2`, usamos `=C2/D2`.
     - **Ingresos:** si el precio de venta está en `B2` y las unidades vendidas en `C2`, usamos `=B2*C2`.
 

@@ -1,6 +1,6 @@
 # Conclusión del proyecto
 
-![Conclusión del proyecto](../assets/up04/decision-kiosco.svg)
+![Conclusión del proyecto](../assets/up04/decision-papeleria.svg)
 
 Al finalizar el archivo analizaremos los resultados para tomar una decisión:
 
@@ -16,8 +16,8 @@ La conclusión no debe basarse en gustos personales, sino en los datos de la hoj
 
 Podremos elegir una de estas decisiones y justificarla:
 
-- **Abrimos el kiosco con todos los productos.**
-- **Abrimos el kiosco, pero cambiamos algunos productos o cantidades.**
-- **No abrimos el kiosco porque los datos indican que no resulta rentable.**
+- **Abrimos la papelería con todos los productos.**
+- **Abrimos la papelería, pero cambiamos algunos productos o cantidades.**
+- **No abrimos la papelería porque los datos indican que no resulta rentable.**
 
 > Una hoja de cálculo no toma las decisiones por nosotros, pero nos proporciona información para decidir mejor.

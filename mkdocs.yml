@@ -133,7 +133,7 @@ nav:
           - 17. S03.10: up03/17-s03-10.md
   - UP04:
       - 1. Introducción: up04/01-index.md
-      - "Sesión 1 · Abrimos el kiosco":
+      - "Sesión 1 · Abrimos la papelería":
           - 2. ¿Qué es una hoja de cálculo?: up04/02-introduccion.md
           - 3. Primeros pasos con LibreOffice Calc: up04/03-entorno-calc.md
           - 4. Trabajar con el ordenador de forma saludable: up04/04-ergonomia.md
@@ -155,7 +155,7 @@ nav:
           - 15. Copiar fórmulas y utilizar referencias: up04/10-referencias.md
           - 16. Funciones básicas: up04/11-funciones.md
           - 17. S04.06: up04/s04-06.md
-      - "Sesión 7 · ¿Abrimos el kiosco?":
+      - "Sesión 7 · ¿Abrimos la papelería?":
           - 18. Dar formato para comprender los datos: up04/12-formato-condicional.md
           - 19. Revisar, imprimir y exportar: up04/13-revisar-exportar.md
           - 20. Conclusión del proyecto: up04/14-conclusion.md

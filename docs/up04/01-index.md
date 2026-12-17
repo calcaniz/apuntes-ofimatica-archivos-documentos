@@ -30,17 +30,17 @@ title: UP04 · Primeros pasos con Calc · Relación curricular
 
 !!! salto-pagina-pdf ""
 
-### 1.4. El reto de la unidad: el kiosco de FPB
+### 1.4. El reto de la unidad: la papelería de FPB
 
-![Del catálogo de productos a una decisión basada en datos](../assets/up04/reto-kiosco.svg)
+![Del catálogo de productos a una decisión basada en datos](../assets/up04/reto-papeleria.svg)
 
 Una hoja de cálculo nos permite organizar datos y realizar cálculos. En esta unidad aprenderemos a utilizar **LibreOffice Calc** mientras resolvemos un reto común:
 
-> **¿Podemos abrir un kiosco durante una jornada del centro y obtener beneficios sin quedarnos sin productos?**
+> **¿Podemos abrir una papelería durante una jornada del centro y obtener beneficios sin quedarnos sin productos?**
 
-El kiosco no será igual para todos. Cada persona elegirá **sus productos**, buscará **sus precios en Internet** y tomará **su decisión**.
+La papelería no será igual para todos. Cada persona elegirá **sus productos**, buscará **sus precios en Internet** y tomará **su decisión**.
 
-Durante la unidad construiremos un único archivo llamado `Kiosco_FPB_Nombre.ods`. El documento tendrá varias hojas:
+Durante la unidad construiremos un único archivo llamado `Papeleria_FPB_Nombre.ods`. El documento tendrá varias hojas:
 
 | Hoja { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | ¿Para qué servirá? { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
@@ -52,11 +52,11 @@ Durante la unidad construiremos un único archivo llamado `Kiosco_FPB_Nombre.ods
 | **Ventas** { .table-cl-secundario .table-text-bold } | Registrar las unidades vendidas y los ingresos. |
 | **Resumen** { .table-cl-secundario .table-text-bold } | Calcular ingresos, gastos y beneficios. |
 
-Más adelante añadiremos **Encuesta**, **Carta** y **Revisión**.
+Más adelante añadiremos **Encuesta**, **Cartel** y **Revisión**.
 
 Al finalizar podremos responder, utilizando datos, qué productos se venden mejor, cuáles producen más beneficio y qué deberíamos volver a comprar.
 
 !!! nota "Continuará en la UP05"
-    En la siguiente unidad ampliaremos el archivo del kiosco con listas ordenadas y filtradas y con gráficos.
+    En la siguiente unidad ampliaremos el archivo de la papelería con listas ordenadas y filtradas y con gráficos.
 
 !!! salto-pagina-pdf ""

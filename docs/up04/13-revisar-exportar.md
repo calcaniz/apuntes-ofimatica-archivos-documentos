@@ -37,8 +37,8 @@ El PDF resulta útil para entregar o imprimir el resultado final. Podemos utiliz
 
 Guardaremos dos archivos:
 
-- `Kiosco_FPB_Nombre.ods`: documento editable;
-- `Kiosco_FPB_Nombre.pdf`: versión final para consultar o imprimir.
+- `Papeleria_FPB_Nombre.ods`: documento editable;
+- `Papeleria_FPB_Nombre.pdf`: versión final para consultar o imprimir.
 
 ## Lista de control final
 
@@ -51,6 +51,6 @@ Guardaremos dos archivos:
 - [ ] Los totales utilizan funciones.
 - [ ] Se distinguen las referencias relativas y absolutas.
 - [ ] Los códigos de los productos se ven completos.
-- [ ] La hoja **Productos** incluye el logotipo del kiosco.
+- [ ] La hoja **Productos** incluye el logotipo de la papelería.
 - [ ] He trabajado con una postura correcta y he hecho pausas.
 - [ ] El documento se ha guardado en ODS y exportado a PDF.

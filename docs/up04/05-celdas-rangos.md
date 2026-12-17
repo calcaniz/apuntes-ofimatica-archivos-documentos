@@ -34,8 +34,8 @@ Podemos seleccionar:
 - una columna completa, pulsando su letra;
 - celdas no contiguas, manteniendo pulsada la tecla **Ctrl**.
 
-!!! ejemplo "En el kiosco"
-    En la hoja **Productos**, la celda `B2` puede contener el texto `Agua`, mientras que el rango `B2:B11` contiene todos los nombres de los productos.
+!!! ejemplo "En la papelería"
+    En la hoja **Productos**, la celda `B2` puede contener el texto `Bolígrafo azul`, mientras que el rango `B2:B11` contiene todos los nombres de los productos.
 
 ## Trabajar con varias hojas
 

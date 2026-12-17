@@ -217,15 +217,15 @@ function confeti(){
   }
 }
 
-/* ===== datos del kiosco ===== */
+/* ===== datos de la papelería ===== */
 var COLS=["A","B","C","D","E","F","G"];
 var BASE={A1:"Nº",B1:"Producto",C1:"Categoría",D1:"Precio de venta",E1:"Existencias",F1:"Código",G1:"Precio de compra",
-  A2:"1",B2:"Agua",C2:"Bebida",D2:"1",E2:"24",A3:"2",B3:"Zumo de naranja",C3:"Bebida",D3:"1,5",E3:"18",
-  A4:"3",B4:"Refresco de cola",C4:"Bebida",D4:"1,2",E4:"24",A5:"4",B5:"Batido de cacao",C5:"Bebida",D5:"1",E5:"12"};
+  A2:"1",B2:"Bolígrafo azul",C2:"Escritura",D2:"1",E2:"24",A3:"2",B3:"Rotulador fluorescente",C3:"Escritura",D3:"1,5",E3:"18",
+  A4:"3",B4:"Rotulador negro",C4:"Escritura",D4:"1,2",E4:"24",A5:"4",B5:"Lápiz HB",C5:"Escritura",D5:"1",E5:"12"};
 var COMPRA={G2:"0,4",G3:"0,8",G4:"0,6"};
-var CODIGOS=[["F2","Agua","8410001000011"],["F3","Zumo de naranja","8410001000028"],["F4","Refresco de cola","0480001000035"]];
-var LOGO='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" rx="60" fill="#FFF4E6"/><circle cx="200" cy="170" r="120" fill="#FF9944" stroke="#81501C" stroke-width="10"/><path d="M120 150 h160 l-14 70 h-132 z" fill="#FFF" stroke="#81501C" stroke-width="8"/><path d="M110 150 l20 -45 h140 l20 45 z" fill="#2E7D32" stroke="#81501C" stroke-width="8"/><circle cx="160" cy="250" r="12" fill="#81501C"/><circle cx="240" cy="250" r="12" fill="#81501C"/><text x="200" y="345" font-family="Arial" font-size="54" font-weight="700" fill="#81501C" text-anchor="middle">KIOSCO</text><text x="200" y="385" font-family="Arial" font-size="30" font-weight="700" fill="#2E7D32" text-anchor="middle">FPB</text></svg>');
-var CSV=["Código;Producto;Precio de compra","8410001000011;Agua;0,40","8410001000028;Zumo de naranja;0,80","0480001000035;Refresco de cola;0,60","8410001000042;Batido de cacao;0,50"];
+var CODIGOS=[["F2","Bolígrafo azul","8410001000011"],["F3","Rotulador fluorescente","8410001000028"],["F4","Rotulador negro","0480001000035"]];
+var LOGO='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" rx="60" fill="#FFF4E6"/><circle cx="200" cy="165" r="120" fill="#FF9944" stroke="#81501C" stroke-width="10"/><rect x="125" y="95" width="120" height="150" rx="10" fill="#FFF" stroke="#81501C" stroke-width="8"/><path d="M150 135h70M150 165h70M150 195h50" stroke="#81501C" stroke-width="7" stroke-linecap="round"/><path d="M255 230 l35 -125 l22 6 l-35 125 z" fill="#2E7D32" stroke="#81501C" stroke-width="7" stroke-linejoin="round"/><path d="M255 230 l-4 22 l17 -15 z" fill="#81501C"/><text x="200" y="345" font-family="Arial" font-size="46" font-weight="700" fill="#81501C" text-anchor="middle">PAPELERÍA</text><text x="200" y="385" font-family="Arial" font-size="30" font-weight="700" fill="#2E7D32" text-anchor="middle">FPB</text></svg>');
+var CSV=["Código;Producto;Precio de compra","8410001000011;Bolígrafo azul;0,40","8410001000028;Rotulador fluorescente;0,80","0480001000035;Rotulador negro;0,60","8410001000042;Lápiz HB;0,50"];
 
 function esNum(v){return /^-?\d+(,\d+)?$/.test(String(v).trim());}
 function valNum(v){return parseFloat(String(v).trim().replace(",","."));}
@@ -249,7 +249,7 @@ function calc(op){
   var cel=op.cel||{}, act=op.act||"", anchos=op.anchos||[34,140,92,100,86,110,118], filas=op.filas||5;
   /* con un diálogo abierto, la ventana crece para que el diálogo quepa entero (botones incluidos) */
   var h='<div class="calc"'+(op.dialeg?' style="min-height:560px"':'')+'>';
-  h+='<div class="c-tit"><span>'+esc(op.titulo||"Kiosco_FPB.ods")+' — LibreOffice Calc</span><span>— ▢ ✕</span></div>';
+  h+='<div class="c-tit"><span>'+esc(op.titulo||"Papeleria_FPB.ods")+' — LibreOffice Calc</span><span>— ▢ ✕</span></div>';
   h+='<div class="c-menu">'+MENUS.map(function(m){var on=op.menus&&op.menus.indexOf(m)>=0||op.menus==="todos";return '<span'+(on?' data-menu="'+m+'"':"")+(op.menu===m?' class="abierto"':"")+'>'+m+'</span>';}).join("")+'</div>';
   if(op.desp)h+=op.desp;
   h+='<div class="c-tool"><i>💾</i><i>↶</i><i>↷</i><i>📋</i><i>𝐍</i><i>𝐼</i><i>€</i><i>%</i><i>Σ</i></div>';
@@ -305,7 +305,7 @@ var PRACTICA=[
     h+='<div class="recs">'+ORDEN_PERIF.map(function(id){var p=PERIF.filter(function(x){return x[0]===id;})[0];return '<button class="rec'+(r.done[id]?" vis":"")+'" data-act="p1-rec" data-v="'+id+'">'+(r.done[id]?'<b>✔ '+p[1]+'</b>':"")+p[2]+'</button>';}).join("")+'</div>';
     return h+msg(r.msg,r.ok);
   },ok:function(){return Object.keys(S.p1.done).length===PERIF.length;}},
- {t:"2. El teclado numérico",ayuda:"El proveedor nos dice los <b>precios de compra</b>. Escríbelos en la columna G con el <b>teclado numérico</b>: <b>Agua 0,40</b> · <b>Zumo 0,80</b> · <b>Refresco 0,60</b>. Pulsa <b>Intro</b> después de cada precio.",
+ {t:"2. El teclado numérico",ayuda:"El proveedor nos dice los <b>precios de compra</b>. Escríbelos en la columna G con el <b>teclado numérico</b>: <b>Bolígrafo azul 0,40</b> · <b>Rotulador fluorescente 0,80</b> · <b>Rotulador negro 0,60</b>. Pulsa <b>Intro</b> después de cada precio.",
   html:function(){
     var r=S.p2, cel=Object.assign({},BASE,r.cel);
     if(r.buf)cel[r.a]=r.buf;
@@ -339,17 +339,17 @@ var PRACTICA=[
     else h+=msg(r.msg,r.ok);
     return h;
   },ok:function(){return S.p3.hecho;}},
- {t:"4. El logotipo del kiosco",ayuda:"Inserta el logotipo con <b>Insereix › Imatge</b>. Después hazlo más grande <b>sin deformarlo</b>.",
+ {t:"4. El logotipo de la papelería",ayuda:"Inserta el logotipo con <b>Insereix › Imatge</b>. Después hazlo más grande <b>sin deformarlo</b>.",
   html:function(){
     var r=S.p4, dlg="", img="";
     if(r.dialeg){
-      var fs=[["logo_kiosco.png","🖼️"],["foto_clase.jpg","🖼️"],["presupuesto.ods","📊"]];
+      var fs=[["logo_papeleria.png","🖼️"],["foto_clase.jpg","🖼️"],["presupuesto.ods","📊"]];
       dlg='<div class="dialeg"><div class="dt">Insereix una imatge</div><div class="dc"><b>Documents › Ofimatica › UP04</b><div class="llista fitxers" style="margin-top:6px">'+fs.map(function(f){return '<div data-fitxer="'+f[0]+'"'+(r.fsel===f[0]?' class="sel"':"")+'>'+f[1]+' '+f[0]+'</div>';}).join("")+'</div>'+
         '<div class="db"><button data-act="p4-cancel">Cancel·la</button><button class="p" data-act="p4-obri">Obri</button></div></div></div>';
     }
     if(r.logo){
       var w=r.forma==="bien"?130:(r.forma==="mal"?190:80), hh=r.forma==="bien"?130:(r.forma==="mal"?70:80);
-      img='<img class="logo-img sel" src="'+LOGO+'" alt="Logotipo del kiosco" style="right:10px;top:24px;width:'+w+'px;height:'+hh+'px">';
+      img='<img class="logo-img sel" src="'+LOGO+'" alt="Logotipo de la papelería" style="right:10px;top:24px;width:'+w+'px;height:'+hh+'px">';
     }
     var h=calc({cel:Object.assign({},BASE,COMPRA,{F2:"8410001000011",F3:"8410001000028",F4:"0480001000035"}),alinear:{F2:"txt",F3:"txt",F4:"txt"},act:"F1",menus:r.logo||r.dialeg?null:["Insereix"],menu:r.menu,desp:r.menu==="Insereix"?despMenu("Insereix",POS_MENU.Insereix):"",dialeg:dlg,img:img,filas:7});
     if(r.logo&&!r.hecho)h+='<div class="tarea">👉 Ahora el logotipo es muy pequeño. ¿Cómo lo agrandas sin deformarlo?</div><p><button class="btn" data-act="p4-sin">↘ Arrastro la esquina</button> <button class="btn" data-act="p4-con">↘ Arrastro la esquina con <b>Mayús</b> pulsada</button></p>';
@@ -361,7 +361,7 @@ var PRACTICA=[
   html:function(){
     var r=S.p5, dlg="";
     if(r.dialeg==="obri"){
-      var fs=[["proveedor.csv","📄"],["logo_kiosco.png","🖼️"],["Kiosco_FPB_Lucia.ods","📊"]];
+      var fs=[["proveedor.csv","📄"],["logo_papeleria.png","🖼️"],["Papeleria_FPB_Lucia.ods","📊"]];
       dlg='<div class="dialeg"><div class="dt">Obri</div><div class="dc"><b>Documents › Ofimatica › UP04</b><div class="llista fitxers" style="margin-top:6px">'+fs.map(function(f){return '<div data-fitxer="'+f[0]+'"'+(r.fsel===f[0]?' class="sel"':"")+'>'+f[1]+' '+f[0]+'</div>';}).join("")+'</div>'+
         '<div class="db"><button data-act="p5-cancel">Cancel·la</button><button class="p" data-act="p5-obri">Obri</button></div></div></div>';
     }else if(r.dialeg==="import"){
@@ -427,7 +427,7 @@ var F3=[["¿Por qué guardamos los códigos de barras como texto?",["Porque qued
         ["Un código aparece como 8,41E+12. ¿Qué significa?",["Que el código está mal","Que Calc lo trata como un número muy largo y lo abrevia","Que es un precio en euros"],1,"Es la notación científica: Calc abrevia los números muy largos."]];
 var F4=[["¿Qué menú usas para poner el logotipo en la hoja?",["Insereix › Imatge","Fitxer › Guarda","Format › Cel·les"],0,"Insereix › Imatge abre la ventana para buscar el archivo."],
         ["¿Cómo agrandas una imagen sin deformarla?",["Arrastrando la esquina con Mayús pulsada","Arrastrando un lado","Escribiendo su tamaño en una celda"],0,"Con Mayús, la imagen mantiene su forma."],
-        ["¿Qué nombre es mejor para la imagen que has escaneado?",["IMG_20261117_0932.jpg","logo_kiosco.png","imagen nueva (2) definitiva.png"],1,"Un nombre claro, sin espacios, ayuda a encontrarla."]];
+        ["¿Qué nombre es mejor para la imagen que has escaneado?",["IMG_20261117_0932.jpg","logo_papeleria.png","imagen nueva (2) definitiva.png"],1,"Un nombre claro, sin espacios, ayuda a encontrarla."]];
 var F5=[["Al abrir un archivo CSV, Calc muestra una ventana para…",["Elegir cómo se separan los datos","Cambiar el color de las celdas","Imprimir"],0,"Es la ventana Importació de text."],
         ["El archivo del proveedor separa los datos con «;». ¿Qué marcas?",["Coma","Punt i coma","Espai"],1,"Si marcas Coma, los precios como 0,40 se partirían en dos."],
         ["Copias datos de una página web y salen con colores raros. ¿Cómo los pegas sin formato?",["Ctrl + Alt + Mayús + V","Ctrl + Z","Ctrl + S"],0,"Así se pegan solo los datos, sin colores ni tipos de letra."]];
@@ -437,7 +437,7 @@ var FICHA=[
  {t:"1. Los periféricos",ayuda:"Dos preguntas para empezar.",html:mk("f1",F1),ok:okSec("f1",F1)},
  {t:"2. El teclado numérico",ayuda:"Precios rápidos y sin errores.",html:mk("f2",F2),ok:okSec("f2",F2)},
  {t:"3. Los códigos",ayuda:"Códigos que no pierdan ninguna cifra.",html:mk("f3",F3),ok:okSec("f3",F3)},
- {t:"4. Las imágenes",ayuda:"El logotipo del kiosco.",html:mk("f4",F4),ok:okSec("f4",F4)},
+ {t:"4. Las imágenes",ayuda:"El logotipo de la papelería.",html:mk("f4",F4),ok:okSec("f4",F4)},
  {t:"5. Datos de otras aplicaciones",ayuda:"Aprovechar datos que ya existen.",html:mk("f5",F5),ok:okSec("f5",F5)},
  {t:"6. ¡Terminado!",ayuda:"Escribe tu nombre y descarga tu resultado.",
   html:function(){
@@ -448,7 +448,7 @@ var FICHA=[
     h+='<p style="margin:14px 0 0"><b>Se guardará como:</b></p><div class="nombre-pdf" id="nomPdf">'+(f?esc(f):"S04.03_Resultado_Nombre_Apellido.pdf")+'</div>';
     if(!o.practica.ok)h+='<div class="msg info">ℹ️ Todavía no has terminado el Calc virtual (Parte 1). Puedes descargar el resultado, pero saldrá como «pendiente».</div>';
     h+='<p style="margin-top:14px"><button class="btn pri grande" id="btnDescarga" data-act="descargar"'+(f?"":" disabled")+'>⬇️ Descargar mi resultado</button></p>';
-    h+='<div class="msg ok"><b>Después:</b> haz la <b>Parte 3</b> en tu Calc y sube a Aules este PDF y tu archivo <b>Kiosco_FPB_Nombre.ods</b>.</div>';
+    h+='<div class="msg ok"><b>Después:</b> haz la <b>Parte 3</b> en tu Calc y sube a Aules este PDF y tu archivo <b>Papeleria_FPB_Nombre.ods</b>.</div>';
     return h;
   },ok:function(){return true;},ultimo:true}
 ];
@@ -510,7 +510,7 @@ function leer3(i){
   var r=S.p3, x=CODIGOS[i];
   if(r.dialeg)return; r.colSel=false;
   if(!r.texto){
-    if(i>0&&!r.cel.F2){r.msg="Empieza por el primero: el <b>agua</b>.";r.ok=false;return;}
+    if(i>0&&!r.cel.F2){r.msg="Empieza por el primero: el <b>bolígrafo azul</b>.";r.ok=false;return;}
     r.cel[x[0]]=x[2];r.leidos[x[0]]="numero";
     if(i===0){r.msg="¡Vaya! El lector ha escrito <b>"+x[2]+"</b>, pero Calc muestra <b>"+cientifico(x[2])+"</b>: lo trata como un número muy largo y lo abrevia. <b>Solución:</b> selecciona la <b>columna F</b> (pulsa su letra) y dale el formato <b>Text</b> con <b>Format › Cel·les</b>.";r.ok=false;}
     else{r.msg="Mientras la columna no tenga formato <b>Text</b>, los códigos se seguirán estropeando. Primero arregla el formato.";r.ok=false;error("codigos");}
@@ -532,14 +532,14 @@ function aceptar3(){
 function obri4(){
   var r=S.p4;
   if(!r.fsel){r.msg="Elige un archivo de la lista.";r.ok=false;return;}
-  if(r.fsel!=="logo_kiosco.png"){intento("logo",false);error("imagen");r.msg=r.fsel==="foto_clase.jpg"?"Esa es una foto de la clase, no el logotipo. Busca <b>logo_kiosco.png</b>.":"Eso es una hoja de cálculo, no una imagen.";r.ok=false;return;}
+  if(r.fsel!=="logo_papeleria.png"){intento("logo",false);error("imagen");r.msg=r.fsel==="foto_clase.jpg"?"Esa es una foto de la clase, no el logotipo. Busca <b>logo_papeleria.png</b>.":"Eso es una hoja de cálculo, no una imagen.";r.ok=false;return;}
   intento("logo",true);r.dialeg=false;r.logo=true;r.msg="";r.ok=true;
 }
 /* ===== paso 5: CSV ===== */
 function obri5(){
   var r=S.p5;
   if(!r.fsel){r.msg="Elige un archivo de la lista.";r.ok=false;return;}
-  if(r.fsel!=="proveedor.csv"){intento("csv_abrir",false);error("csv");r.msg=r.fsel==="logo_kiosco.png"?"Eso es el logotipo. El archivo del proveedor es <b>proveedor.csv</b>.":"Ese es tu archivo del kiosco. Busca <b>proveedor.csv</b>.";r.ok=false;return;}
+  if(r.fsel!=="proveedor.csv"){intento("csv_abrir",false);error("csv");r.msg=r.fsel==="logo_papeleria.png"?"Eso es el logotipo. El archivo del proveedor es <b>proveedor.csv</b>.":"Ese es tu archivo de la papelería. Busca <b>proveedor.csv</b>.";r.ok=false;return;}
   intento("csv_abrir",true);r.dialeg="import";r.msg="Mira la vista previa (<b>Camps</b>): ¿cada dato está en su columna?";r.ok=true;
 }
 function aceptar5(){
@@ -549,7 +549,7 @@ function aceptar5(){
   var m=[];
   if(!s.pc)m.push("Los datos de este archivo están separados por <b>punto y coma</b> (;). Márcalo.");
   if(s.coma)m.push("Quita <b>Coma</b>: los precios como «0,40» se parten en dos columnas.");
-  if(s.esp)m.push("Quita <b>Espai</b>: «Zumo de naranja» se parte en tres columnas.");
+  if(s.esp)m.push("Quita <b>Espai</b>: «Rotulador fluorescente» se parte en tres columnas.");
   r.msg=m.join(" ");r.ok=false;
 }
 
@@ -705,7 +705,7 @@ function informe(o){
   sec("f4","Las imágenes",F4);
   sec("f5","Datos de otras aplicaciones",F5);
   t("3. Práctica en Calc",12,true);
-  t("Entrega en Aules el archivo Kiosco_FPB_Nombre.ods con la columna Código (formato Text), la columna Precio de compra y el logotipo del kiosco.",11,false,2,true);
+  t("Entrega en Aules el archivo Papeleria_FPB_Nombre.ods con la columna Código (formato Text), la columna Precio de compra y el logotipo de la papelería.",11,false,2,true);
   t("");
   t("Tiempo en la ficha",12,true);recorrido(t,FICHA,"ficha",o);t("");
   t("Código de comprobación: "+hash(canon.join("|")),9,true);

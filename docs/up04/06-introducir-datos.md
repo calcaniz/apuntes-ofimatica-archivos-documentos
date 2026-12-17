@@ -6,7 +6,7 @@ Una celda puede contener distintos tipos de datos:
 
 | Tipo { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Ejemplo { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
-| Texto { .table-cl-secundario .table-text-bold } | `Agua` |
+| Texto { .table-cl-secundario .table-text-bold } | `Bolígrafo azul` |
 | Número { .table-cl-secundario .table-text-bold } | `24` |
 | Número decimal { .table-cl-secundario .table-text-bold } | `1,50` |
 | Fecha { .table-cl-secundario .table-text-bold } | `20/11/2026` |
@@ -43,7 +43,7 @@ Lo que ocurre depende de lo que arrastremos:
 
 | Arrastramos { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Calc escribe { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
-| Un **texto**: `Bebida` | El mismo texto en todas las celdas. |
+| Un **texto**: `Escritura` | El mismo texto en todas las celdas. |
 | Un **número**: `1` | Una serie: `2`, `3`, `4`… |
 | Una **fecha**: `20/11/2026` | Los días siguientes: `21/11/2026`, `22/11/2026`… |
 | Dos celdas seleccionadas: `5` y `10` | La misma serie: `15`, `20`, `25`… |

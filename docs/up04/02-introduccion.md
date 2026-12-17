@@ -15,8 +15,8 @@ Las hojas de cálculo se utilizan, por ejemplo, para:
 
 LibreOffice Calc forma parte de la suite ofimática LibreOffice. Es software libre y puede abrir documentos creados con otras aplicaciones, como Microsoft Excel.
 
-!!! ejemplo "En el kiosco"
-    Utilizaremos Calc para almacenar los productos, calcular el dinero recaudado y comprobar si el kiosco obtiene beneficios.
+!!! ejemplo "En la papelería"
+    Utilizaremos Calc para almacenar los productos, calcular el dinero recaudado y comprobar si la papelería obtiene beneficios.
 
 ## El archivo y las hojas
 
@@ -32,4 +32,4 @@ Podemos comparar su estructura con una libreta:
 
 1. ¿Para qué utilizarías una hoja de cálculo en una tienda?
 2. ¿Puede un archivo de Calc contener varias hojas?
-3. Indica un dato de tipo texto y otro de tipo numérico que aparecerán en el kiosco.
+3. Indica un dato de tipo texto y otro de tipo numérico que aparecerán en la papelería.

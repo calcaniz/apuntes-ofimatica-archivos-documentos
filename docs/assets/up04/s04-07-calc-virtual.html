@@ -193,7 +193,7 @@ function confeti(){
   }
 }
 
-/* ===== datos del kiosco (ya calculados) ===== */
+/* ===== datos de la papelería (ya calculados) ===== */
 var COLS=["A","B","C","D","E","F","G","H"];
 function partir(r){var m=/^([A-Z])(\d+)$/.exec(r);return {c:COLS.indexOf(m[1]),f:+m[2]};}
 function ref(c,f){return COLS[c]+f;}
@@ -201,8 +201,8 @@ function rango(a,b){var x=partir(a),y=partir(b),r=[];for(var f=Math.min(x.f,y.f)
 function txtRango(a,b){var r=rango(a,b);return r.length===1?r[0]:r[0]+":"+r[r.length-1];}
 function eur(n){return n.toFixed(2).replace(".",",")+" €";}
 function pct(n){return (n*100).toFixed(2).replace(".",",")+" %";}
-var PROD=[["Agua",1,20,24],["Zumo de naranja",1.5,15,18],["Refresco de cola",1.2,22,24],["Batido de cacao",1,10,12],["Bocadillo de tortilla",2.5,14,15],
- ["Bocadillo de jamón",2.5,12,15],["Sándwich vegetal",2,6,10],["Manzana",0.5,18,25],["Galletas",0.8,16,20],["Barrita de cereales",0.7,11,20]];
+var PROD=[["Bolígrafo azul",1,20,24],["Rotulador fluorescente",1.5,15,18],["Rotulador negro",1.2,22,24],["Lápiz HB",1,10,12],["Cuaderno A5",2.5,14,15],
+ ["Cuaderno A4",2.5,12,15],["Paquete de 50 folios",2,6,10],["Regla de 15 cm",0.5,18,25],["Goma de borrar",0.8,16,20],["Sacapuntas",0.7,11,20]];
 var TOTAL=185.4;
 /* hoja Ventas completa: texto que se ve en cada celda y la fórmula (si la hay) */
 function hojaVentas(){
@@ -220,7 +220,7 @@ var S={
   p1:{a:"A1",b:"A1",menu:null,sub:false,dialeg:false,op:"",val:"",estil:"",aplicado:false,msg:"",ok:false},
   p2:{hallados:{},a:"A1",msg:"",ok:false},
   p3:{orient:"vert",ok3:false,msg:"",ok:false},
-  p4:{menu:null,sub:false,dialeg:null,nombre:"Kiosco_FPB_Lucia",hecho:false,msg:"",ok:false},
+  p4:{menu:null,sub:false,dialeg:null,nombre:"Papeleria_FPB_Lucia",hecho:false,msg:"",ok:false},
   p5:{decision:null,datos:{},hecho:false,msg:"",ok:false}
 };
 var paso=0;
@@ -232,7 +232,7 @@ function calc(op){
   var a=op.a||"A1", b=op.b||a, sel=rango(a,b), filas=12;
   var anchos=[130,70,70,80,80,85,65,105];
   var hh='<div class="calc"'+(op.dialeg?' style="min-height:470px"':'')+'>';
-  hh+='<div class="c-tit"><span>Kiosco_FPB_Lucia.ods — LibreOffice Calc</span><span>— ▢ ✕</span></div>';
+  hh+='<div class="c-tit"><span>Papeleria_FPB_Lucia.ods — LibreOffice Calc</span><span>— ▢ ✕</span></div>';
   hh+='<div class="c-menu">'+MENUS.map(function(m){return '<span'+(op.menus&&op.menus.indexOf(m)>=0?' data-menu="'+m+'"':"")+(op.menu===m?' class="abierto"':"")+'>'+m+'</span>';}).join("")+'</div>';
   if(op.desp)hh+=op.desp;
   hh+='<div class="c-tool"><i>💾</i><i>↶</i><i>↷</i><i>🖌</i><i style="font-weight:700">N</i><i>€</i><i>%</i><i>Σ</i></div>';
@@ -265,9 +265,9 @@ function msg(m,ok){return m?'<div class="msg '+(ok?"ok":"ko")+'">'+m+'</div>':""
 
 /* ===== PRÁCTICA ===== */
 var ERRORES={
-  D4:{t:"«26,4» sin formato de moneda",x:"Los ingresos del refresco aparecen como <b>26,4</b>, sin €: a esta celda le falta el formato <b>Moneda</b>."},
-  D5:{t:"#VALOR! en los ingresos del batido",x:"<b>#VALOR!</b>: en <b>C5</b> pone «diez» con letras. La fórmula necesita el número <b>10</b>."},
-  D12:{t:"Total al que le falta un producto",x:"El total usa <code>=SUMA(D2:D10)</code>: se ha olvidado la fila 11 (la barrita). Por eso da 177,70 € en lugar de 185,40 €."}
+  D4:{t:"«26,4» sin formato de moneda",x:"Los ingresos del rotulador negro aparecen como <b>26,4</b>, sin €: a esta celda le falta el formato <b>Moneda</b>."},
+  D5:{t:"#VALOR! en los ingresos del lápiz",x:"<b>#VALOR!</b>: en <b>C5</b> pone «diez» con letras. La fórmula necesita el número <b>10</b>."},
+  D12:{t:"Total al que le falta un producto",x:"El total usa <code>=SUMA(D2:D10)</code>: se ha olvidado la fila 11 (el sacapuntas). Por eso da 177,70 € en lugar de 185,40 €."}
 };
 var REVISION={cambia:{D4:"26,4",C5:"diez",D5:"#VALOR!",D12:"177,70 €",E5:"#VALOR!"},cambiaF:{D12:"=SUMA(D2:D10)",C5:"diez"}};
 
@@ -309,7 +309,7 @@ var PRACTICA=[
     if(!r.ok3)h+='<p style="margin:10px 0 0"><button class="btn pri" data-act="p3-ok">✔ Así está bien</button></p>';
     return h+msg(r.msg,r.ok);
   },ok:function(){return S.p3.ok3;}},
- {t:"4. Exportar a PDF",ayuda:"Exporta el archivo con <b>Fitxer › Exporta com a › Exporta com a PDF</b>. Ponle el mismo nombre que al archivo del kiosco.",
+ {t:"4. Exportar a PDF",ayuda:"Exporta el archivo con <b>Fitxer › Exporta com a › Exporta com a PDF</b>. Ponle el mismo nombre que al archivo de la papelería.",
   html:function(){
     var r=S.p4, dlg="", desp="";
     if(r.menu==="Fitxer"){desp='<div class="desp" style="left:4px;top:58px"><div data-fx="nou">Nou <small>▸</small></div><div data-fx="obri">Obri… <small>Ctrl+O</small></div><div class="sep"></div><div data-fx="guarda">Guarda <small>Ctrl+S</small></div><div data-fx="anomena">Anomena i guarda…</div><div data-fx="exporta">Exporta com a <small>▸</small></div></div>';
@@ -317,15 +317,15 @@ var PRACTICA=[
     if(r.dialeg==="opcions")dlg='<div class="dialeg"><div class="dt">Opcions de PDF</div><div class="dc"><div class="fila"><b>Interval:</b> <label style="display:inline;font-weight:400"><input type="radio" checked> Tot</label></div><p style="margin:10px 0 0;font-size:14px;color:#555">Deixa les opcions per defecte.</p><div class="db"><button data-act="p4-cancel">Cancel·la</button><button class="p" data-act="p4-exporta">Exporta</button></div></div></div>';
     if(r.dialeg==="desa")dlg='<div class="dialeg"><div class="dt">Exporta</div><div class="dc"><b>Documents › Ofimatica › UP04</b><label for="pNom">Nom:</label><input id="pNom" type="text" style="width:100%" value="'+esc(r.nombre)+'"><label>Tipus de fitxer:</label><select disabled><option>PDF - Portable Document Format (.pdf)</option></select><div class="db"><button data-act="p4-cancel">Cancel·la</button><button class="p" data-act="p4-guarda">Guarda</button></div></div></div>';
     var h=calc({menus:r.dialeg||r.hecho?null:["Fitxer"],menu:r.menu,desp:desp,dialeg:dlg,dolent:true});
-    if(r.hecho)h+=msg("✔ <b>¡Exportado!</b> Ya tienes <b>Kiosco_FPB_Lucia.pdf</b> para entregar o imprimir. Guarda también el <b>.ods</b>: es el único que puedes seguir modificando.",true);
+    if(r.hecho)h+=msg("✔ <b>¡Exportado!</b> Ya tienes <b>Papeleria_FPB_Lucia.pdf</b> para entregar o imprimir. Guarda también el <b>.ods</b>: es el único que puedes seguir modificando.",true);
     else h+=msg(r.msg,r.ok);
     return h;
   },ok:function(){return S.p4.hecho;}},
- {t:"5. ¿Abrimos el kiosco?",ayuda:"Es el momento de decidir con los datos de la hoja <b>Resumen</b>.",
+ {t:"5. ¿Abrimos la papelería?",ayuda:"Es el momento de decidir con los datos de la hoja <b>Resumen</b>.",
   html:function(){
     var r=S.p5;
     var h='<div class="tarjetas"><div class="tj">Total de gastos<b>113,15 €</b></div><div class="tj">Total de ingresos<b>185,40 €</b></div><div class="tj verde">Beneficio<b>72,25 €</b></div></div>';
-    h+='<div class="msg info" style="margin-top:0">Productos para <b>RECOMPRAR</b>: 8 de 10 (casi agotados). Sobran más <b>manzanas</b> (7) y <b>barritas</b> (9).</div>';
+    h+='<div class="msg info" style="margin-top:0">Productos para <b>RECOMPRAR</b>: 8 de 10 (casi agotados). Sobran más <b>reglas</b> (7) y <b>sacapuntas</b> (9).</div>';
     h+='<div class="pregunta"><b>1. ¿Qué decides?</b><div class="opciones">'+DECISIONES.map(function(d,i){return '<button class="op'+(r.decision===i?(i===1?" bien":" mal"):"")+'" data-act="p5-dec" data-v="'+i+'">'+esc(d[0])+'</button>';}).join("")+'</div>';
     if(r.decision!==null)h+='<div class="msg '+(r.decision===1?"ok":"ko")+'">'+DECISIONES[r.decision][1]+'</div>';
     h+='</div>';
@@ -338,11 +338,11 @@ var PRACTICA=[
   },ok:function(){return S.p5.hecho;},ultimo:true}
 ];
 var DECISIONES=[
- ["Abrimos con todos los productos y las mismas cantidades.","Hay beneficio, pero si repetimos las mismas cantidades nos quedaremos sin 8 productos y nos sobrarán manzanas y barritas. Mira bien los datos."],
+ ["Abrimos con todos los productos y las mismas cantidades.","Hay beneficio, pero si repetimos las mismas cantidades nos quedaremos sin 8 productos y nos sobrarán reglas y sacapuntas. Mira bien los datos."],
  ["Abrimos, pero cambiamos algunas cantidades: más de lo que se agota y menos de lo que sobra.","✔ <b>¡Muy bien pensado!</b> Hay beneficio (72,25 €) y los datos dicen qué hay que comprar más y qué menos."],
- ["No abrimos el kiosco porque no es rentable.","Los datos dicen lo contrario: ingresamos 185,40 € y gastamos 113,15 €. ¡Sí es rentable!"]
+ ["No abrimos la papelería porque no es rentable.","Los datos dicen lo contrario: ingresamos 185,40 € y gastamos 113,15 €. ¡Sí es rentable!"]
 ];
-var DATOS=[["El beneficio es de 72,25 €.",true],["Me gusta más el bocadillo de tortilla.",false],["8 productos están casi agotados y sobran manzanas y barritas.",true],["El logotipo es naranja.",false]];
+var DATOS=[["El beneficio es de 72,25 €.",true],["Me gusta más el cuaderno A5.",false],["8 productos están casi agotados y sobran reglas y sacapuntas.",true],["El logotipo es naranja.",false]];
 function bloqueFinPractica(){
   var o=cargar(), f=nombrePDF(o.alumno,"Practica");
   return bloqueFinPractica0()+'<div class="aprendido"><b>Descarga el informe de la práctica</b><p style="margin:6px 0 4px">Escribe tu nombre y apellidos:</p><input type="text" id="inNombre" value="'+esc(o.alumno)+'" placeholder="Por ejemplo: Lucía Martí Pons" autocomplete="name">'+
@@ -381,7 +381,7 @@ var F2=[["El total de una lista que llega hasta D11 es =SUMA(D2:D10). ¿Qué pas
         ["Una tabla es muy ancha y no cabe en la página. ¿Qué orientación eliges?",["Vertical","Horizontal","Da igual"],1,"La orientación horizontal deja más anchura."]];
 var F3=[["¿Cómo se exporta a PDF en nuestro Calc?",["Fitxer › Exporta com a › Exporta com a PDF","Edita › PDF","Format › Cel·les"],0,"Así se crea una copia en PDF del documento."],
         ["¿Por qué hay que conservar también el archivo .ods?",["Porque es el que podemos seguir modificando","Porque el PDF ocupa más","No hace falta conservarlo"],0,"El PDF sirve para entregar; el ODS, para seguir trabajando."],
-        ["¿En qué debe basarse la decisión final sobre el kiosco?",["En los datos de la hoja de cálculo","En los gustos personales","En lo que diga un amigo"],0,"La hoja nos da la información para decidir mejor."]];
+        ["¿En qué debe basarse la decisión final sobre la papelería?",["En los datos de la hoja de cálculo","En los gustos personales","En lo que diga un amigo"],0,"La hoja nos da la información para decidir mejor."]];
 var F4=[["=B2*C2 copiada a la fila 5 queda…",["=B5*C5","=B2*C2","=B5*C2"],0,"Las referencias relativas cambian de fila."],
         ["Para que todas las fórmulas dividan entre el total de D12 escribimos…",["=D2/D12","=D2/$D$12","=$D2/D12"],1,"$D$12 no cambia al copiar."],
         ["¿Qué función calcula la media en nuestro Calc?",["MITJANA","PROMEDIO","MEDIA"],0,"En valenciano, la media es MITJANA."]];
@@ -394,7 +394,7 @@ var FICHA=[
  {t:"1. Formato condicional",ayuda:"Repaso: dar formato para entender los datos.",html:mk("f1",F1),ok:okSec("f1",F1)},
  {t:"2. Revisar e imprimir",ayuda:"Repaso: antes de entregar.",html:mk("f2",F2),ok:okSec("f2",F2)},
  {t:"3. PDF y conclusión",ayuda:"Repaso: el final del proyecto.",html:mk("f3",F3),ok:okSec("f3",F3)},
- {t:"4. Fórmulas y funciones",ayuda:"Repaso: los cálculos del kiosco.",html:mk("f4",F4),ok:okSec("f4",F4)},
+ {t:"4. Fórmulas y funciones",ayuda:"Repaso: los cálculos de la papelería.",html:mk("f4",F4),ok:okSec("f4",F4)},
  {t:"5. Lo básico",ayuda:"Repaso: celdas, datos y salud.",html:mk("f5",F5),ok:okSec("f5",F5)},
  {t:"6. ¡Terminado!",ayuda:"Escribe tu nombre y descarga tu resultado.",
   html:function(){
@@ -405,7 +405,7 @@ var FICHA=[
     h+='<p style="margin:14px 0 0"><b>Se guardará como:</b></p><div class="nombre-pdf" id="nomPdf">'+(f?esc(f):"S04.07_Resultado_Nombre_Apellido.pdf")+'</div>';
     if(!o.practica.ok)h+='<div class="msg info">ℹ️ Todavía no has terminado el Calc virtual (Parte 1). Puedes descargar el resultado, pero saldrá como «pendiente».</div>';
     h+='<p style="margin-top:14px"><button class="btn pri grande" id="btnDescarga" data-act="descargar"'+(f?"":" disabled")+'>⬇️ Descargar mi resultado</button></p>';
-    h+='<div class="msg ok"><b>Después:</b> haz la <b>Parte 3</b> en tu Calc y sube a Aules este PDF, tu archivo <b>Kiosco_FPB_Nombre.ods</b> y su versión <b>Kiosco_FPB_Nombre.pdf</b>.</div>';
+    h+='<div class="msg ok"><b>Después:</b> haz la <b>Parte 3</b> en tu Calc y sube a Aules este PDF, tu archivo <b>Papeleria_FPB_Nombre.ods</b> y su versión <b>Papeleria_FPB_Nombre.pdf</b>.</div>';
     return h;
   },ok:function(){return true;},ultimo:true}
 ];
@@ -479,13 +479,13 @@ function alClic(e){
   else if(act==="p4-exporta"){S.p4.dialeg="desa";S.p4.msg="";}
   else if(act==="p4-guarda"){var p4b=S.p4, n=(($("pNom")||{}).value||"").trim().replace(/\.pdf$/i,"");p4b.nombre=n;
     if(/\s/.test(n)){p4b.msg="El nombre no puede tener espacios.";p4b.ok=false;error("pdf");intento("pdf_nombre",false);}
-    else if(!/^Kiosco_FPB_[A-Za-z]+$/i.test(n)){p4b.msg="Usa el mismo nombre que el archivo del kiosco: <b>Kiosco_FPB_</b> y tu nombre.";p4b.ok=false;error("pdf");intento("pdf_nombre",false);}
+    else if(!/^Papeleria_FPB_[A-Za-z]+$/i.test(n)){p4b.msg="Usa el mismo nombre que el archivo de la papelería: <b>Papeleria_FPB_</b> y tu nombre.";p4b.ok=false;error("pdf");intento("pdf_nombre",false);}
     else{intento("pdf_nombre",true);p4b.dialeg=null;p4b.hecho=true;}}
   else if(act==="p5-dec"){var p5=S.p5,v=+b.getAttribute("data-v");if(p5.decision!==v){p5.decision=v;intento("decision",v===1);if(v!==1)error("decision");}p5.msg="";}
   else if(act==="p5-dato"){var p5b=S.p5,k=+b.getAttribute("data-v");p5b.datos[k]=!p5b.datos[k];p5b.msg="";}
   else if(act==="p5-ok"){var p5c=S.p5, marc=Object.keys(p5c.datos).filter(function(k){return p5c.datos[k];}).map(Number);
     var bien=marc.length===2&&marc.every(function(k){return DATOS[k][1];});
-    if(!bien){intento("datos",false);error("decision");p5c.msg=marc.some(function(k){return !DATOS[k][1];})?"Has marcado algo que no es un dato del kiosco, sino un gusto o algo que no tiene que ver. Una decisión se justifica con <b>datos</b>.":"Marca los <b>dos</b> datos que justifican la decisión.";p5c.ok=false;}
+    if(!bien){intento("datos",false);error("decision");p5c.msg=marc.some(function(k){return !DATOS[k][1];})?"Has marcado algo que no es un dato de la papelería, sino un gusto o algo que no tiene que ver. Una decisión se justifica con <b>datos</b>.":"Marca los <b>dos</b> datos que justifican la decisión.";p5c.ok=false;}
     else{intento("datos",true);p5c.hecho=true;upd(function(o){o.practica={ok:true,t:ahora(),decision:DECISIONES[1][0]};});}}
   else if(act==="resp"){
     var sec=b.getAttribute("data-sec"),i=b.getAttribute("data-i"),vv=+b.getAttribute("data-v"),corr=LISTAS[sec][i][2];
@@ -571,7 +571,7 @@ function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i)
 function informe(o){
   var L=[],canon=[],F=o.ficha,pr=o.practica;
   function t(x,s,b,i,h){L.push({t:x,s:s,b:b,i:i,h:h});canon.push(x);}
-  t("S04.07 · ¿Abrimos el kiosco?",15,true);
+  t("S04.07 · ¿Abrimos la papelería?",15,true);
   t("Resultado de la actividad y repaso de la unidad",11);t("");
   t("Alumno/a: "+o.alumno.trim(),12,true);
   t("Fecha: "+ahora(),11);t("Estrellas conseguidas: "+numEst()+" de "+maxEst(),11);t("");
@@ -598,7 +598,7 @@ function informe(o){
   sec("f4","Fórmulas y funciones",F4);
   sec("f5","Lo básico",F5);
   t("3. Práctica en Calc",12,true);
-  t("Entrega en Aules Kiosco_FPB_Nombre.ods (con formato condicional, revisado y con la decisión escrita en Resumen) y Kiosco_FPB_Nombre.pdf.",11,false,2,true);
+  t("Entrega en Aules Papeleria_FPB_Nombre.ods (con formato condicional, revisado y con la decisión escrita en Resumen) y Papeleria_FPB_Nombre.pdf.",11,false,2,true);
   t("");
   t("Tiempo en la ficha",12,true);recorrido(t,FICHA,"ficha",o);t("");
   t("Código de comprobación: "+hash(canon.join("|")),9,true);
@@ -607,7 +607,7 @@ function informe(o){
 function informePractica(o){
   var L=[],canon=[],pr=o.practica;
   function t(x,s,b,i,h){L.push({t:x,s:s,b:b,i:i,h:h});canon.push(x);}
-  t("S04.07 · ¿Abrimos el kiosco?",15,true);
+  t("S04.07 · ¿Abrimos la papelería?",15,true);
   t("Informe de la práctica virtual (Parte 1)",11);t("");
   t("Alumno/a: "+o.alumno.trim(),12,true);
   t("Fecha del informe: "+ahora(),11);

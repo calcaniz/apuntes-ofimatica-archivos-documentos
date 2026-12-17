@@ -55,6 +55,6 @@ La herramienta **Clona la formatació** (el pincel de la barra de herramientas) 
 
 ## Comprueba que lo has entendido
 
-1. ¿Qué formato aplicarías al precio de un bocadillo?
+1. ¿Qué formato aplicarías al precio de un cuaderno?
 2. ¿Cambiar el color de una celda modifica su valor?
 3. ¿Por qué no debemos utilizar demasiados colores?

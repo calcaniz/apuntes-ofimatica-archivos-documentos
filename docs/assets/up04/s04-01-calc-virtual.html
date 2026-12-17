@@ -272,12 +272,12 @@ var PRACTICA=[
     else h+=msg(r.msg,r.ok);
     return h;
   },ok:function(){return S.p3.abierto;}},
- {t:"4. Guardarlo bien",ayuda:"Guarda el archivo con <b>Fitxer › Anomena i guarda</b>. Nombre: <b>Kiosco_FPB_</b> y tu nombre, sin espacios ni tildes. Tipo: <b>ODS</b>.",
+ {t:"4. Guardarlo bien",ayuda:"Guarda el archivo con <b>Fitxer › Anomena i guarda</b>. Nombre: <b>Papeleria_FPB_</b> y tu nombre, sin espacios ni tildes. Tipo: <b>ODS</b>.",
   html:function(){
     var r=S.p4, dlg="";
     if(r.dialeg){
       dlg='<div class="dialeg"><div class="dt">Anomena i guarda</div><div class="dc">'+
-        '<label for="dNom">Nom:</label><input type="text" id="dNom" value="'+esc(r.nombre)+'" placeholder="Kiosco_FPB_Lucia" autocomplete="off">'+
+        '<label for="dNom">Nom:</label><input type="text" id="dNom" value="'+esc(r.nombre)+'" placeholder="Papeleria_FPB_Lucia" autocomplete="off">'+
         '<label for="dTipus">Tipus de fitxer:</label><select id="dTipus"><option value="">— Tria un tipus —</option>'+
         [["ods","Full de càlcul ODF (.ods)"],["xlsx","Excel 2007-365 (.xlsx)"],["csv","Text CSV (.csv)"]].map(function(t){return '<option value="'+t[0]+'"'+(r.tipo===t[0]?" selected":"")+'>'+t[1]+'</option>';}).join("")+'</select>'+
         '<div class="db"><button data-act="p4-cancel">Cancel·la</button><button class="p" data-act="p4-guarda">Guarda</button></div></div></div>';
@@ -287,14 +287,14 @@ var PRACTICA=[
     else h+=msg(r.msg,r.ok);
     return h;
   },ok:function(){return S.p4.guardado;}},
- {t:"5. Las hojas del kiosco",ayuda:"Haz <b>doble clic</b> en una pestaña para cambiarle el nombre. Con el botón <b>+</b> añades una hoja. Necesitamos, en este orden: <b>Productos, Compras, Ventas y Resumen</b>.",
+ {t:"5. Las hojas de la papelería",ayuda:"Haz <b>doble clic</b> en una pestaña para cambiarle el nombre. Con el botón <b>+</b> añades una hoja. Necesitamos, en este orden: <b>Productos, Compras, Ventas y Resumen</b>.",
   html:function(){
     var r=S.p5, dlg="";
     if(r.ren!==null){
       dlg='<div class="dialeg"><div class="dt">Nom del full</div><div class="dc"><label for="dFull">Nom:</label><input type="text" id="dFull" value="'+esc(r.val)+'" autocomplete="off">'+
         '<div class="db"><button data-act="p5-cancel">Cancel·la</button><button class="p" data-act="p5-ok">D\'acord</button></div></div></div>';
     }
-    var h=calc({titulo:S.p4.archivo||"Kiosco_FPB.ods",tabs:r.tabs,act:r.act,tabsAct:r.ren===null,dialeg:dlg});
+    var h=calc({titulo:S.p4.archivo||"Papeleria_FPB.ods",tabs:r.tabs,act:r.act,tabsAct:r.ren===null,dialeg:dlg});
     h+='<div class="msg info">Objetivo: '+HOJAS.map(function(n,i){return (r.tabs[i]===n?"✔ ":"⬜ ")+"<b>"+n+"</b>";}).join(" · ")+'</div>';
     if(okHojas())h+=bloqueFinPractica(); else h+=msg(r.msg,r.ok);
     return h;
@@ -330,14 +330,14 @@ function pregunta(sec,i,txt,ops,corr,sel,exp){
 function mk(sec,lista){return function(){var r=cargar().ficha[sec]||{};return lista.map(function(q,i){return pregunta(sec,i,q[0],q[1],q[2],r[i],q[3]);}).join("");};}
 function okSec(sec,lista){return function(){var r=cargar().ficha[sec]||{};return lista.every(function(q,i){return r[i]!==undefined&&+r[i]===q[2];});};}
 
-var F1=[["¿Para qué usaremos Calc en el kiosco?",["Para escribir una carta","Para guardar productos y calcular el dinero","Para dibujar el logotipo"],1,"Calc organiza datos en filas y columnas y hace cálculos con ellos."],
+var F1=[["¿Para qué usaremos Calc en la papelería?",["Para escribir una carta","Para guardar productos y calcular el dinero","Para dibujar el logotipo"],1,"Calc organiza datos en filas y columnas y hace cálculos con ellos."],
         ["Un archivo de Calc puede tener…",["Solo una hoja","Varias hojas, cada una en una pestaña","Ninguna hoja"],1,"El archivo es como una libreta: cada pestaña de abajo es una hoja."]];
 var F2=[["Es la primera vez que guardas un archivo nuevo. ¿Qué eliges?",["Fitxer › Anomena i guarda","Fitxer › Tanca","Fitxer › Obri"],0,"La primera vez eliges la carpeta, el nombre y el tipo con Anomena i guarda."],
         ["Ya guardaste el archivo y has añadido datos. ¿Qué pulsas para guardar los cambios?",["Fitxer › Nou","Fitxer › Guarda (Ctrl + S)","Cerrar sin guardar"],1,"Guarda actualiza el mismo archivo, con el mismo nombre y en la misma carpeta."]];
-var F3=[["Quieres seguir trabajando en el kiosco con todas las opciones de Calc. ¿Qué formato usas?",[".ods",".pdf",".csv"],0,"ODS es el formato propio de Calc: lo conserva todo."],
+var F3=[["Quieres seguir trabajando en la papelería con todas las opciones de Calc. ¿Qué formato usas?",[".ods",".pdf",".csv"],0,"ODS es el formato propio de Calc: lo conserva todo."],
         ["Tienes que enviar el archivo a alguien que usa Microsoft Excel.",[".csv",".xlsx",".pdf"],1,"XLSX es el formato de Excel. Guarda también una copia en ODS."],
         ["Quieres entregar el resultado final para que se lea y no se modifique.",[".ods",".xlsx",".pdf"],2,"El PDF se ve igual en cualquier ordenador y no se modifica fácilmente."]];
-var F4=[["¿Qué nombre de archivo es correcto?",["kiosco final de verdad.ods","Kiosco_FPB_Lucia.ods","KIOSCO!!.ods"],1,"Sin espacios, sin signos raros y con un nombre que se entiende."],
+var F4=[["¿Qué nombre de archivo es correcto?",["papelería final de verdad.ods","Papeleria_FPB_Lucia.ods","PAPELERÍA!!.ods"],1,"Sin espacios, sin signos raros y con un nombre que se entiende."],
         ["¿Por qué no ponemos tildes ni ñ en el nombre del archivo?",["Porque quedan feas","Porque algunos programas y plataformas pueden dar problemas con ellas","Porque Calc no deja escribirlas"],1,"Así el archivo se abre y se sube a Aules sin problemas en cualquier ordenador."]];
 var F5=[["¿Dónde debe estar la parte de arriba de la pantalla?",["Por encima de la cabeza","A la altura de los ojos o un poco por debajo","A la altura de la mesa"],1,"Así no doblas el cuello hacia arriba ni hacia abajo."],
         ["¿Qué es mejor para descansar?",["Una pausa larga al final del día","Pausas cortas y frecuentes","No hacer pausas"],1,"Descansar unos minutos cada hora evita el cansancio."],
@@ -354,12 +354,12 @@ var FICHA=[
   html:function(){
     var o=cargar(), f=nombrePDF(o.alumno), pn=(o.alumno.trim().split(/\s+/)[0]||"");
     var h='<p class="grande-ok">🏆</p><h3 style="text-align:center;margin:0">¡Enhorabuena'+(pn?", "+esc(pn):"")+'!</h3><p style="text-align:center;margin:4px 0 12px">Has conseguido <b>⭐ '+numEst()+' de '+maxEst()+'</b> estrellas.</p>'+
-      '<div class="aprendido"><b>Hoy has aprendido a:</b><ul><li>Preparar tu puesto para trabajar de forma saludable.</li><li>Reconocer las partes de la ventana de Calc.</li><li>Crear un archivo con Fitxer › Nou.</li><li>Guardarlo con un nombre correcto en formato ODS.</li><li>Crear las hojas del kiosco y cambiarles el nombre.</li></ul></div>'+
+      '<div class="aprendido"><b>Hoy has aprendido a:</b><ul><li>Preparar tu puesto para trabajar de forma saludable.</li><li>Reconocer las partes de la ventana de Calc.</li><li>Crear un archivo con Fitxer › Nou.</li><li>Guardarlo con un nombre correcto en formato ODS.</li><li>Crear las hojas de la papelería y cambiarles el nombre.</li></ul></div>'+
       '<label for="inNombre"><b>Tu nombre y apellidos:</b></label><input type="text" id="inNombre" value="'+esc(o.alumno)+'" placeholder="Por ejemplo: Lucía Martí Pons" autocomplete="name">';
     h+='<p style="margin:14px 0 0"><b>Se guardará como:</b></p><div class="nombre-pdf" id="nomPdf">'+(f?esc(f):"S04.01_Resultado_Nombre_Apellido.pdf")+'</div>';
     if(!o.practica.ok)h+='<div class="msg info">ℹ️ Todavía no has terminado el Calc virtual (Parte 1). Puedes descargar el resultado, pero saldrá como «pendiente».</div>';
     h+='<p style="margin-top:14px"><button class="btn pri grande" id="btnDescarga" data-act="descargar"'+(f?"":" disabled")+'>⬇️ Descargar mi resultado</button></p>';
-    h+='<div class="msg ok"><b>Después:</b> haz la <b>Parte 3</b> en tu Calc y sube a Aules este PDF y tu archivo <b>Kiosco_FPB_Nombre.ods</b>.</div>';
+    h+='<div class="msg ok"><b>Después:</b> haz la <b>Parte 3</b> en tu Calc y sube a Aules este PDF y tu archivo <b>Papeleria_FPB_Nombre.ods</b>.</div>';
     return h;
   },ok:function(){return true;},ultimo:true}
 ];
@@ -403,22 +403,22 @@ function comprobarGuardado(){
   var r=S.p4, n=(r.nombre||"").trim().replace(/\.ods$/i,"");
   var m="";
   if(!n)m="Escribe el nombre del archivo en <b>Nom</b>.";
-  else if(/\s/.test(n))m="El nombre no puede tener <b>espacios</b>. Usa el guion bajo: <b>Kiosco_FPB_Lucia</b>.";
+  else if(/\s/.test(n))m="El nombre no puede tener <b>espacios</b>. Usa el guion bajo: <b>Papeleria_FPB_Lucia</b>.";
   else if(/[áéíóúàèìòùäëïöüñçÁÉÍÓÚÀÈÌÒÙÑÇ]/.test(n))m="Quita las <b>tildes</b> y la <b>ñ</b> del nombre: así no dará problemas en ningún ordenador.";
-  else if(!/^kiosco_fpb_/i.test(n))m="El nombre debe empezar por <b>Kiosco_FPB_</b>.";
-  else if(!/^kiosco_fpb_[A-Za-z]+$/i.test(n))m="Detrás de <b>Kiosco_FPB_</b> escribe solo tu nombre, con letras.";
+  else if(!/^papeleria_fpb_/i.test(n))m="El nombre debe empezar por <b>Papeleria_FPB_</b>.";
+  else if(!/^papeleria_fpb_[A-Za-z]+$/i.test(n))m="Detrás de <b>Papeleria_FPB_</b> escribe solo tu nombre, con letras.";
   else if(!r.tipo)m="Elige el <b>Tipus de fitxer</b>.";
   else if(r.tipo==="xlsx")m="XLSX es el formato de <b>Excel</b>. Para trabajar en Calc usamos <b>ODS</b>.";
   else if(r.tipo==="csv")m="CSV solo guarda los datos de <b>una hoja</b>, sin fórmulas ni formatos. Elige <b>ODS</b>.";
   if(m){intento("guardar",false);error("guardar");r.msg=m;r.ok=false;return;}
   intento("guardar",true);
-  r.guardado=true;r.dialeg=false;r.archivo="Kiosco_FPB_"+n.replace(/^kiosco_fpb_/i,"")+".ods";r.msg="";r.ok=true;
+  r.guardado=true;r.dialeg=false;r.archivo="Papeleria_FPB_"+n.replace(/^papeleria_fpb_/i,"")+".ods";r.msg="";r.ok=true;
 }
 function finPractica(){upd(function(o){o.practica={ok:true,t:ahora(),archivo:S.p4.archivo,hojas:S.p5.tabs.slice()};});}
 function comprobarHoja(){
   var r=S.p5, v=(r.val||"").trim(), i=r.ren, cap=v.charAt(0).toUpperCase()+v.slice(1).toLowerCase();
   if(!v){r.msg="Escribe el nombre de la hoja.";r.ok=false;return;}
-  if(HOJAS.indexOf(cap)<0){intento("hoja"+i,false);error("hojas");r.msg="«"+esc(v)+"» no es una de las hojas del kiosco. Revisa cómo se escribe: <b>"+HOJAS.join(", ")+"</b>.";r.ok=false;return;}
+  if(HOJAS.indexOf(cap)<0){intento("hoja"+i,false);error("hojas");r.msg="«"+esc(v)+"» no es una de las hojas de la papelería. Revisa cómo se escribe: <b>"+HOJAS.join(", ")+"</b>.";r.ok=false;return;}
   if(cap!==HOJAS[i]){intento("hoja"+i,false);error("hojas");r.msg="<b>"+cap+"</b> va en otra posición. Esta pestaña es la número "+(i+1)+": aquí va <b>"+HOJAS[i]+"</b>.";r.ok=false;return;}
   intento("hoja"+i,true);r.tabs[i]=cap;r.ren=null;r.val="";r.ok=true;
   r.msg="✔ <b>"+elogio(i)+"</b> La pestaña "+(i+1)+" ya se llama <b>"+cap+"</b>."+(r.tabs.length<HOJAS.length?" Pulsa <b>+</b> para añadir otra hoja.":"");
@@ -455,7 +455,7 @@ function alClic(e){
   var nv=t.closest("[data-nou]");
   if(nv){var r3b=S.p3, v=nv.getAttribute("data-nou");
     if(v==="calc"){r3b.abierto=true;r3b.menu=null;r3b.sub=false;intento("crear",true);}
-    else{var app={text:"Writer (textos)",pres:"Impress (presentaciones)",dib:"Draw (dibujos)"}[v];r3b.menu=null;r3b.sub=false;r3b.msg="Eso abriría <b>"+app+"</b>. Para el kiosco necesitamos un <b>Full de càlcul</b>.";r3b.ok=false;error("crear");intento("crear",false);}
+    else{var app={text:"Writer (textos)",pres:"Impress (presentaciones)",dib:"Draw (dibujos)"}[v];r3b.menu=null;r3b.sub=false;r3b.msg="Eso abriría <b>"+app+"</b>. Para la papelería necesitamos un <b>Full de càlcul</b>.";r3b.ok=false;error("crear");intento("crear",false);}
     render();return;
   }
   var tb=t.closest("[data-tab]");
@@ -570,7 +570,7 @@ function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i)
 function informe(o){
   var L=[],canon=[],F=o.ficha,pr=o.practica;
   function t(x,s,b,i,h){L.push({t:x,s:s,b:b,i:i,h:h});canon.push(x);}
-  t("S04.01 · Abrimos el kiosco",15,true);
+  t("S04.01 · Abrimos la papelería",15,true);
   t("Resultado de la actividad",11);t("");
   t("Alumno/a: "+o.alumno.trim(),12,true);
   t("Fecha: "+ahora(),11);t("Estrellas conseguidas: "+numEst()+" de "+maxEst(),11);t("");
@@ -596,7 +596,7 @@ function informe(o){
   sec("f4","El nombre del archivo",F4);
   sec("f5","Trabajar de forma saludable",F5);
   t("3. Práctica en Calc",12,true);
-  t("Entrega en Aules el archivo Kiosco_FPB_Nombre.ods con las hojas Productos, Compras, Ventas y Resumen.",11,false,2,true);
+  t("Entrega en Aules el archivo Papeleria_FPB_Nombre.ods con las hojas Productos, Compras, Ventas y Resumen.",11,false,2,true);
   t("");
   t("Tiempo en la ficha",12,true);recorrido(t,FICHA,"ficha",o);t("");
   t("Código de comprobación: "+hash(canon.join("|")),9,true);
@@ -605,7 +605,7 @@ function informe(o){
 function informePractica(o){
   var L=[],canon=[],pr=o.practica;
   function t(x,s,b,i,h){L.push({t:x,s:s,b:b,i:i,h:h});canon.push(x);}
-  t("S04.01 · Abrimos el kiosco",15,true);
+  t("S04.01 · Abrimos la papelería",15,true);
   t("Informe de la práctica virtual (Parte 1)",11);t("");
   t("Alumno/a: "+o.alumno.trim(),12,true);
   t("Fecha del informe: "+ahora(),11);
